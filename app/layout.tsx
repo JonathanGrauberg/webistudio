@@ -110,6 +110,7 @@ const jsonLd = {
     {
       "@type": "SoftwareApplication",
       name: "Yatay",
+      url: "https://yatay.webistudio.net",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description: "Gestión gastronómica para restaurantes, bares y cafeterías: carta QR, pedidos, caja y reservas.",

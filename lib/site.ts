@@ -67,8 +67,7 @@ export const PRODUCTS: Product[] = [
     features: ["Carta QR por mesa", "Pedidos a cocina y barra", "Caja y reservas online", "Métricas del local"],
     image: { src: "/work/yatay.webp", width: 1600, height: 1000, alt: "Portada de Yatay, sistema de gestión gastronómica" },
     mobile: { src: "/work/yatay-carta.webp", width: 430, height: 932, alt: "Carta digital de un restaurante en Yatay vista desde el celular" },
-    // TODO: pasar a https://yatay.app cuando esté el dominio
-    cta: { label: "Conocer Yatay", href: "https://app-resto-tawny.vercel.app" },
+    cta: { label: "Conocer Yatay", href: "https://yatay.webistudio.net" },
   },
   {
     id: "anclaje",
@@ -154,8 +153,7 @@ export const WORKS: Work[] = [
     category: "Producto propio · Gastronomía",
     description: "Gestión para restaurantes, bares y cafeterías: carta QR por mesa, pedidos a cocina y barra, caja, reservas online y métricas.",
     image: { src: "/work/yatay.webp", width: 1600, height: 1000 },
-    // TODO: pasar a https://yatay.app cuando esté el dominio
-    url: "https://app-resto-tawny.vercel.app",
+    url: "https://yatay.webistudio.net",
     own: true,
   },
   {
