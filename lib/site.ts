@@ -6,8 +6,8 @@ export const SITE = {
   // Vercel sirve el sitio en www (webistudio.net redirige ahí)
   url: "https://www.webistudio.net",
   email: "webibygrauberg@gmail.com",
-  whatsapp: "5493436959359",
-  whatsappLabel: "+54 9 343 695 9359",
+  whatsapp: "5493433005942",
+  whatsappLabel: "+54 9 343 300 5942",
   city: "Paraná",
   region: "Entre Ríos",
   country: "Argentina",
