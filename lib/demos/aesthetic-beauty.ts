@@ -5,6 +5,7 @@ import type { DemoClinic } from "./types"
 // La bio y las descripciones de tratamientos son propuesta: validarlas con él.
 export const aestheticBeauty: DemoClinic = {
   slug: "aesthetic-beauty",
+  variant: "arch",
   business: "Aesthetic Beauty Mx",
   logo: "/demos/aesthetic-beauty/logo.svg",
   ogImage: "/demos/aesthetic-beauty/og.jpg",
@@ -21,28 +22,59 @@ export const aestheticBeauty: DemoClinic = {
     dark: "#1b1611",
     onDark: "#f3ebe0",
   },
-  professional: {
-    name: "Dr. Javier Alvarado",
-    fullName: "Dr. Javier Alvarado Hernández",
+  brand: "Dr. Javier Alvarado",
+  hero: {
     eyebrow: "Botox Expert · Monterrey · Villahermosa · CDMX",
+    title: ["Dr. Javier", "Alvarado"],
     headline: "Medicina estética facial, con un enfoque natural.",
     intro:
       "Cada tratamiento empieza con una valoración: qué quieres lograr, qué te conviene y qué no. Sin prisas y con seguimiento después de tu cita.",
-    bio: [
+    image: { label: "Retrato del Dr. Javier Alvarado", src: "/demos/aesthetic-beauty/retrato.webp" },
+    imagePosition: "50% 30%",
+    badge: {
+      title: "Médico con cédula profesional",
+      lines: ["Cédula profesional 11722964", "Permiso COFEPRIS 2319012002A00096"],
+    },
+    seal: "AESTHETIC BEAUTY · AGENDA TU CITA ·",
+  },
+  about: {
+    eyebrow: "El doctor",
+    title: "Hola, soy",
+    em: "Javier Alvarado.",
+    body: [
       "Soy médico y me dedico a la medicina estética facial, con especial enfoque en la aplicación de toxina botulínica y ácido hialurónico.",
       "Atiendo en mi consultorio de Monterrey y visito Villahermosa y la Ciudad de México varias veces al mes. Mi forma de trabajar es simple: escucharte, explicarte cada paso y acompañarte después del tratamiento.",
-    ],
-    credentials: [
-      { label: "Cédula profesional", value: "11722964" },
-      { label: "Permiso COFEPRIS", value: "2319012002A00096" },
     ],
     pillars: [
       { title: "Valoración previa", text: "Antes de aplicar nada, revisamos juntos tu caso y lo que es adecuado para ti." },
       { title: "Seguimiento", text: "Te acompaño después de la cita para revisar cómo evoluciona tu tratamiento." },
       { title: "Tres ciudades", text: "Consultorio fijo en Monterrey y visitas programadas a Villahermosa y CDMX." },
     ],
-    portrait: { label: "Retrato del Dr. Javier Alvarado", src: "/demos/aesthetic-beauty/retrato.webp" },
-    secondary: { label: "El Dr. Javier Alvarado en su consultorio", src: "/demos/aesthetic-beauty/consultorio.webp" },
+    image: { label: "El Dr. Javier Alvarado en su consultorio", src: "/demos/aesthetic-beauty/consultorio.webp" },
+    imagePosition: "50% 35%",
+    chips: ["Cédula profesional: 11722964", "Permiso COFEPRIS: 2319012002A00096"],
+  },
+  servicesTitle: {
+    eyebrow: "Tratamientos",
+    title: "Lo que hacemos,",
+    em: "explicado sin vueltas.",
+    note: "Si no sabes qué es lo adecuado para ti, agenda una valoración y lo vemos juntos.",
+  },
+  fallback: {
+    id: "valoracion",
+    label: "No estoy segura/o, quiero una valoración",
+    cardTitle: ["¿No sabes por dónde", "empezar?"],
+    cta: "Agenda una valoración",
+  },
+  resultsTitle: {
+    eyebrow: "Resultados",
+    title: "Antes",
+    em: "y después.",
+    note: "Fotos publicadas con autorización de los pacientes. Los resultados varían en cada persona.",
+  },
+  footer: {
+    name: "Dr. Javier Alvarado Hernández",
+    line: "Cédula profesional 11722964 · Permiso COFEPRIS 2319012002A00096",
   },
   rating: {
     value: 4.9,

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { DEMOS, getDemo } from "@/lib/demos"
 import { ClinicTemplate } from "@/components/demo/clinic-template"
+import { MinimalTemplate } from "@/components/demo/minimal-template"
 
 export const dynamicParams = false
 
@@ -40,5 +41,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function DemoPage({ params }: { params: Promise<{ slug: string }> }) {
   const demo = getDemo((await params).slug)
   if (!demo) notFound()
-  return <ClinicTemplate demo={demo} />
+  // Cada negocio con su propia estética
+  return demo.variant === "minimal" ? <MinimalTemplate demo={demo} /> : <ClinicTemplate demo={demo} />
 }

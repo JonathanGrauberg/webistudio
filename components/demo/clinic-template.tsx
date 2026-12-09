@@ -1,5 +1,5 @@
 import { Cormorant_Garamond } from "next/font/google"
-import { ArrowUpRight, BadgeCheck, Camera, Instagram, MapPin, MessageCircle, Star } from "lucide-react"
+import { ArrowUpRight, BadgeCheck, Camera, Clock, Instagram, MapPin, MessageCircle, Star } from "lucide-react"
 import type { DemoClinic } from "@/lib/demos"
 import type { DemoPhotoSlot } from "@/lib/demos/types"
 import { SITE, whatsappLink } from "@/lib/site"
@@ -15,7 +15,17 @@ const serif = Cormorant_Garamond({
 })
 
 /** Foto, o un espacio marcado mientras no esté */
-function Photo({ slot, className = "", priority = false }: { slot: DemoPhotoSlot; className?: string; priority?: boolean }) {
+function Photo({
+  slot,
+  className = "",
+  priority = false,
+  style,
+}: {
+  slot: DemoPhotoSlot
+  className?: string
+  priority?: boolean
+  style?: React.CSSProperties
+}) {
   if (slot.src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -23,6 +33,7 @@ function Photo({ slot, className = "", priority = false }: { slot: DemoPhotoSlot
         src={slot.src}
         alt={slot.label}
         className={`h-full w-full object-cover ${className}`}
+        style={style}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
       />
@@ -61,15 +72,12 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
 
 export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
   const t = demo.theme
-  const p = demo.professional
+  const h = demo.hero
+  const ab = demo.about
   const wa = `https://wa.me/${demo.contact.whatsapp}?text=${encodeURIComponent(demo.contact.bookingMessage)}`
   const main = demo.locations.find((l) => l.address)
   const pitch = whatsappLink(`Hola Jonathan! Vi la propuesta de sitio para ${demo.business}`)
-  const firstName = p.name.replace(/^Dr[a]?\.?\s*/, "")
-  // "Dr. Javier" arriba y "Alvarado" en itálica abajo
-  const nameWords = p.name.split(" ")
-  const nameA = nameWords.slice(0, -1).join(" ")
-  const nameRest = nameWords.slice(-1)
+  const single = demo.locations.length === 1
   const half = Math.ceil(demo.reviews.length / 2)
   const reviewRows = [demo.reviews.slice(0, half), demo.reviews.slice(half)]
 
@@ -90,6 +98,11 @@ export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
       // eslint-disable-next-line @next/next/no-img-element
       <img src={demo.logo} alt="" aria-hidden className={className} />
     ) : null
+
+  // Sin logo: la inicial de la marca en itálica, para el sello y el fondo
+  const Initial = ({ className = "" }: { className?: string }) => (
+    <span aria-hidden className={`d-serif italic leading-none text-[var(--d-accent)] ${className}`}>{demo.brand.charAt(0)}</span>
+  )
 
   return (
     <div className={`${serif.variable} demo min-h-screen overflow-x-clip bg-[var(--d-bg)] text-[var(--d-ink)]`} style={vars}>
@@ -189,12 +202,12 @@ export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
         <nav className="d-wrap flex h-16 items-center justify-between gap-6">
           <a href="#inicio" className="flex items-center gap-3">
             <Mark className="h-7 w-auto" />
-            <span className="d-serif text-xl leading-none sm:text-2xl">{p.name}</span>
+            <span className={`d-serif text-xl leading-none sm:text-2xl ${demo.logo ? "" : "italic"}`}>{demo.brand}</span>
           </a>
           <div className="hidden items-center gap-7 text-sm lg:flex">
             {[
-              ["#tratamientos", "Tratamientos"],
-              ["#doctor", "El doctor"],
+              ["#tratamientos", demo.servicesTitle.eyebrow],
+              ["#nosotros", demo.about.eyebrow],
               ["#resultados", "Resultados"],
               ["#opiniones", "Opiniones"],
               ["#visitanos", "Ubicación"],
@@ -215,31 +228,33 @@ export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
         {/* Hero */}
         <section className="relative">
           {/* Monograma de fondo */}
-          {demo.logo && (
+          {demo.logo ? (
             <Mark className="pointer-events-none absolute -left-[8%] top-10 hidden w-[52%] max-w-[720px] opacity-[0.06] lg:block" />
+          ) : (
+            <Initial className="pointer-events-none absolute -left-[2%] -top-10 hidden text-[34rem] opacity-[0.07] lg:block" />
           )}
           <div className="d-wrap relative grid items-center gap-14 pb-20 pt-10 md:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:pb-28">
             <div>
               <div className="d-in" style={{ "--d-delay": ".1s" } as React.CSSProperties}>
-                <Eyebrow>{p.eyebrow}</Eyebrow>
+                <Eyebrow>{h.eyebrow}</Eyebrow>
               </div>
               <h1 className="d-serif mt-6 text-[clamp(3.4rem,9vw,7.5rem)] font-light leading-[0.88]">
                 <span className="d-in block" style={{ "--d-delay": ".2s" } as React.CSSProperties}>
-                  {nameA}
+                  {h.title[0]}
                 </span>
                 <span className="d-in block italic text-[var(--d-accent)]" style={{ "--d-delay": ".32s" } as React.CSSProperties}>
-                  {nameRest.join(" ")}
+                  {h.title[1]}
                 </span>
               </h1>
               <p className="d-serif d-in mt-7 max-w-xl text-2xl leading-snug sm:text-[1.9rem]" style={{ "--d-delay": ".45s" } as React.CSSProperties}>
-                {p.headline}
+                {h.headline}
               </p>
               <p className="d-in mt-5 max-w-lg text-[var(--d-muted)]" style={{ "--d-delay": ".55s" } as React.CSSProperties}>
-                {p.intro}
+                {h.intro}
               </p>
               <div className="d-in mt-9 flex flex-wrap gap-3" style={{ "--d-delay": ".65s" } as React.CSSProperties}>
                 <a href="#agenda" className="d-btn">Agenda tu cita</a>
-                <a href="#tratamientos" className="d-btn-ghost">Ver tratamientos</a>
+                <a href="#tratamientos" className="d-btn-ghost">Ver {demo.servicesTitle.eyebrow.toLowerCase()}</a>
               </div>
               <div className="d-in mt-12 flex items-center gap-5" style={{ "--d-delay": ".75s" } as React.CSSProperties}>
                 <p className="d-serif text-5xl leading-none">
@@ -262,28 +277,30 @@ export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
                     <path id="d-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
                   </defs>
                   <text fontSize="7.6" letterSpacing="2.1" fill="currentColor">
-                    <textPath href="#d-circle" textLength="236">AESTHETIC BEAUTY · AGENDA TU CITA ·</textPath>
+                    <textPath href="#d-circle" textLength="236">{h.seal}</textPath>
                   </text>
                 </svg>
                 <div className="absolute inset-0 m-auto flex size-14 items-center justify-center rounded-full bg-[var(--d-bg)] shadow-md">
-                  <Mark className="h-7 w-auto" />
+                  {demo.logo ? <Mark className="h-7 w-auto" /> : <Initial className="text-3xl" />}
                 </div>
               </div>
               {/* Arco de fondo */}
               <div className="d-arch absolute inset-0 translate-x-4 translate-y-4 border border-[var(--d-accent)] opacity-60" />
               <div className="d-arch d-mask relative aspect-[4/5] overflow-hidden bg-[var(--d-surface)]">
-                <Photo slot={p.portrait} priority className="object-[50%_30%]" />
+                <Photo slot={h.image} priority className="" style={{ objectPosition: h.imagePosition }} />
               </div>
-              <div className="d-float absolute -bottom-6 left-4 right-4 z-10 rounded-2xl sm:left-auto bg-[var(--d-bg)] p-4 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)] sm:-right-8">
-                <p className="flex items-center gap-2 text-sm font-medium">
-                  <BadgeCheck className="size-4 text-[var(--d-accent)]" /> Médico con cédula profesional
-                </p>
-                {p.credentials.map((c) => (
-                  <p key={c.label} className="mt-1 text-xs text-[var(--d-muted)]">
-                    {c.label} {c.value}
+              {h.badge && (
+                <div className="d-float absolute -bottom-6 left-4 right-4 z-10 rounded-2xl bg-[var(--d-bg)] p-4 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)] sm:left-auto sm:-right-8">
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    <BadgeCheck className="size-4 text-[var(--d-accent)]" /> {h.badge.title}
                   </p>
-                ))}
-              </div>
+                  {h.badge.lines.map((l) => (
+                    <p key={l} className="mt-1 text-xs text-[var(--d-muted)]">
+                      {l}
+                    </p>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -304,35 +321,49 @@ export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
           </div>
         </div>
 
-        {/* Sedes */}
+        {/* Sedes (o, con una sola sede: dirección, horario y contacto) */}
         <section className="border-b border-[var(--d-line)]">
           <div className="d-wrap grid divide-y divide-[var(--d-line)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            {demo.locations.map((l, i) => (
+            {(single
+              ? [
+                  { id: "dir", icon: MapPin, title: demo.locations[0].city, text: demo.locations[0].address ?? "" },
+                  { id: "hor", icon: Clock, title: "Horario", text: demo.locations[0].scheduleLabel },
+                  {
+                    id: "tel",
+                    icon: MessageCircle,
+                    title: "Citas por WhatsApp",
+                    text: demo.contact.phoneLabel
+                      ? `${demo.contact.whatsappLabel} · Tel. ${demo.contact.phoneLabel}`
+                      : demo.contact.whatsappLabel,
+                  },
+                ]
+              : demo.locations.map((l) => ({ id: l.id, icon: MapPin, title: l.city, text: l.scheduleLabel }))
+            ).map((x, i) => (
               <div
-                key={l.id}
+                key={x.id}
                 className="d-reveal py-6 sm:px-8 sm:first:pl-0"
                 style={{ "--d-delay": `${i * 0.1}s` } as React.CSSProperties}
               >
                 <p className="flex items-center gap-2 font-medium">
-                  <MapPin className="size-4 text-[var(--d-accent)]" /> {l.city}
+                  <x.icon className="size-4 text-[var(--d-accent)]" /> {x.title}
                 </p>
-                <p className="mt-1 text-sm text-[var(--d-muted)]">{l.scheduleLabel}</p>
+                <p className="mt-1 text-sm text-[var(--d-muted)]">{x.text}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Tratamientos */}
+        {/* Servicios */}
         <section id="tratamientos" className="d-wrap scroll-mt-20 py-24 md:py-32">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="d-reveal">
-              <Eyebrow>Tratamientos</Eyebrow>
+              <Eyebrow>{demo.servicesTitle.eyebrow}</Eyebrow>
               <h2 className="d-serif mt-4 max-w-2xl text-5xl font-light leading-[1.02] sm:text-6xl">
-                Lo que hacemos, <em className="text-[var(--d-accent)]">explicado sin vueltas.</em>
+                {demo.servicesTitle.title} <em className="text-[var(--d-accent)]">{demo.servicesTitle.em}</em>
               </h2>
             </div>
             <p className="d-reveal max-w-sm text-sm text-[var(--d-muted)]" style={{ "--d-delay": ".1s" } as React.CSSProperties}>
-              Si no sabes qué es lo adecuado para ti, agenda una valoración y lo vemos juntos.
+              {demo.servicesTitle.note}
             </p>
           </div>
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -365,64 +396,91 @@ export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
             <article className="d-reveal" style={{ "--d-delay": ".16s" } as React.CSSProperties}>
               <div className="flex h-full min-h-[260px] flex-col justify-between rounded-[28px] border border-dashed border-[var(--d-accent)] p-7">
                 <h3 className="d-serif text-[2rem] leading-tight">
-                  ¿No sabes por dónde <em className="text-[var(--d-accent)]">empezar?</em>
+                  {demo.fallback.cardTitle[0]} <em className="text-[var(--d-accent)]">{demo.fallback.cardTitle[1]}</em>
                 </h3>
-                <BookButton serviceId="valoracion" className="d-btn mt-6 w-fit">
-                  Agenda una valoración
+                <BookButton serviceId={demo.fallback.id} className="d-btn mt-6 w-fit">
+                  {demo.fallback.cta}
                 </BookButton>
               </div>
             </article>
           </div>
         </section>
 
-        {/* El doctor */}
-        <section id="doctor" className="d-grain scroll-mt-16 bg-[var(--d-dark)] text-[var(--d-on-dark)]">
+        {/* Nosotros: el profesional o el lugar */}
+        <section id="nosotros" className="d-grain scroll-mt-16 bg-[var(--d-dark)] text-[var(--d-on-dark)]">
           <div className="d-wrap grid items-center gap-14 py-24 md:py-32 lg:grid-cols-[0.9fr_1.1fr]">
             <div className="relative mx-auto w-full max-w-[440px]">
               <div className="d-arch absolute inset-0 -translate-x-4 translate-y-4 border border-[var(--d-accent)] opacity-50" />
               <div className="d-arch d-reveal-img d-reveal d-parallax relative aspect-[9/13] overflow-hidden">
-                <Photo slot={p.secondary} className="object-[50%_35%]" />
+                <Photo slot={ab.image} style={{ objectPosition: ab.imagePosition }} />
               </div>
             </div>
             <div>
               <div className="d-reveal">
-                <Eyebrow light>El doctor</Eyebrow>
+                <Eyebrow light>{ab.eyebrow}</Eyebrow>
                 <h2 className="d-serif mt-4 text-5xl font-light leading-[1.02] sm:text-6xl">
-                  Hola, soy <em className="text-[color-mix(in_srgb,var(--d-accent)_70%,white)]">{firstName}.</em>
+                  {ab.title} <em className="text-[color-mix(in_srgb,var(--d-accent)_55%,white)]">{ab.em}</em>
                 </h2>
               </div>
-              {p.bio.map((b, i) => (
+              {ab.body.map((b, i) => (
                 <p key={b} className="d-reveal mt-6 max-w-xl text-lg opacity-80" style={{ "--d-delay": `${0.1 + i * 0.08}s` } as React.CSSProperties}>
                   {b}
                 </p>
               ))}
               <div className="mt-12 grid gap-8 sm:grid-cols-3">
-                {p.pillars.map((x, i) => (
+                {ab.pillars.map((x, i) => (
                   <div key={x.title} className="d-reveal" style={{ "--d-delay": `${0.15 + i * 0.1}s` } as React.CSSProperties}>
-                    <p className="d-serif text-4xl text-[color-mix(in_srgb,var(--d-accent)_70%,white)]">0{i + 1}</p>
+                    <p className="d-serif text-4xl text-[color-mix(in_srgb,var(--d-accent)_55%,white)]">0{i + 1}</p>
                     <p className="mt-3 border-t border-[color-mix(in_srgb,var(--d-on-dark)_20%,transparent)] pt-3 font-medium">{x.title}</p>
                     <p className="mt-2 text-sm opacity-70">{x.text}</p>
                   </div>
                 ))}
               </div>
-              <div className="d-reveal mt-12 flex flex-wrap gap-2 text-xs" style={{ "--d-delay": ".3s" } as React.CSSProperties}>
-                {p.credentials.map((c) => (
-                  <span key={c.label} className="rounded-full border border-[color-mix(in_srgb,var(--d-on-dark)_25%,transparent)] px-4 py-2">
-                    {c.label}: {c.value}
-                  </span>
-                ))}
-              </div>
+              {ab.chips && (
+                <div className="d-reveal mt-12 flex flex-wrap gap-2 text-xs" style={{ "--d-delay": ".3s" } as React.CSSProperties}>
+                  {ab.chips.map((c) => (
+                    <span key={c} className="rounded-full border border-[color-mix(in_srgb,var(--d-on-dark)_25%,transparent)] px-4 py-2">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
+
+        {/* Equipo */}
+        {demo.team && (
+          <section id="equipo" className="d-wrap scroll-mt-20 pt-24 md:pt-32">
+            <div className="d-reveal">
+              <Eyebrow>{demo.team.eyebrow}</Eyebrow>
+              <h2 className="d-serif mt-4 text-5xl font-light leading-[1.02] sm:text-6xl">
+                {demo.team.title} <em className="text-[var(--d-accent)]">{demo.team.em}</em>
+              </h2>
+            </div>
+            <div className="mt-14 grid gap-6 sm:grid-cols-3">
+              {demo.team.members.map((m, i) => (
+                <figure key={m.name + i} className="d-reveal group" style={{ "--d-delay": `${i * 0.1}s` } as React.CSSProperties}>
+                  <div className="d-arch aspect-[3/4] overflow-hidden">
+                    <Photo slot={m.photo} className="transition-transform duration-700 group-hover:scale-105" />
+                  </div>
+                  <figcaption className="mt-4">
+                    <p className="d-serif text-2xl">{m.name}</p>
+                    <p className="text-sm text-[var(--d-muted)]">{m.role}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Resultados */}
         <section id="resultados" className="d-wrap scroll-mt-20 py-24 md:py-32">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="d-reveal">
-              <Eyebrow>Resultados</Eyebrow>
+              <Eyebrow>{demo.resultsTitle.eyebrow}</Eyebrow>
               <h2 className="d-serif mt-4 text-5xl font-light leading-[1.02] sm:text-6xl">
-                Antes <em className="text-[var(--d-accent)]">y después.</em>
+                {demo.resultsTitle.title} <em className="text-[var(--d-accent)]">{demo.resultsTitle.em}</em>
               </h2>
             </div>
             <p className="d-reveal max-w-xs text-sm text-[var(--d-muted)]" style={{ "--d-delay": ".1s" } as React.CSSProperties}>
@@ -437,9 +495,7 @@ export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
               </figure>
             ))}
           </div>
-          <p className="mt-8 text-xs text-[var(--d-muted)]">
-            Fotos publicadas con autorización de los pacientes. Los resultados varían en cada persona.
-          </p>
+          <p className="mt-8 text-xs text-[var(--d-muted)]">{demo.resultsTitle.note}</p>
         </section>
 
         {/* Opiniones */}
@@ -504,7 +560,9 @@ export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
               <h2 className="d-serif mt-4 text-5xl font-light leading-[1.02] sm:text-6xl">
                 Agenda tu cita <em className="text-[color-mix(in_srgb,var(--d-accent)_70%,white)]">en un minuto.</em>
               </h2>
-              <p className="mt-6 opacity-75">Elige tratamiento, ciudad, día y hora. Te confirmamos por WhatsApp.</p>
+              <p className="mt-6 opacity-75">
+                Elige {demo.servicesTitle.eyebrow.toLowerCase().replace(/s$/, "")}, {single ? "" : "ciudad, "}día y hora. Te confirmamos por WhatsApp.
+              </p>
               {demo.deposit && <p className="mt-4 text-sm opacity-60">{demo.deposit}</p>}
               <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-2 text-sm underline underline-offset-4">
                 <MessageCircle className="size-4" /> ¿Prefieres escribirnos? {demo.contact.whatsappLabel}
@@ -573,9 +631,9 @@ export function ClinicTemplate({ demo }: { demo: DemoClinic }) {
           <div className="flex items-start gap-4">
             <Mark className="h-10 w-auto" />
             <div>
-              <p className="d-serif text-2xl text-[var(--d-ink)]">{p.fullName ?? p.name}</p>
+              <p className="d-serif text-2xl text-[var(--d-ink)]">{demo.footer.name}</p>
               <p className="mt-1">{demo.business}</p>
-              <p className="mt-3 text-xs">{p.credentials.map((c) => `${c.label} ${c.value}`).join(" · ")}</p>
+              {demo.footer.line && <p className="mt-3 text-xs">{demo.footer.line}</p>}
             </div>
           </div>
           {demo.disclaimer && <p className="max-w-md text-xs">{demo.disclaimer}</p>}

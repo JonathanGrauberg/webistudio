@@ -55,12 +55,18 @@ function slotsFor(loc: Loc, date: Date, step: number) {
   return out
 }
 
-const STEPS = ["Tratamiento", "Sede", "Fecha y hora", "Tus datos"]
+const STEPS = ["", "Sede", "Fecha y hora", "Tus datos"]
 
 export function Booking({ demo }: { demo: DemoClinic }) {
   const [step, setStep] = useState(0)
   const [service, setService] = useState<string | null>(null)
-  const [locId, setLocId] = useState<string | null>(null)
+  // Con una sola sede, se elige sola y se salta ese paso
+  const single = demo.locations.length === 1
+  const firstLoc = single ? demo.locations[0].id : null
+  // "tratamiento" o "servicio", según cómo lo llame el negocio
+  const word = demo.servicesTitle.eyebrow.toLowerCase().replace(/s$/, "")
+  const Word = word.charAt(0).toUpperCase() + word.slice(1)
+  const [locId, setLocId] = useState<string | null>(firstLoc)
   const [date, setDate] = useState<Date | null>(null)
   const [time, setTime] = useState<string | null>(null)
   const [name, setName] = useState("")
@@ -77,16 +83,16 @@ export function Booking({ demo }: { demo: DemoClinic }) {
       const id = (e as CustomEvent<string>).detail
       setService(id)
       setDone(false)
-      setStep(1)
+      setStep(single ? 2 : 1)
     }
     window.addEventListener("demo:book", onBook)
     return () => window.removeEventListener("demo:book", onBook)
-  }, [])
+  }, [single])
 
   const loc = demo.locations.find((l) => l.id === locId) ?? null
   const svc =
     demo.services.find((s) => s.id === service) ??
-    (service === "valoracion" ? { id: "valoracion", name: "Valoración", description: "" } : null)
+    (service === demo.fallback.id ? { id: demo.fallback.id, name: demo.fallback.cta.replace(/^Agenda una\s*/i, "").replace(/^\w/, (c) => c.toUpperCase()), description: "" } : null)
   const dates = useMemo(() => (loc && today ? availableDates(loc, today, 8) : []), [loc, today])
   const slots = useMemo(() => (loc && date ? slotsFor(loc, date, demo.slotMinutes) : []), [loc, date, demo.slotMinutes])
 
@@ -99,7 +105,7 @@ export function Booking({ demo }: { demo: DemoClinic }) {
   const reset = () => {
     setStep(0)
     setService(null)
-    setLocId(null)
+    setLocId(firstLoc)
     setDate(null)
     setTime(null)
     setName("")
@@ -132,7 +138,7 @@ export function Booking({ demo }: { demo: DemoClinic }) {
         </p>
         <dl className="mx-auto mt-8 grid max-w-md gap-3 rounded-2xl bg-[var(--d-surface)] p-5 text-sm">
           {[
-            ["Tratamiento", svc.name],
+            [Word, svc.name],
             ["Sede", loc.city],
             ["Fecha", longDate],
             ["Hora", `${time} h`],
@@ -168,20 +174,20 @@ export function Booking({ demo }: { demo: DemoClinic }) {
     <div className="rounded-[28px] bg-[var(--d-bg)] p-5 text-[var(--d-ink)] sm:p-8">
       {/* Pasos */}
       <ol className="flex gap-2">
-        {STEPS.map((s, i) => (
-          <li key={s} className="flex-1">
+        {STEPS.map((s, i) => (single && i === 1 ? null : (
+          <li key={i} className="flex-1">
             <div className={`h-1 rounded-full ${i <= step ? "bg-[var(--d-accent)]" : "bg-[var(--d-line)]"}`} />
             <p className={`mt-2 hidden text-xs sm:block ${i === step ? "font-medium" : "text-[var(--d-muted)]"}`}>
-              {i + 1}. {s}
+              {single && i > 1 ? i : i + 1}. {s || Word}
             </p>
           </li>
-        ))}
+        )))}
       </ol>
 
       <div className="mt-8 min-h-[280px]">
         {step === 0 && (
           <fieldset>
-            <legend className="d-serif text-2xl sm:text-3xl">¿Qué tratamiento te interesa?</legend>
+            <legend className="d-serif text-2xl sm:text-3xl">¿Qué {word} te interesa?</legend>
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
               {demo.services.map((s) => (
                 <button
@@ -200,15 +206,15 @@ export function Booking({ demo }: { demo: DemoClinic }) {
               ))}
               <button
                 type="button"
-                onClick={() => setService("valoracion")}
-                aria-pressed={service === "valoracion"}
+                onClick={() => setService(demo.fallback.id)}
+                aria-pressed={service === demo.fallback.id}
                 className={`rounded-2xl border p-4 text-left transition-colors sm:col-span-2 ${
-                  service === "valoracion"
+                  service === demo.fallback.id
                     ? "border-[var(--d-accent)] bg-[var(--d-surface)]"
                     : "border-dashed border-[var(--d-line)] hover:border-[var(--d-accent)]"
                 }`}
               >
-                <span className="font-medium">No estoy segura/o, quiero una valoración</span>
+                <span className="font-medium">{demo.fallback.label}</span>
               </button>
             </div>
           </fieldset>
@@ -336,7 +342,7 @@ export function Booking({ demo }: { demo: DemoClinic }) {
 
       <div className="mt-8 flex items-center justify-between gap-4 border-t border-[var(--d-line)] pt-5">
         {step > 0 ? (
-          <button type="button" onClick={() => setStep(step - 1)} className="inline-flex items-center gap-2 text-sm">
+          <button type="button" onClick={() => setStep(single && step === 2 ? 0 : step - 1)} className="inline-flex items-center gap-2 text-sm">
             <ArrowLeft className="size-4" /> Atrás
           </button>
         ) : (
@@ -345,7 +351,7 @@ export function Booking({ demo }: { demo: DemoClinic }) {
         <button
           type="button"
           disabled={!canNext}
-          onClick={() => (step < 3 ? setStep(step + 1) : setDone(true))}
+          onClick={() => (step < 3 ? setStep(single && step === 0 ? 2 : step + 1) : setDone(true))}
           className="d-btn disabled:cursor-not-allowed disabled:opacity-40"
         >
           {step < 3 ? "Continuar" : "Solicitar cita"}

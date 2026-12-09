@@ -1,5 +1,7 @@
 // Plantilla de demos para prospectos: cada negocio es un archivo de datos.
 // Se sirven en /demo/[slug], con noindex y un cartel de "propuesta".
+// Sirve para negocios con un profesional protagonista (médico, estilista)
+// y para negocios donde el protagonista es el lugar (salón, spa).
 
 export interface DemoTheme {
   /** Fondo claro principal */
@@ -59,37 +61,72 @@ export interface DemoPhotoSlot {
   src?: string
 }
 
+/** Título de sección: una parte normal y otra en itálica de color */
+export interface DemoTitle {
+  eyebrow: string
+  title: string
+  em: string
+}
+
 export interface DemoClinic {
   slug: string
+  /**
+   * Estética de la página: cada negocio tiene la suya.
+   * - "arch": serif clásica, fotos en arco (profesional protagonista)
+   * - "minimal": sans fina, líneas rectas, galería y video (el lugar protagonista)
+   */
+  variant: "arch" | "minimal"
   /** Nombre del negocio, tal como figura en Google */
   business: string
+  /** Texto de la marca en el menú (el profesional o el negocio) */
+  brand: string
   /** Logo (SVG o PNG en /public) */
   logo?: string
   /** Imagen para la vista previa al compartir el link (JPG 1200x630) */
   ogImage?: string
-  /** Para el cartel de propuesta y el título de la pestaña */
+  /** Para el título de la pestaña y la vista previa */
   metaTitle: string
   metaDescription: string
   theme: DemoTheme
-  professional: {
-    name: string
-    /** Nombre completo, para el pie y las credenciales */
-    fullName?: string
-    /** Se muestra arriba del nombre en el hero */
+
+  hero: {
     eyebrow: string
+    /** Primera línea del título grande y segunda (en itálica de color) */
+    title: [string, string]
     headline: string
     intro: string
-    bio: string[]
-    credentials: { label: string; value: string }[]
-    pillars: { title: string; text: string }[]
-    portrait: DemoPhotoSlot
-    secondary: DemoPhotoSlot
+    image: DemoPhotoSlot
+    /** Encuadre de la foto (object-position) */
+    imagePosition?: string
+    /** Tarjeta flotante sobre la foto */
+    badge?: { title: string; lines: string[] }
+    /** Texto del sello giratorio */
+    seal: string
   }
-  rating: { value: number; count: number; source: string; url?: string }
+
+  about: DemoTitle & {
+    body: string[]
+    pillars: { title: string; text: string }[]
+    image: DemoPhotoSlot
+    imagePosition?: string
+    chips?: string[]
+  }
+
+  /** Equipo (opcional) */
+  team?: DemoTitle & { members: { name: string; role: string; photo: DemoPhotoSlot }[] }
+
+  servicesTitle: DemoTitle & { note: string }
   services: DemoService[]
+  /** Opción para quien no sabe qué elegir (turnera y tarjeta final de servicios) */
+  fallback: { id: string; label: string; cardTitle: [string, string]; cta: string }
+
+  resultsTitle: DemoTitle & { note: string }
   /** Antes y después: pares de fotos */
   results: { title: string; before: DemoPhotoSlot; after: DemoPhotoSlot }[]
+
+  rating: { value: number; count: number; source: string; url?: string }
   reviews: DemoReview[]
+
   locations: DemoLocation[]
   /** Minutos entre turnos en la turnera */
   slotMinutes: number
@@ -98,8 +135,18 @@ export interface DemoClinic {
   contact: {
     whatsapp: string
     whatsappLabel: string
+    phoneLabel?: string
     instagram?: { handle: string; url: string }
     bookingMessage: string
   }
+
+  /** Frase grande de presentación (estética "minimal") */
+  statement?: string
+  /** Fotos del lugar para la galería del inicio (estética "minimal") */
+  gallery?: DemoPhotoSlot[]
+  /** Video del lugar (MP4 vertical) */
+  video?: { src: string; poster?: string; title: string; text: string }
+
+  footer: { name: string; line?: string }
   disclaimer?: string
 }

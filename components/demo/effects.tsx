@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { DemoPhotoSlot } from "@/lib/demos/types"
 
 /**
@@ -94,6 +94,103 @@ export function CompareSlider({ before, after, title }: { before: DemoPhotoSlot;
         aria-label={`Comparar antes y después: ${title}`}
         className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
       />
+    </div>
+  )
+}
+
+/** Video vertical: arranca sin sonido cuando entra en pantalla; un botón activa el sonido */
+export function DemoVideo({ src, poster, label }: { src: string; poster?: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [muted, setMuted] = useState(true)
+
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (reduce || !("IntersectionObserver" in window)) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) v.play().catch(() => {})
+        else v.pause()
+      },
+      { threshold: 0.35 }
+    )
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+
+  const toggle = () => {
+    const v = ref.current
+    if (!v) return
+    v.muted = !v.muted
+    setMuted(v.muted)
+    if (v.paused) v.play().catch(() => {})
+  }
+
+  return (
+    <div className="relative h-full w-full">
+      <video
+        ref={ref}
+        src={src}
+        poster={poster}
+        muted
+        loop
+        playsInline
+        // Sin póster, "metadata" muestra el primer cuadro en vez de un recuadro negro
+        preload={poster ? "none" : "metadata"}
+        aria-label={label}
+        className="h-full w-full object-cover"
+      />
+      <button
+        type="button"
+        onClick={toggle}
+        className="absolute bottom-4 left-4 inline-flex items-center gap-2 bg-black/55 px-4 py-2 text-xs uppercase tracking-[0.18em] text-white backdrop-blur transition-colors hover:bg-black/75"
+        aria-pressed={!muted}
+      >
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+          <path d="M4 9v6h4l5 4V5L8 9H4z" />
+          {muted ? <path d="m17 9 5 6m0-6-5 6" /> : <path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" />}
+        </svg>
+        {muted ? "Activar sonido" : "Silenciar"}
+      </button>
+    </div>
+  )
+}
+
+/** Una opinión grande por vez, cambia sola cada pocos segundos */
+export function ReviewRotator({ reviews }: { reviews: { author: string; text: string; when?: string }[] }) {
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const id = setInterval(() => setI((n) => (n + 1) % reviews.length), 6500)
+    return () => clearInterval(id)
+  }, [paused, reviews.length])
+
+  const r = reviews[i]
+  return (
+    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} className="text-center">
+      <blockquote key={i} className="mx-fade mx-auto max-w-4xl" aria-live="polite">
+        <p className="text-[clamp(1.5rem,3.4vw,2.6rem)] font-extralight leading-snug">“{r.text}”</p>
+        <footer className="mt-8 text-xs uppercase tracking-[0.24em] text-[var(--d-muted)]">
+          {r.author}
+          {r.when && <> · {r.when}</>}
+        </footer>
+      </blockquote>
+      <div className="mt-10 flex items-center justify-center gap-2">
+        {reviews.map((_, n) => (
+          <button
+            key={n}
+            type="button"
+            onClick={() => setI(n)}
+            aria-label={`Ver opinión ${n + 1}`}
+            aria-current={n === i}
+            className={`h-px transition-all duration-500 ${n === i ? "w-10 bg-[var(--d-ink)]" : "w-5 bg-[var(--d-line)] hover:bg-[var(--d-muted)]"}`}
+            style={{ height: 2 }}
+          />
+        ))}
+      </div>
     </div>
   )
 }
