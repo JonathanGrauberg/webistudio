@@ -3,7 +3,8 @@ import { SITE } from "@/lib/site"
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/" },
+    // /demo/ son propuestas para prospectos: no son sus sitios oficiales
+    rules: { userAgent: "*", allow: "/", disallow: "/demo/" },
     sitemap: `${SITE.url}/sitemap.xml`,
     host: SITE.url,
   }
