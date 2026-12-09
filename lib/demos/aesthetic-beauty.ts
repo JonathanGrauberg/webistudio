@@ -7,6 +7,7 @@ export const aestheticBeauty: DemoClinic = {
   slug: "aesthetic-beauty",
   business: "Aesthetic Beauty Mx",
   logo: "/demos/aesthetic-beauty/logo.svg",
+  ogImage: "/demos/aesthetic-beauty/og.jpg",
   metaTitle: "Dr. Javier Alvarado · Aesthetic Beauty Mx",
   metaDescription:
     "Medicina estética facial en Monterrey, Villahermosa y CDMX. Toxina botulínica, labios, rinomodelación y más. Agenda tu cita en línea.",

@@ -19,7 +19,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // Es una propuesta, no su sitio oficial: que no aparezca en buscadores
     robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
     alternates: { canonical: null },
-    openGraph: { title: demo.metaTitle, description: demo.metaDescription, locale: "es_MX", type: "website" },
+    // Vista previa al pegar el link en WhatsApp/Instagram: su foto, no la de Webi
+    openGraph: {
+      title: demo.metaTitle,
+      description: demo.metaDescription,
+      locale: "es_MX",
+      type: "website",
+      url: `/demo/${demo.slug}`,
+      ...(demo.ogImage && { images: [{ url: demo.ogImage, width: 1200, height: 630, alt: demo.metaTitle }] }),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: demo.metaTitle,
+      description: demo.metaDescription,
+      ...(demo.ogImage && { images: [demo.ogImage] }),
+    },
   }
 }
 

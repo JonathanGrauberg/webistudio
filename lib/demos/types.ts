@@ -65,6 +65,8 @@ export interface DemoClinic {
   business: string
   /** Logo (SVG o PNG en /public) */
   logo?: string
+  /** Imagen para la vista previa al compartir el link (JPG 1200x630) */
+  ogImage?: string
   /** Para el cartel de propuesta y el título de la pestaña */
   metaTitle: string
   metaDescription: string
