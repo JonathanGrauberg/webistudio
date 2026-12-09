@@ -393,7 +393,7 @@ export function MinimalTemplate({ demo }: { demo: DemoClinic }) {
           </section>
         )}
 
-        {/* Antes y después */}
+        {/* Antes y después: su video de transformación, o pares de fotos */}
         <section id="resultados" className="scroll-mt-16 border-t border-[var(--d-line)]">
           <div className="d-wrap py-24 md:py-32">
             <div className="flex flex-wrap items-end justify-between gap-6">
@@ -403,19 +403,63 @@ export function MinimalTemplate({ demo }: { demo: DemoClinic }) {
                   {demo.resultsTitle.title} <span className="italic text-[var(--d-accent)]">{demo.resultsTitle.em}</span>
                 </h2>
               </div>
-              <p className="d-reveal text-xs uppercase tracking-[0.22em] text-[var(--d-muted)]" style={delay(0.1)}>
-                Desliza para comparar
-              </p>
+              {!demo.resultsVideo && (
+                <p className="d-reveal text-xs uppercase tracking-[0.22em] text-[var(--d-muted)]" style={delay(0.1)}>
+                  Desliza para comparar
+                </p>
+              )}
             </div>
-            <div className="mt-14 grid gap-5 md:grid-cols-3">
-              {demo.results.map((r, i) => (
-                <figure key={r.title} className="d-reveal" style={delay(i * 0.1)}>
-                  <CompareSlider before={r.before} after={r.after} title={r.title} />
-                  <figcaption className="mt-4 text-xs uppercase tracking-[0.22em]">{r.title}</figcaption>
-                </figure>
-              ))}
-            </div>
-            <p className="mt-8 text-xs text-[var(--d-muted)]">{demo.resultsTitle.note}</p>
+
+            {demo.resultsVideo ? (
+              <div className="mt-16 grid items-center gap-12 md:grid-cols-[auto_1fr] md:gap-20">
+                <div className="d-reveal mx-auto aspect-[9/16] w-full max-w-[340px] overflow-hidden shadow-[0_40px_100px_-40px_rgba(0,0,0,0.45)]">
+                  <DemoVideo src={demo.resultsVideo.src} label={`${demo.resultsTitle.title} ${demo.resultsTitle.em}`} />
+                </div>
+                <div>
+                  {demo.resultsVideo.tag && (
+                    <p className="d-reveal text-[0.7rem] uppercase tracking-[0.32em] text-[var(--d-accent)]">{demo.resultsVideo.tag}</p>
+                  )}
+                  <p className="d-reveal mt-5 text-[clamp(2rem,4vw,3.4rem)] font-extralight italic leading-tight" style={delay(0.05)}>
+                    “{demo.resultsVideo.quote}”
+                  </p>
+                  <ol className="mt-10 border-t border-[var(--d-line)]">
+                    {demo.resultsVideo.steps.map((st, i) => (
+                      <li
+                        key={st}
+                        className="d-reveal grid grid-cols-[3rem_1fr] items-baseline border-b border-[var(--d-line)] py-4"
+                        style={delay(0.1 + i * 0.08)}
+                      >
+                        <span className="text-xs text-[var(--d-muted)]">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="text-xl font-light">{st}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="d-reveal mt-10 text-2xl font-light text-[var(--d-accent)]" style={delay(0.45)}>
+                    {demo.resultsVideo.closing}
+                  </p>
+                  <p className="d-reveal mt-3 max-w-md text-[var(--d-muted)]" style={delay(0.5)}>
+                    {demo.resultsTitle.note}
+                  </p>
+                  <div className="d-reveal mt-8" style={delay(0.55)}>
+                    <BookButton serviceId={demo.services[0].id} className="d-btn">
+                      Quiero mi cambio
+                    </BookButton>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="mt-14 grid gap-5 md:grid-cols-3">
+                  {demo.results.map((r, i) => (
+                    <figure key={r.title} className="d-reveal" style={delay(i * 0.1)}>
+                      <CompareSlider before={r.before} after={r.after} title={r.title} />
+                      <figcaption className="mt-4 text-xs uppercase tracking-[0.22em]">{r.title}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+                <p className="mt-8 text-xs text-[var(--d-muted)]">{demo.resultsTitle.note}</p>
+              </>
+            )}
           </div>
         </section>
 

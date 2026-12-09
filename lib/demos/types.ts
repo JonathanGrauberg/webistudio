@@ -123,6 +123,8 @@ export interface DemoClinic {
   resultsTitle: DemoTitle & { note: string }
   /** Antes y después: pares de fotos */
   results: { title: string; before: DemoPhotoSlot; after: DemoPhotoSlot }[]
+  /** Transformación en video: reemplaza los pares de fotos (estética "minimal") */
+  resultsVideo?: { src: string; quote: string; steps: string[]; closing: string; tag?: string }
 
   rating: { value: number; count: number; source: string; url?: string }
   reviews: DemoReview[]

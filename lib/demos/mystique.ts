@@ -111,15 +111,23 @@ export const mystique: DemoClinic = {
   },
   resultsTitle: {
     eyebrow: "New look",
-    title: "Antes",
-    em: "y después.",
-    note: "Fotos publicadas con autorización de nuestras clientas.",
+    title: "Así se ve",
+    em: "un cambio total.",
+    note: "Cada transformación empieza escuchando lo que buscas.",
   },
   results: [
     { title: "Balayage", before: { label: "Antes · color" }, after: { label: "Después · balayage" } },
     { title: "Corte", before: { label: "Antes · corte" }, after: { label: "Después · corte" } },
     { title: "Tono de temporada", before: { label: "Antes · tono" }, after: { label: "Después · tono" } },
   ],
+  // Su reel de transformación ("Quiero un cambio total", Instagram)
+  resultsVideo: {
+    src: "/demos/mystique/cambio.mp4",
+    tag: "Diseño de color + corte",
+    quote: "Quiero un cambio total.",
+    steps: ["Preparar", "Color", "Lavado", "Corte"],
+    closing: "Tu esencia, revelada.",
+  },
   rating: {
     value: 4.6,
     count: 57,

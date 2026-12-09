@@ -113,7 +113,7 @@ export function DemoVideo({ src, poster, label }: { src: string; poster?: string
         if (e.isIntersecting) v.play().catch(() => {})
         else v.pause()
       },
-      { threshold: 0.35 }
+      { threshold: 0.2 }
     )
     io.observe(v)
     return () => io.disconnect()
