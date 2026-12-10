@@ -1,5 +1,5 @@
 "use client"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import { ArrowUpRight, Eye, Monitor, ShoppingBag, Smartphone, X } from "lucide-react"
 import { MORE_WORKS, WORKS, whatsappLink, type Work } from "@/lib/site"
@@ -18,12 +18,12 @@ const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "")
 function ProductCard({ work, onOpen }: { work: Work; onOpen: () => void }) {
   const live = Boolean(work.url)
   return (
-    <li className="group flex flex-col">
+    <li data-fly className="group flex flex-col">
       <button
         type="button"
         onClick={onOpen}
         aria-label={`${live ? "Ver en vivo" : "Ver detalle de"} ${work.name}`}
-        className="relative block aspect-[4/3] w-full overflow-hidden rounded-[3px] bg-sand text-left"
+        className="relative block aspect-[4/3] w-full overflow-hidden rounded-[3px] bg-ink-2 text-left"
       >
         <Image
           src={work.image.src}
@@ -45,7 +45,7 @@ function ProductCard({ work, onOpen }: { work: Work; onOpen: () => void }) {
           </span>
         )}
         {/* "Vista rápida" que sube al pasar el mouse */}
-        <span className="absolute inset-x-2.5 bottom-2.5 flex translate-y-[calc(100%+0.75rem)] items-center justify-center gap-2 bg-ink py-3 text-[0.68rem] font-medium tracking-[0.18em] text-cream uppercase transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-y-0 max-md:hidden">
+        <span className="absolute inset-x-2.5 bottom-2.5 flex translate-y-[calc(100%+0.75rem)] items-center justify-center gap-2 bg-cream py-3 text-[0.68rem] font-medium tracking-[0.18em] text-ink uppercase transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-y-0 max-md:hidden">
           <Eye size={14} strokeWidth={1.5} /> {live && !work.noEmbed ? "Vista en vivo" : "Ver detalle"}
         </span>
       </button>
@@ -59,12 +59,12 @@ function ProductCard({ work, onOpen }: { work: Work; onOpen: () => void }) {
             rel="noopener noreferrer"
             aria-label={`Quiero uno como ${work.name}`}
             title="Quiero uno así"
-            className="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--line-light)] transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-cream"
+            className="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--line-dark)] transition-colors duration-300 hover:border-cream hover:bg-cream hover:text-ink"
           >
             <ShoppingBag size={14} strokeWidth={1.5} />
           </a>
         </div>
-        <p className="mt-1 text-xs text-ink/50 sm:text-sm">{work.category}</p>
+        <p className="mt-1 text-xs text-cream/50 sm:text-sm">{work.category}</p>
 
         {/* El "precio" */}
         <div className="mt-auto pt-3">
@@ -73,7 +73,7 @@ function ProductCard({ work, onOpen }: { work: Work; onOpen: () => void }) {
               Ver en vivo <ArrowUpRight size={14} strokeWidth={1.5} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           ) : (
-            <button type="button" onClick={onOpen} className="text-sm font-medium text-ink/45">
+            <button type="button" onClick={onOpen} className="text-sm font-medium text-cream/45">
               Sistema interno
             </button>
           )}
@@ -87,10 +87,10 @@ function ProductCard({ work, onOpen }: { work: Work; onOpen: () => void }) {
 
 function MoreCard() {
   return (
-    <li className="group flex flex-col">
+    <li data-fly className="group flex flex-col">
       <a
         href="#mas-trabajos"
-        className="relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden rounded-[3px] bg-ink p-4 text-cream sm:p-5"
+        className="relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden rounded-[3px] border border-[var(--line-dark)] bg-ink-2 p-4 text-cream sm:p-5"
       >
         <span className="text-[0.6rem] font-medium tracking-[0.18em] text-cream/50 uppercase">Y la lista sigue</span>
         <span className="text-[clamp(1.6rem,3.2vw,2.6rem)] leading-[0.95] font-medium tracking-[-0.04em]">
@@ -112,12 +112,12 @@ function MoreCard() {
             rel="noopener noreferrer"
             aria-label="Pedir más trabajos por WhatsApp"
             title="Pedí el portfolio completo"
-            className="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--line-light)] transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-cream"
+            className="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--line-dark)] transition-colors duration-300 hover:border-cream hover:bg-cream hover:text-ink"
           >
             <ShoppingBag size={14} strokeWidth={1.5} />
           </a>
         </div>
-        <p className="mt-1 text-xs text-ink/50 sm:text-sm">Landings, ecommerce, sitios institucionales</p>
+        <p className="mt-1 text-xs text-cream/50 sm:text-sm">Landings, ecommerce, sitios institucionales</p>
         <div className="mt-auto pt-3">
           <a href="#mas-trabajos" className="flex items-center gap-1.5 text-sm font-medium">
             Ver la lista <ArrowUpRight size={14} strokeWidth={1.5} className="rotate-90" />
@@ -331,11 +331,40 @@ function QuickView({ work, onClose }: { work: Work; onClose: () => void }) {
   )
 }
 
+// ── La carpeta: un cierre que baja y va soltando los trabajos ─────
+
+function FolderArt() {
+  return (
+    <span className="folder-art relative block aspect-[978/933] [container-type:inline-size]">
+      <Image src="/work/portfolio-folder.webp" alt="" fill sizes="(min-width: 768px) 460px, 80vw" className="folder-img object-contain" />
+      {/* Rótulos de la carpeta, en texto real */}
+      <span className="absolute top-[6.1%] left-[2.6%] text-[4.5cqw] leading-none font-semibold tracking-[-0.04em] text-cream/60">
+        Webi<span className="text-yellow">.</span>
+      </span>
+      <span className="absolute top-[1.8%] left-[77.6%] text-[2.7cqw] leading-none font-bold tracking-[-0.04em] text-cream/35">W.</span>
+      <span className="absolute top-[23.9%] left-[3.2%] text-[2.45cqw] leading-none font-medium whitespace-nowrap text-cream/75">
+        Proyectos | Clientes | Sistemas
+      </span>
+      <span className="absolute top-[27.8%] left-[2.6%] text-[11.5cqw] leading-none font-medium tracking-[-0.045em] text-cream/90">
+        Portfolio
+      </span>
+    </span>
+  )
+}
+
+type Phase = "closed" | "open"
+
 // ── Sección ────────────────────────────────────────────────────────
 
 export function WorkSection() {
   const [filter, setFilter] = useState<Filter>("Todos")
   const [openId, setOpenId] = useState<string | null>(null)
+  const [phase, setPhase] = useState<Phase>("closed")
+  const [zip, setZip] = useState<"off" | "on" | "leaving">("off")
+  const gridRef = useRef<HTMLUListElement>(null)
+  const travelRef = useRef<HTMLDivElement>(null)
+  const moverRef = useRef<HTMLDivElement>(null)
+  const closedW = useRef(0)
 
   const counts = useMemo(
     () => ({
@@ -349,70 +378,226 @@ export function WorkSection() {
   const open = WORKS.find((w) => w.id === openId)
   const close = useCallback(() => setOpenId(null), [])
 
+  const openFolder = (e: React.MouseEvent<HTMLButtonElement>) => {
+    closedW.current = e.currentTarget.getBoundingClientRect().width
+    setPhase("open")
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setZip("on")
+  }
+
+  // La carpeta chica baja sola por la grilla, como un cierre: cada tarjeta que
+  // alcanza sale volando de su boca hasta su lugar.
+  useLayoutEffect(() => {
+    if (zip !== "on") return
+    const pending = gridRef.current ? [...gridRef.current.querySelectorAll<HTMLElement>("[data-fly]")] : []
+    pending.forEach((el) => (el.style.opacity = "0"))
+    const start = performance.now()
+    const rnd = (a: number) => (Math.random() * 2 - 1) * a
+    const timers: number[] = []
+    let raf = 0
+
+    // El recorrido: desde arriba de la grilla hasta su última fila
+    const mover = moverRef.current
+    const grid = gridRef.current
+    if (mover && grid) {
+      const box = mover.parentElement!.getBoundingClientRect()
+      const g = grid.getBoundingClientRect()
+      const dist = Math.max(0, g.bottom - box.top - mover.offsetHeight * 0.75)
+      // Arranca del tamaño de la carpeta cerrada y se achica mientras baja, en un solo movimiento
+      const from = closedW.current ? closedW.current / mover.offsetWidth : 2
+      mover.animate(
+        [
+          { transform: `translateY(0) scale(${from})` },
+          { transform: `translateY(${dist * 0.35}px) scale(${1 + (from - 1) * 0.25})`, offset: 0.35 },
+          { transform: `translateY(${dist}px) scale(1)` },
+        ],
+        {
+          duration: Math.min(4400, Math.max(2200, dist * 2.6)),
+          easing: "cubic-bezier(.4,0,.45,1)",
+          fill: "both",
+        }
+      )
+    }
+
+    const fly = (el: HTMLElement, mx: number, my: number, delay: number) => {
+      const r = el.getBoundingClientRect()
+      const dx = mx - (r.left + r.width / 2)
+      const dy = my - (r.top + r.height / 2)
+      const buzz = Math.min(innerWidth * 0.12, 120)
+      el.style.opacity = ""
+      el.animate(
+        [
+          { transform: `translate(${dx}px, ${dy}px) scale(0.08) rotate(${rnd(35)}deg)`, opacity: 0 },
+          { opacity: 1, offset: 0.1 },
+          { transform: `translate(${dx * 0.7 + rnd(buzz)}px, ${dy * 0.7 + rnd(buzz) - 60}px) scale(0.3) rotate(${rnd(25)}deg)`, offset: 0.35 },
+          { transform: `translate(${dx * 0.3 + rnd(buzz * 0.6)}px, ${dy * 0.3 + rnd(buzz * 0.6)}px) scale(0.7) rotate(${rnd(12)}deg)`, offset: 0.65 },
+          { transform: `translate(${rnd(10)}px, ${rnd(10)}px) scale(1.03) rotate(${rnd(3)}deg)`, offset: 0.88 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 1100 + Math.random() * 250, delay, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" }
+      )
+    }
+
+    const tick = (now: number) => {
+      const f = travelRef.current?.getBoundingClientRect()
+      if (f && now - start > 150) {
+        const mx = f.left + f.width * 0.45
+        const my = f.top + f.height * 0.22
+        let k = 0
+        for (let i = 0; i < pending.length; i++) {
+          // Sale cuando la fila llega a la boca de la carpeta (o si ya quedó arriba)
+          const r = pending[i].getBoundingClientRect()
+          if (r.top + r.height * 0.25 < my) {
+            fly(pending[i], mx, my, k++ * 90)
+            pending.splice(i--, 1)
+          }
+        }
+      }
+      if (pending.length) raf = requestAnimationFrame(tick)
+      else {
+        timers.push(window.setTimeout(() => setZip("leaving"), 700))
+        timers.push(window.setTimeout(() => setZip("off"), 1500))
+      }
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      timers.forEach(clearTimeout)
+      pending.forEach((el) => (el.style.opacity = ""))
+    }
+  }, [zip === "on"]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const shown = phase === "open"
+
   return (
-    <section id="trabajos" data-nav="light" aria-labelledby="trabajos-title" className="bg-cream text-ink">
+    <section id="trabajos" data-nav="dark" aria-labelledby="trabajos-title" className="relative overflow-x-clip bg-ink text-cream">
       <div className="wrap py-[clamp(6rem,11vw,10rem)]">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-7">
-            <p className="label label-line text-ink/60 reveal">Trabajos</p>
+            <p className="label label-line text-cream/60 reveal">Trabajos</p>
             <h2 id="trabajos-title" className="heading mt-8 reveal" style={{ "--delay": "0.1s" } as React.CSSProperties}>
               La vidriera<span className="text-yellow">.</span>
             </h2>
           </div>
-          <p className="lead self-end text-ink/55 md:col-span-4 md:col-start-9 reveal" style={{ "--delay": "0.2s" } as React.CSSProperties}>
-            Elegí un trabajo y miralo funcionando en vivo, en escritorio o en celular. Si te gusta, pedí uno así.
+          <p className="lead self-end text-cream/55 md:col-span-4 md:col-start-9 reveal" style={{ "--delay": "0.2s" } as React.CSSProperties}>
+            {shown
+              ? "Elegí un trabajo y miralo funcionando en vivo, en escritorio o en celular. Si te gusta, pedí uno así."
+              : "Abrí la carpeta: adentro están los sitios y sistemas que hicimos, funcionando en vivo."}
           </p>
         </div>
 
-        {/* Barra de tienda */}
-        <div className="reveal mt-[clamp(3rem,6vw,5rem)] flex flex-wrap items-center justify-between gap-4 border-y border-[var(--line-light)] py-4">
-          <div role="group" aria-label="Filtrar trabajos" className="flex flex-wrap gap-1.5">
-            {FILTERS.map((f) => (
+        <div className="relative mt-[clamp(3rem,6vw,5rem)]">
+          {/* Cerrada: la carpeta en el centro */}
+          {!shown && (
+            <div className="reveal">
               <button
-                key={f}
                 type="button"
-                aria-pressed={filter === f}
-                onClick={() => setFilter(f)}
-                className={`px-3.5 py-2 text-sm transition-colors duration-300 ${
-                  filter === f ? "bg-ink text-cream" : "text-ink/60 hover:text-ink"
-                }`}
+                onClick={openFolder}
+                aria-label="Abrir el portfolio y ver los trabajos"
+                aria-expanded={false}
+                aria-controls="trabajos-grilla"
+                className="folder group relative mx-auto block w-[min(80vw,460px)] cursor-pointer outline-none"
               >
-                {f === "Todos" ? "Todos" : f === "Sistema" ? "Sistemas" : "Sitios web"}
-                <sup className="ml-1 text-[0.65rem] opacity-60">{counts[f]}</sup>
+                <span aria-hidden className="folder-glow" />
+                <span className="folder-float block">
+                  <FolderArt />
+                </span>
               </button>
-            ))}
+              <p className="mt-6 flex items-center justify-center gap-2.5 text-sm text-cream/55">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-yellow" />
+                Tocá la carpeta · {WORKS.length} trabajos adentro
+              </p>
+            </div>
+          )}
+
+          {/* Abierta: la carpeta chica baja sola, como un cierre */}
+          {zip !== "off" && (
+            <div aria-hidden className="pointer-events-none absolute inset-0 z-20">
+              <div ref={moverRef} className="absolute top-0 left-1/2 w-[clamp(140px,18vw,210px)] origin-top -translate-x-1/2">
+                <div ref={travelRef} className={`zip ${zip === "leaving" ? "zip-out" : ""}`}>
+                  <FolderArt />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Los trabajos (siempre en el HTML, para Google) */}
+          <div id="trabajos-grilla" className={shown ? "relative z-10" : "h-0 overflow-hidden"} aria-hidden={!shown}>
+            <div className="work-bar flex flex-wrap items-center justify-between gap-4 border-y border-[var(--line-dark)] py-4">
+              <div role="group" aria-label="Filtrar trabajos" className="flex flex-wrap gap-1.5">
+                {FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    tabIndex={shown ? 0 : -1}
+                    aria-pressed={filter === f}
+                    onClick={() => setFilter(f)}
+                    className={`px-3.5 py-2 text-sm transition-colors duration-300 ${
+                      filter === f ? "bg-cream text-ink" : "text-cream/60 hover:text-cream"
+                    }`}
+                  >
+                    {f === "Todos" ? "Todos" : f === "Sistema" ? "Sistemas" : "Sitios web"}
+                    <sup className="ml-1 text-[0.65rem] opacity-60">{counts[f]}</sup>
+                  </button>
+                ))}
+              </div>
+              <p className="text-sm text-cream/45">
+                {items.length} {items.length === 1 ? "trabajo" : "trabajos"}
+              </p>
+            </div>
+
+            <ul ref={gridRef} className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 md:gap-y-14 xl:grid-cols-4">
+              {items.map((w) => (
+                <ProductCard key={w.id} work={w} onOpen={() => setOpenId(w.id)} />
+              ))}
+              {filter !== "Sistema" && <MoreCard />}
+            </ul>
+
+            {/* Otros trabajos */}
+            <div id="mas-trabajos" className="mt-[clamp(5rem,9vw,8rem)] grid scroll-mt-24 gap-8 md:grid-cols-12">
+              <p className="label self-start text-cream/50 md:col-span-3">También trabajamos con</p>
+              <ul className="border-t border-[var(--line-dark)] md:col-span-9">
+                {MORE_WORKS.map((w) => (
+                  <li key={w.name} className="flex items-baseline justify-between gap-6 border-b border-[var(--line-dark)] py-5">
+                    <span className="text-xl font-medium tracking-[-0.02em] sm:text-2xl">{w.name}</span>
+                    <span className="text-sm text-cream/50">{w.category}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <p className="text-sm text-ink/45">
-            {items.length} {items.length === 1 ? "trabajo" : "trabajos"}
-          </p>
-        </div>
-
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 md:gap-y-14 xl:grid-cols-4">
-          {items.map((w) => (
-            <ProductCard key={w.id} work={w} onOpen={() => setOpenId(w.id)} />
-          ))}
-          {filter !== "Sistema" && <MoreCard />}
-        </ul>
-
-        {/* Otros trabajos */}
-        <div id="mas-trabajos" className="mt-[clamp(5rem,9vw,8rem)] grid scroll-mt-24 gap-8 md:grid-cols-12">
-          <p className="label self-start text-ink/50 md:col-span-3 reveal">También trabajamos con</p>
-          <ul className="border-t border-[var(--line-light)] md:col-span-9">
-            {MORE_WORKS.map((w, i) => (
-              <li
-                key={w.name}
-                className="reveal flex items-baseline justify-between gap-6 border-b border-[var(--line-light)] py-5"
-                style={{ "--delay": `${i * 0.05}s` } as React.CSSProperties}
-              >
-                <span className="text-xl font-medium tracking-[-0.02em] sm:text-2xl">{w.name}</span>
-                <span className="text-sm text-ink/50">{w.category}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
 
       {open && <QuickView work={open} onClose={close} />}
+
+      <style>{`
+        .folder-glow { position: absolute; inset: -8% -12% 10%; z-index: -1; pointer-events: none;
+          background: radial-gradient(ellipse 50% 45% at 50% 45%, rgba(243,241,236,.10), transparent 70%); }
+        /* El brazo se funde con el fondo en vez de cortarse */
+        .folder-img { -webkit-mask-image: radial-gradient(ellipse 42% 36% at 100% 100%, transparent 30%, #000 82%);
+          mask-image: radial-gradient(ellipse 42% 36% at 100% 100%, transparent 30%, #000 82%); }
+        .folder-float { animation: folder-float 6s ease-in-out infinite; }
+        .folder .folder-art { transition: transform .7s var(--ease-out); }
+        .folder:hover .folder-art, .folder:focus-visible .folder-art { transform: translateY(-10px) rotate(-1.5deg) scale(1.02); }
+        .folder:focus-visible .folder-art { outline: 1px solid var(--yellow); outline-offset: 8px; }
+        @keyframes folder-float { 50% { transform: translateY(-8px) rotate(.6deg); } }
+
+        /* Se achica desde el tamaño grande y queda bajando con la página */
+        .zip { animation: zip-sway 2.4s ease-in-out infinite; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+        .zip-out { animation: zip-out .8s cubic-bezier(.5,0,.75,0) both; }
+        @keyframes zip-sway { 50% { transform: translateY(6px) rotate(-1.5deg); } }
+        @keyframes zip-out {
+          25% { transform: translateY(-10px) rotate(-3deg); }
+          100% { transform: translateY(45vh) rotate(10deg) scale(.6); opacity: 0; }
+        }
+
+        #trabajos-grilla:not(.h-0) .work-bar { animation: work-in .8s var(--ease-out) .2s both; }
+        @keyframes work-in { from { opacity: 0; transform: translateY(16px); } }
+
+        @media (prefers-reduced-motion: reduce) {
+          .folder-float, .zip, #trabajos-grilla .work-bar { animation: none !important; }
+        }
+      `}</style>
     </section>
   )
 }
