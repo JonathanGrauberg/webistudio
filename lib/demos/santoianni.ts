@@ -34,6 +34,8 @@ export const santoianni: DemoIndustrial = {
       { value: 24, suffix: " h", label: "guardia, todos los días" },
       { value: 2, label: "bases: Neuquén y Añelo" },
     ],
+    art: "pumpjack",
+    artCaption: ["Base Añelo", "38°20′S · 68°49′O"],
   },
   ticker: [
     "Hidrogrúas",
@@ -122,6 +124,7 @@ export const santoianni: DemoIndustrial = {
       tag: "Operaciones",
     },
   ],
+  map: { kind: "route" },
   process: {
     eyebrow: "04 — Cómo trabajamos",
     title: "Pedís el equipo.",
@@ -160,6 +163,7 @@ export const santoianni: DemoIndustrial = {
     email: "logistica@santoianni.com.ar",
     facebook: "https://www.facebook.com/profile.php?id=61585674727658",
     hours: "Guardia 24 h · lunes a domingo",
+    guard: true,
   },
   footer: { line: "Transporte, izaje y alquiler de equipos para oil & gas." },
 }

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { ArrowRight } from "lucide-react"
 
 /** Pedido de cotización: arma el mensaje y lo abre en el WhatsApp de la empresa */
-export function QuoteForm({ services, whatsapp, business }: { services: string[]; whatsapp: string; business: string }) {
+export function QuoteForm({ services, whatsapp, email, business }: { services: string[]; whatsapp?: string; email?: string; business: string }) {
   const [service, setService] = useState(services[0])
   const [sent, setSent] = useState(false)
 
@@ -21,7 +21,9 @@ export function QuoteForm({ services, whatsapp, business }: { services: string[]
       `• Empresa: ${v("empresa")}`,
       `• Contacto: ${v("nombre")}${v("telefono") ? ` · ${v("telefono")}` : ""}`,
     ].filter(Boolean)
-    window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener")
+    const text = lines.join("\n")
+    if (whatsapp) window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener")
+    else window.location.href = `mailto:${email}?subject=${encodeURIComponent(`Pedido de cotización: ${service}`)}&body=${encodeURIComponent(text)}`
     setSent(true)
   }
 
@@ -81,11 +83,11 @@ export function QuoteForm({ services, whatsapp, business }: { services: string[]
 
       <div className="flex flex-wrap items-center gap-6">
         <button type="submit" className="in-btn">
-          Enviar pedido por WhatsApp <ArrowRight className="size-4" />
+          {whatsapp ? "Enviar pedido por WhatsApp" : "Enviar pedido por mail"} <ArrowRight className="size-4" />
         </button>
         {sent && (
           <p className="text-sm text-[color-mix(in_srgb,var(--d-on-dark)_70%,transparent)]" role="status">
-            Listo: se abrió WhatsApp con tu pedido armado.
+            {whatsapp ? "Listo: se abrió WhatsApp con tu pedido armado." : "Listo: se abrió tu correo con el pedido armado."}
           </p>
         )}
       </div>

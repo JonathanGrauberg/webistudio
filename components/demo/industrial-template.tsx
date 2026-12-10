@@ -1,5 +1,5 @@
 import { Barlow, Barlow_Condensed } from "next/font/google"
-import { ArrowRight, ArrowUpRight, Camera, Container, Drill, Facebook, Mail, MapPin, MessageCircle, Phone, Truck } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Biohazard, Camera, ClipboardCheck, Container, Drill, Droplets, Facebook, Gauge, Mail, MapPin, MessageCircle, Phone, Recycle, Sprout, Truck, Waves } from "lucide-react"
 import type { DemoIndustrial } from "@/lib/demos"
 import type { DemoPhotoSlot } from "@/lib/demos/types"
 import { whatsappLink } from "@/lib/site"
@@ -38,6 +38,13 @@ const ICONS = {
   truck: Truck,
   rent: Container,
   field: Drill,
+  recycle: Recycle,
+  sprout: Sprout,
+  hazard: Biohazard,
+  clipboard: ClipboardCheck,
+  droplets: Droplets,
+  gauge: Gauge,
+  waves: Waves,
 }
 
 function Photo({ slot, className = "" }: { slot: DemoPhotoSlot; className?: string }) {
@@ -185,13 +192,250 @@ function RouteMap() {
   )
 }
 
+/** Corte de suelo: la pluma contaminada se achica y se vuelve verde mientras el pozo extrae */
+function SoilArt() {
+  return (
+    <svg viewBox="0 0 520 380" className="h-auto w-full" aria-hidden>
+      <defs>
+        <pattern id="in-soil1" width="10" height="10" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="3" r="1" fill="currentColor" opacity=".22" />
+          <circle cx="7" cy="8" r=".8" fill="currentColor" opacity=".18" />
+        </pattern>
+        <pattern id="in-soil2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+          <line x1="0" y1="0" x2="0" y2="9" stroke="currentColor" strokeOpacity=".14" />
+        </pattern>
+        <pattern id="in-soil3" width="16" height="12" patternUnits="userSpaceOnUse">
+          <path d="M0 6 Q4 2 8 6 T16 6" fill="none" stroke="currentColor" strokeOpacity=".16" />
+        </pattern>
+        <radialGradient id="in-plume">
+          <stop offset="0" stopColor="#8a4a26" stopOpacity=".95" />
+          <stop offset=".6" stopColor="#5e3520" stopOpacity=".7" />
+          <stop offset="1" stopColor="#5e3520" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="in-plume-ok">
+          <stop offset="0" style={{ stopColor: "var(--d-accent)" }} stopOpacity=".9" />
+          <stop offset="1" style={{ stopColor: "var(--d-accent)" }} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* Superficie con pasto */}
+      <line x1="0" y1="110" x2="520" y2="110" stroke="currentColor" strokeWidth="1.6" />
+      {Array.from({ length: 26 }, (_, i) => (
+        <path key={i} d={`M${10 + i * 20} 110 l-3 -8 M${10 + i * 20} 110 l3 -10`} stroke="var(--d-accent)" strokeOpacity=".7" strokeWidth="1.3" />
+      ))}
+      {/* Capas */}
+      <rect x="0" y="111" width="520" height="70" fill="url(#in-soil1)" />
+      <line x1="0" y1="181" x2="520" y2="181" stroke="currentColor" strokeOpacity=".25" strokeDasharray="3 6" />
+      <rect x="0" y="182" width="520" height="80" fill="url(#in-soil2)" />
+      <line x1="0" y1="262" x2="520" y2="262" stroke="currentColor" strokeOpacity=".25" strokeDasharray="3 6" />
+      <rect x="0" y="263" width="520" height="117" fill="url(#in-soil3)" />
+      {/* Napa */}
+      <path d="M0 292 Q40 284 80 292 T160 292 T240 292 T320 292 T400 292 T480 292 T560 292" fill="none" stroke="#5fa8d3" strokeOpacity=".7" strokeWidth="2" strokeDasharray="8 7" className="in-dash" />
+
+      {/* Pluma contaminada: se achica y pasa de oscuro a verde */}
+      <g className="in-plume" style={{ transformOrigin: "240px 225px" }}>
+        <ellipse cx="240" cy="225" rx="150" ry="62" fill="url(#in-plume)" />
+        <ellipse cx="240" cy="225" rx="150" ry="62" fill="url(#in-plume-ok)" className="in-plume-ok" />
+      </g>
+
+      {/* Pozo de extracción con gotas que suben */}
+      <rect x="236" y="60" width="8" height="250" fill="var(--d-dark)" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="224" y="52" width="32" height="14" fill="var(--d-accent)" />
+      {[0, 1, 2, 3].map((i) => (
+        <circle key={i} cx="240" cy="300" r="2.6" fill="var(--d-accent)" className="in-drop" style={{ animationDelay: `${i * 0.6}s` }} />
+      ))}
+      {/* Tanque de tratamiento */}
+      <path d="M256 59 H320 V96" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="306" y="70" width="70" height="40" fill="var(--d-dark)" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="306" y="88" width="70" height="22" fill="var(--d-accent)" opacity=".25" className="in-glow" />
+      {/* Brote que crece */}
+      <g className="in-sprout" style={{ transformOrigin: "440px 110px" }}>
+        <path d="M440 110 V86" stroke="var(--d-accent)" strokeWidth="2.4" />
+        <path d="M440 92 Q426 84 424 72 Q438 74 440 90 Z" fill="var(--d-accent)" />
+        <path d="M440 88 Q454 78 458 66 Q442 68 440 86 Z" fill="var(--d-accent)" />
+      </g>
+
+      {/* Cotas tipo plano */}
+      <g style={{ font: "600 11px var(--font-in-display), sans-serif", letterSpacing: ".18em" }} fill="currentColor" fillOpacity=".65">
+        <text x="12" y="150">SUELO</text>
+        <text x="12" y="230">SUBSUELO</text>
+        <text x="12" y="320">NAPA</text>
+        <line x1="392" y1="225" x2="470" y2="225" stroke="currentColor" strokeOpacity=".5" />
+        <text x="474" y="229" fill="var(--d-accent)" fillOpacity="1">PLUMA</text>
+      </g>
+    </svg>
+  )
+}
+
+/** Camión de vacío succionando de una pileta: el tanque se llena mientras la pileta baja */
+function TankerArt() {
+  const hose = "M452 262 C478 262 488 290 494 334"
+  return (
+    <svg viewBox="0 0 520 380" className="h-auto w-full" aria-hidden>
+      <defs>
+        <clipPath id="in-tank">
+          <rect x="150" y="214" width="280" height="84" rx="40" />
+        </clipPath>
+        <clipPath id="in-pit">
+          <path d="M462 321 H520 V360 H474 Z" />
+        </clipPath>
+        <pattern id="in-hatch2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" strokeWidth="1" opacity=".22" />
+        </pattern>
+      </defs>
+      {/* Meseta patagónica y cigüeñas a lo lejos */}
+      <path d="M0 252 H64 L88 236 H212 L234 252 H326 L350 226 H468 L490 252 H520" fill="none" stroke="currentColor" strokeOpacity=".22" strokeWidth="1.2" />
+      {[[40, 262], [268, 260], [300, 266]].map(([x, y], i) => (
+        <g key={i} stroke="currentColor" strokeOpacity=".3" strokeWidth="1.2" fill="none" transform={`translate(${x} ${y}) scale(${i === 0 ? 1 : 0.7})`}>
+          <path d="M0 0 L8 -22 L16 0 M-6 -24 H26 M-6 -24 Q-12 -22 -10 -14" />
+        </g>
+      ))}
+
+      {/* Tanque en corte: el líquido sube */}
+      <rect x="150" y="214" width="280" height="84" rx="40" fill="var(--d-dark)" />
+      <g clipPath="url(#in-tank)">
+        <g className="in-fill">
+          <rect x="140" y="250" width="310" height="60" fill="#5fa8d3" opacity=".55" />
+          <path className="in-wave" d="M140 250 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V258 H140 Z" fill="#5fa8d3" opacity=".8" />
+        </g>
+      </g>
+      <rect x="150" y="214" width="280" height="84" rx="40" fill="none" stroke="currentColor" strokeWidth="2" />
+      {/* Cotas de nivel */}
+      {[0, 1, 2, 3].map((i) => (
+        <line key={i} x1="186" x2={i % 2 ? 196 : 200} y1={232 + i * 16} y2={232 + i * 16} stroke="currentColor" strokeOpacity=".5" />
+      ))}
+      {/* Franjas de seguridad */}
+      <rect x="226" y="204" width="128" height="10" fill="url(#in-hatch2)" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="282" y="196" width="18" height="8" fill="var(--d-accent)" />
+      {/* Vacuómetro */}
+      <circle cx="404" cy="232" r="13" fill="var(--d-bg, #fff)" stroke="currentColor" strokeWidth="1.6" />
+      <line x1="404" y1="232" x2="404" y2="222" stroke="var(--d-accent)" strokeWidth="2.2" strokeLinecap="round" className="in-needle" />
+      <circle cx="404" cy="232" r="2" fill="currentColor" />
+
+      {/* Cabina */}
+      <path d="M58 312 V262 Q58 246 74 244 L114 240 L138 262 V312 Z" fill="var(--d-dark)" stroke="currentColor" strokeWidth="2" />
+      <path d="M78 252 L110 249 L126 266 H78 Z" fill="currentColor" opacity=".18" />
+      <rect x="52" y="292" width="10" height="12" fill="var(--d-accent)" />
+      <line x1="122" y1="232" x2="122" y2="246" stroke="currentColor" strokeWidth="3" />
+      {/* Chasis y bomba */}
+      <rect x="54" y="300" width="402" height="12" fill="var(--d-dark)" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="432" y="250" width="24" height="50" fill="var(--d-accent)" />
+      <circle cx="444" cy="262" r="6" fill="var(--d-dark)" />
+      {/* Ruedas */}
+      {[100, 330, 380].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="318" r="17" fill="var(--d-dark)" stroke="currentColor" strokeWidth="2" />
+          <circle cx={x} cy="318" r="6" fill="none" stroke="currentColor" strokeOpacity=".6" strokeWidth="1.4" />
+        </g>
+      ))}
+
+      {/* Suelo y pileta */}
+      <line x1="0" y1="320" x2="462" y2="320" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="0" y="321" width="520" height="60" fill="var(--d-dark)" />
+      <line x1="0" y1="340" x2="460" y2="340" stroke="currentColor" strokeOpacity=".25" strokeDasharray="2 10" />
+      <g clipPath="url(#in-pit)">
+        <rect x="460" y="328" width="70" height="40" fill="#8a6a3a" opacity=".85" className="in-drain" />
+      </g>
+      <path d="M462 320 L474 360 H520" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <text x="478" y="374" style={{ font: "600 10px var(--font-in-display), sans-serif", letterSpacing: ".18em" }} fill="currentColor" fillOpacity=".6">PILETA</text>
+
+      {/* Manguera con el fluido subiendo */}
+      <path d={hose} fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+      <path d={hose} fill="none" stroke="var(--d-dark)" strokeWidth="2" strokeLinecap="round" />
+      {[0, 1, 2].map((i) => (
+        <circle key={i} r="2.4" fill="#5fa8d3">
+          <animateMotion dur="1.8s" begin={`${i * 0.6}s`} repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path={hose} />
+        </circle>
+      ))}
+    </svg>
+  )
+}
+
+/** Cobertura alrededor de la base: anillos cada 50 km y las ciudades donde trabajan */
+function RadarMap({ center, points, regions = [], coast }: { center: { name: string; lat: number; lon: number }; points: { name: string; lat: number; lon: number }[]; regions?: { name: string; lat: number; lon: number }[]; coast?: [number, number][] }) {
+  const W = 560
+  const H = 420
+  const KM = 111
+  const cos = Math.cos((center.lat * Math.PI) / 180)
+  const all = [center, ...points, ...regions]
+  const xs = all.map((p) => (p.lon - center.lon) * KM * cos)
+  const ys = all.map((p) => -(p.lat - center.lat) * KM)
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
+  const k = (Math.min(W, H) - 120) / span
+  const ox = W / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * k
+  const oy = H / 2 - ((Math.max(...ys) + Math.min(...ys)) / 2) * k
+  const proj = (p: { lat: number; lon: number }) => ({ x: ox + (p.lon - center.lon) * KM * cos * k, y: oy - (p.lat - center.lat) * KM * k })
+  const c = proj(center)
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Cobertura desde ${center.name}: ${points.map((p) => p.name).join(", ")}`}>
+      <defs>
+        <pattern id="in-grid2" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M28 0H0V28" fill="none" stroke="currentColor" strokeOpacity=".07" />
+        </pattern>
+        <linearGradient id="in-sweep" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="var(--d-accent)" stopOpacity="0" />
+          <stop offset="1" stopColor="var(--d-accent)" stopOpacity=".35" />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#in-grid2)" />
+      {coast && coast.length > 1 && (() => {
+        const q = coast.map(([lat, lon]) => proj({ lat, lon }))
+        const line = q.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ")
+        const sea = `${line} L${W + 400} ${q[q.length - 1].y.toFixed(1)} L${W + 400} ${q[0].y.toFixed(1)} Z`
+        return (
+          <g>
+            <path d={sea} fill="#5fa8d3" fillOpacity=".12" />
+            <path d={line} fill="none" stroke="#5fa8d3" strokeOpacity=".7" strokeWidth="1.6" />
+          </g>
+        )
+      })()}
+      {regions.map((r) => {
+        const p = proj(r)
+        return (
+          <text key={r.name} x={p.x} y={p.y} textAnchor="middle" className="in-maplabel" fill="currentColor" fillOpacity=".28" style={{ fontSize: 15, letterSpacing: ".4em" }}>
+            {r.name}
+          </text>
+        )
+      })}
+      {[50, 100, 150].map((km) => (
+        <g key={km}>
+          <circle cx={c.x} cy={c.y} r={km * k} fill="none" stroke="currentColor" strokeOpacity=".16" strokeDasharray="3 6" />
+          <text x={c.x} y={c.y + km * k - 6} textAnchor="middle" className="in-maplabel" fill="currentColor" fillOpacity=".4">{km} KM</text>
+        </g>
+      ))}
+      {/* Barrido */}
+      <g className="in-radar" style={{ transformOrigin: `${c.x}px ${c.y}px` }}>
+        <path d={`M${c.x} ${c.y} L${c.x + 160 * k} ${c.y} A${160 * k} ${160 * k} 0 0 0 ${c.x + 160 * k * Math.cos(0.5)} ${c.y - 160 * k * Math.sin(0.5)} Z`} fill="url(#in-sweep)" />
+      </g>
+      {points.map((p) => {
+        const q = proj(p)
+        return (
+          <g key={p.name}>
+            <line x1={c.x} y1={c.y} x2={q.x} y2={q.y} stroke="var(--d-accent)" strokeOpacity=".35" strokeDasharray="4 5" className="in-dash" />
+            <circle cx={q.x} cy={q.y} r="4.5" fill="currentColor" />
+            <text x={q.x + 9} y={q.y + 4} className="in-maplabel" fill="currentColor" fillOpacity=".8">{p.name.toUpperCase()}</text>
+          </g>
+        )
+      })}
+      <circle cx={c.x} cy={c.y} r="22" fill="var(--d-accent)" opacity=".15" className="in-ping" style={{ transformOrigin: `${c.x}px ${c.y}px` }} />
+      <circle cx={c.x} cy={c.y} r="8" fill="var(--d-accent)" stroke="var(--d-dark)" strokeWidth="3" />
+      <text x={c.x - 12} y={c.y - 16} textAnchor="end" className="in-mapcity" fill="currentColor">{center.name.toUpperCase()}</text>
+    </svg>
+  )
+}
+
 export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
   const t = demo.theme
   const h = demo.hero
   const c = demo.contact
-  const wa = `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(`Hola ${demo.business}, necesito un equipo.`)}`
+  const wa = c.whatsapp ? `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(`Hola ${demo.business}, quiero hacer una consulta.`)}` : undefined
+  const nav = demo.nav ?? { fleet: "Flota", bases: "Bases" }
+  const map = demo.map ?? { kind: "route" as const }
   const pitch = whatsappLink(`Hola Jonathan! Vi la propuesta de sitio para ${demo.business}`)
-  const tel = (p: string) => `tel:+549${p.replace(/\D/g, "")}`
+  // Celulares sin 0 → +54 9; fijos con 0 delante se marcan tal cual
+  const tel = (p: string) => {
+    const d = p.replace(/\D/g, "")
+    return d.startsWith("0") ? `tel:${d}` : `tel:+549${d}`
+  }
 
   const vars = {
     "--d-bg": t.bg,
@@ -271,6 +515,23 @@ export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
         .in .in-ping { animation: in-ping 2.4s ease-out infinite; }
         .in .in-dash { animation: in-dash 1.2s linear infinite; }
         .in .in-live { animation: in-blink 1.6s ease-in-out infinite; }
+        @keyframes in-plume { 0%, 15% { transform: scale(1); } 85%, 100% { transform: scale(.32); } }
+        @keyframes in-plume-ok { 0%, 30% { opacity: 0; } 85%, 100% { opacity: 1; } }
+        .in .in-plume-ok { animation: in-plume-ok 7s ease-in-out infinite alternate; }
+        @keyframes in-drop { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-235px); opacity: 0; } }
+        @keyframes in-grow { 0%, 60% { transform: scale(0); } 85%, 100% { transform: scale(1); } }
+        .in .in-plume { animation: in-plume 7s ease-in-out infinite alternate; }
+        .in .in-drop { animation: in-drop 2.4s linear infinite; }
+        .in .in-sprout { animation: in-grow 7s ease-in-out infinite alternate; }
+        .in .in-radar { animation: in-spin 6s linear infinite; }
+        @keyframes in-fill { 0%, 10% { transform: translateY(40px); } 90%, 100% { transform: translateY(-14px); } }
+        @keyframes in-drain { 0%, 10% { transform: translateY(0); } 90%, 100% { transform: translateY(22px); } }
+        @keyframes in-wave { to { transform: translateX(-40px); } }
+        @keyframes in-needle { 0%, 10% { transform: rotate(-60deg); } 90%, 100% { transform: rotate(50deg); } }
+        .in .in-fill { animation: in-fill 7s ease-in-out infinite alternate; }
+        .in .in-drain { animation: in-drain 7s ease-in-out infinite alternate; }
+        .in .in-wave { animation: in-wave 1.4s linear infinite; }
+        .in .in-needle { transform-box: view-box; transform-origin: 404px 232px; animation: in-needle 7s ease-in-out infinite alternate; }
         .in .in-marquee { display: flex; width: max-content; animation: in-marquee 45s linear infinite; }
 
         .js .in .d-reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s cubic-bezier(.22,1,.36,1), transform 1s cubic-bezier(.22,1,.36,1); transition-delay: var(--d-delay, 0s); }
@@ -317,14 +578,14 @@ export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
           </a>
           <div className="hidden items-center gap-8 whitespace-nowrap text-[0.78rem] font-medium uppercase tracking-[0.16em] xl:flex">
             <a href="#servicios" className="hover:text-[var(--d-accent)]">Servicios</a>
-            <a href="#flota" className="hover:text-[var(--d-accent)]">Flota</a>
-            <a href="#bases" className="hover:text-[var(--d-accent)]">Bases</a>
+            <a href="#flota" className="hover:text-[var(--d-accent)]">{nav.fleet}</a>
+            <a href="#bases" className="hover:text-[var(--d-accent)]">{nav.bases}</a>
             <a href="#como-trabajamos" className="hover:text-[var(--d-accent)]">Cómo trabajamos</a>
           </div>
           <div className="flex items-center gap-5">
             <a href={tel(c.phones[0])} className="hidden items-center gap-2 whitespace-nowrap text-sm md:flex">
-              <span className="in-live h-2 w-2 rounded-full bg-[#3ddc84]" aria-hidden />
-              <span className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] opacity-70">Guardia 24 h</span>
+              {c.guard && <span className="in-live h-2 w-2 rounded-full bg-[#3ddc84]" aria-hidden />}
+              <span className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] opacity-70">{c.guard ? "Guardia 24 h" : <Phone className="size-4" />}</span>
               <span className="font-semibold">{c.phones[0]}</span>
             </a>
             <a href="#cotizar" className="in-btn !px-4 !py-2.5 !text-[0.8rem]">
@@ -357,29 +618,37 @@ export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
                 <a href="#cotizar" className="in-btn">
                   Pedir cotización <ArrowRight className="size-4" />
                 </a>
-                <a href={wa} target="_blank" rel="noopener noreferrer" className="in-ghost">
-                  <MessageCircle className="size-4" /> Guardia por WhatsApp
-                </a>
+                {wa ? (
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="in-ghost">
+                    <MessageCircle className="size-4" /> {c.guard ? "Guardia por WhatsApp" : "Escribinos por WhatsApp"}
+                  </a>
+                ) : (
+                  <a href={tel(c.phones[0])} className="in-ghost">
+                    <Phone className="size-4" /> {c.phones[0]}
+                  </a>
+                )}
               </div>
             </div>
             <div className="in-in relative text-[var(--d-on-dark)]" style={delay(0.4)}>
-              <Pumpjack />
-              <p className="absolute right-0 top-2 hidden text-right sm:block text-[0.65rem] font-semibold uppercase leading-relaxed tracking-[0.22em] opacity-60">
-                Base Añelo
-                <br />
-                38°20′S · 68°49′O
-              </p>
+              {h.art === "soil" ? <SoilArt /> : h.art === "tanker" ? <TankerArt /> : <Pumpjack />}
+              {h.artCaption && (
+                <p className="absolute right-0 top-2 hidden text-right sm:block text-[0.65rem] font-semibold uppercase leading-relaxed tracking-[0.22em] opacity-60">
+                  {h.artCaption[0]}
+                  <br />
+                  {h.artCaption[1]}
+                </p>
+              )}
             </div>
           </div>
 
           {/* Cifras */}
           <div className="border-t border-[var(--d-line-dark)]">
-            <div className="d-wrap grid grid-cols-3 divide-x divide-[var(--d-line-dark)]">
+            <div className="d-wrap grid divide-x divide-[var(--d-line-dark)]" style={{ gridTemplateColumns: `repeat(${h.stats.length}, minmax(0, 1fr))` }}>
               {h.stats.map((s, i) => (
                 <div key={s.label} className="d-reveal px-3 py-7 first:pl-0 sm:px-8" style={delay(i * 0.1)}>
                   <p className="in-display text-[clamp(2.2rem,5vw,3.8rem)] leading-none text-[var(--d-accent)]">
                     {s.prefix}
-                    <span data-count={s.value}>{s.value}</span>
+                    {typeof s.value === "number" ? <span data-count={s.value}>{s.value}</span> : s.value}
                     {s.suffix}
                   </p>
                   <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] opacity-70 sm:text-sm">{s.label}</p>
@@ -507,13 +776,15 @@ export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
                   </a>
                 ))}
               </div>
-              <p className="d-reveal mt-8 flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.18em]">
-                <span className="in-live h-2 w-2 rounded-full bg-[#3ddc84]" aria-hidden />
-                {c.hours}
-              </p>
+              {c.hours && (
+                <p className="d-reveal mt-8 flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.18em]">
+                  <span className="in-live h-2 w-2 rounded-full bg-[#3ddc84]" aria-hidden />
+                  {c.hours}
+                </p>
+              )}
             </div>
             <div className="d-reveal" style={delay(0.15)}>
-              <RouteMap />
+              {map.kind === "radar" ? <RadarMap center={map.center} points={map.points} regions={map.regions} coast={map.coast} /> : <RouteMap />}
             </div>
           </div>
         </section>
@@ -576,7 +847,7 @@ export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
               </div>
             </div>
             <div className="d-reveal" style={delay(0.1)}>
-              <QuoteForm services={demo.quote.services} whatsapp={c.whatsapp} business={demo.brand} />
+              <QuoteForm services={demo.quote.services} whatsapp={c.whatsapp} email={c.email} business={demo.brand} />
             </div>
           </div>
         </section>
@@ -602,7 +873,7 @@ export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
             ))}
           </div>
           <div className="grid content-start gap-2 text-sm">
-            <p className="mb-2 text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-[var(--d-accent)]">{c.hours}</p>
+            <p className="mb-2 text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-[var(--d-accent)]">{c.hours ?? "Contacto"}</p>
             {c.phones.map((p) => (
               <a key={p} href={tel(p)} className="opacity-80 hover:opacity-100">
                 {p}
@@ -628,15 +899,15 @@ export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
         </div>
       </footer>
 
-      {/* Botón flotante de guardia */}
+      {/* Botón flotante: WhatsApp si tienen, si no, llamar */}
       <a
-        href={wa}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Escribir a la guardia por WhatsApp"
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 bg-[#25d366] px-4 py-3 text-sm font-semibold text-[#06301a] shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] transition-transform hover:-translate-y-0.5"
+        href={wa ?? tel(c.phones[0])}
+        {...(wa && { target: "_blank", rel: "noopener noreferrer" })}
+        aria-label={wa ? "Escribir por WhatsApp" : `Llamar al ${c.phones[0]}`}
+        className={`fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 text-sm font-semibold shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] transition-transform hover:-translate-y-0.5 ${wa ? "bg-[#25d366] text-[#06301a]" : "bg-[var(--d-accent)] text-[var(--d-on-accent)]"}`}
       >
-        <MessageCircle className="size-5" /> <span className="hidden sm:inline">Guardia 24 h</span>
+        {wa ? <MessageCircle className="size-5" /> : <Phone className="size-5" />}
+        <span className="hidden sm:inline">{c.guard ? "Guardia 24 h" : wa ? "WhatsApp" : "Llamar"}</span>
       </a>
     </div>
   )

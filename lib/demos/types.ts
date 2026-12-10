@@ -175,20 +175,35 @@ export interface DemoIndustrial {
     /** Dos líneas: la segunda va en el color de acento */
     title: [string, string]
     intro: string
-    stats: { value: number; prefix?: string; suffix?: string; label: string }[]
+    /** Número (cuenta desde 0) o texto fijo */
+    stats: { value: number | string; prefix?: string; suffix?: string; label: string }[]
+    /** Dibujo del hero: bombeador (oil & gas) o corte de suelo en remediación (ambiental) */
+    art?: "pumpjack" | "soil" | "tanker"
+    /** Leyenda técnica en la esquina del dibujo */
+    artCaption?: [string, string]
   }
+
+  /** Textos del menú (por defecto Servicios / Flota / Bases / Cómo trabajamos) */
+  nav?: { fleet: string; bases: string }
 
   /** Palabras sueltas para la cinta que corre */
   ticker: string[]
 
   servicesTitle: DemoTitle & { note: string }
-  services: { id: string; name: string; text: string; icon: "crane" | "truck" | "rent" | "field"; items: string[] }[]
+  services: { id: string; name: string; text: string; icon: "crane" | "truck" | "rent" | "field" | "recycle" | "sprout" | "hazard" | "clipboard" | "droplets" | "gauge" | "waves"; items: string[] }[]
 
   fleetTitle: DemoTitle & { note: string }
   fleet: { name: string; text: string; photo: DemoPhotoSlot }[]
 
   basesTitle: DemoTitle & { note: string }
   bases: { id: string; name: string; address: string; city: string; mapQuery: string; tag?: string }[]
+  /**
+   * Gráfico de la sección de bases: "route" (corredor Neuquén → Añelo) o "radar"
+   * (cobertura alrededor de una base, con las ciudades a las que llegan).
+   */
+  map?:
+    | { kind: "route" }
+    | { kind: "radar"; center: { name: string; lat: number; lon: number }; points: { name: string; lat: number; lon: number }[]; regions?: { name: string; lat: number; lon: number }[]; coast?: [number, number][] }
 
   process: DemoTitle & { steps: { title: string; text: string }[] }
   /** Bloque de clientes y certificaciones: lugares para sus logos */
@@ -197,12 +212,15 @@ export interface DemoIndustrial {
   quote: DemoTitle & { note: string; services: string[] }
 
   contact: {
-    whatsapp: string
-    whatsappLabel: string
+    /** Sin WhatsApp (p. ej. un fijo), la cotización sale por mail */
+    whatsapp?: string
+    whatsappLabel?: string
     phones: string[]
     email: string
     facebook?: string
-    hours: string
+    hours?: string
+    /** Tienen guardia 24 h: se muestra en el menú y en el botón flotante */
+    guard?: boolean
   }
 
   footer: { line: string }
