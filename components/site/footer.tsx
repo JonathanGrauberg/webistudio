@@ -18,7 +18,7 @@ const COLUMNS = [
     links: [
       { label: ".budgets", href: "https://budgets.webistudio.net" },
       { label: "Yatay", href: "#yatay" },
-      { label: ".anclaje", href: "https://anclaje.webistudio.net" },
+      { label: ".anclaje", href: "https://anclaje.com.ar" },
       { label: ".clinika", href: "#clinika" },
     ],
   },

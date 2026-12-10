@@ -119,7 +119,7 @@ const jsonLd = {
     {
       "@type": "SoftwareApplication",
       name: ".anclaje",
-      url: "https://anclaje.webistudio.net",
+      url: "https://anclaje.com.ar",
       applicationCategory: "HealthApplication",
       operatingSystem: "Web, Android, iOS",
       description: "App para psicólogos y sus pacientes: registro emocional entre sesiones, agenda, historia clínica y honorarios.",

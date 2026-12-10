@@ -81,7 +81,7 @@ export const PRODUCTS: Product[] = [
     features: ["App para pacientes", "Agenda con recordatorios", "Historia clínica y evaluaciones", "Honorarios y cobros"],
     image: { src: "/work/anclaje.webp", width: 1600, height: 1000, alt: "Portada de .anclaje, app para psicólogos y sus pacientes" },
     mobile: { src: "/work/anclaje-app.webp", width: 430, height: 931, alt: "Rueda de las emociones en la app de .anclaje vista desde el celular" },
-    cta: { label: "Conocer .anclaje", href: "https://anclaje.webistudio.net" },
+    cta: { label: "Conocer .anclaje", href: "https://anclaje.com.ar" },
   },
   {
     id: "clinika",
@@ -181,7 +181,7 @@ export const WORKS: Work[] = [
     description:
       "App para psicólogos y sus pacientes: rueda de las emociones, diario y autorregistros para el paciente; agenda, historia clínica, evaluaciones y honorarios para el profesional. Todo cifrado.",
     image: { src: "/work/anclaje.webp", width: 1600, height: 1000 },
-    url: "https://anclaje.webistudio.net",
+    url: "https://anclaje.com.ar",
     own: true,
     noEmbed: true,
   },
