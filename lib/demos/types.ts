@@ -152,3 +152,60 @@ export interface DemoClinic {
   footer: { name: string; line?: string }
   disclaimer?: string
 }
+
+/**
+ * Demo "industrial": empresas de servicios (petroleras, logística, construcción).
+ * Sin turnera: el protagonista es la flota, la guardia y el pedido de cotización.
+ */
+export interface DemoIndustrial {
+  slug: string
+  variant: "industrial"
+  business: string
+  /** Marca grande del menú y una bajada chica al lado */
+  brand: string
+  brandSub?: string
+  logo?: string
+  ogImage?: string
+  metaTitle: string
+  metaDescription: string
+  theme: DemoTheme
+
+  hero: {
+    eyebrow: string
+    /** Dos líneas: la segunda va en el color de acento */
+    title: [string, string]
+    intro: string
+    stats: { value: number; prefix?: string; suffix?: string; label: string }[]
+  }
+
+  /** Palabras sueltas para la cinta que corre */
+  ticker: string[]
+
+  servicesTitle: DemoTitle & { note: string }
+  services: { id: string; name: string; text: string; icon: "crane" | "truck" | "rent" | "field"; items: string[] }[]
+
+  fleetTitle: DemoTitle & { note: string }
+  fleet: { name: string; text: string; photo: DemoPhotoSlot }[]
+
+  basesTitle: DemoTitle & { note: string }
+  bases: { id: string; name: string; address: string; city: string; mapQuery: string; tag?: string }[]
+
+  process: DemoTitle & { steps: { title: string; text: string }[] }
+  /** Bloque de clientes y certificaciones: lugares para sus logos */
+  trust: { title: string; text: string; slots: string[] }
+
+  quote: DemoTitle & { note: string; services: string[] }
+
+  contact: {
+    whatsapp: string
+    whatsappLabel: string
+    phones: string[]
+    email: string
+    facebook?: string
+    hours: string
+  }
+
+  footer: { line: string }
+}
+
+export type Demo = DemoClinic | DemoIndustrial
