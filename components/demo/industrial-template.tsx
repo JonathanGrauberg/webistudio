@@ -835,19 +835,37 @@ export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
               <Eyebrow light>{demo.quote.eyebrow}</Eyebrow>
               <Title title={demo.quote.title} em={demo.quote.em} light className="mt-6" />
               <p className="mt-6 max-w-sm text-lg leading-relaxed opacity-75">{demo.quote.note}</p>
-              <div className="mt-10 grid gap-4 text-[1.05rem]">
+              <div className={`mt-10 gap-4 text-[1.05rem] ${wa || c.email ? "grid" : "hidden"}`}>
                 {c.phones.map((p) => (
                   <a key={p} href={tel(p)} className="flex items-center gap-3 hover:text-[var(--d-accent)]">
                     <Phone className="size-5 text-[var(--d-accent)]" /> {p}
                   </a>
                 ))}
-                <a href={`mailto:${c.email}`} className="flex items-center gap-3 hover:text-[var(--d-accent)]">
-                  <Mail className="size-5 text-[var(--d-accent)]" /> {c.email}
-                </a>
+                {c.email && (
+                  <a href={`mailto:${c.email}`} className="flex items-center gap-3 hover:text-[var(--d-accent)]">
+                    <Mail className="size-5 text-[var(--d-accent)]" /> {c.email}
+                  </a>
+                )}
               </div>
             </div>
             <div className="d-reveal" style={delay(0.1)}>
-              <QuoteForm services={demo.quote.services} whatsapp={c.whatsapp} email={c.email} business={demo.brand} />
+              {wa || c.email ? (
+                <QuoteForm services={demo.quote.services} whatsapp={c.whatsapp} email={c.email ?? ""} business={demo.brand} />
+              ) : (
+                <div className="grid gap-px border border-[var(--d-line-dark)] bg-[var(--d-line-dark)]">
+                  {(c.callList ?? c.phones.map((p) => ({ label: "Teléfono", phone: p }))).map((x) => (
+                    <a key={x.phone} href={tel(x.phone)} className="group flex items-center justify-between gap-6 bg-[var(--d-dark)] p-6 transition-colors hover:bg-[var(--d-accent)] hover:text-[var(--d-on-accent)] md:p-8">
+                      <span>
+                        <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.22em] opacity-70">{x.label}</span>
+                        <span className="in-display mt-1 block text-3xl md:text-4xl">{x.phone}</span>
+                      </span>
+                      <span className="grid size-12 shrink-0 place-items-center bg-[var(--d-accent)] text-[var(--d-on-accent)] group-hover:bg-[var(--d-dark)] group-hover:text-[var(--d-on-dark)]">
+                        <Phone className="size-5" />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -879,9 +897,11 @@ export function IndustrialTemplate({ demo }: { demo: DemoIndustrial }) {
                 {p}
               </a>
             ))}
-            <a href={`mailto:${c.email}`} className="opacity-80 hover:opacity-100">
-              {c.email}
-            </a>
+            {c.email && (
+              <a href={`mailto:${c.email}`} className="opacity-80 hover:opacity-100">
+                {c.email}
+              </a>
+            )}
           </div>
         </div>
         <div className="border-t border-[var(--d-line-dark)]">

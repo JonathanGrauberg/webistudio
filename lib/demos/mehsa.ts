@@ -165,7 +165,7 @@ export const mehsa: DemoIndustrial = {
     title: "Pedís el servicio.",
     em: "Nosotros lo coordinamos.",
     steps: [
-      { title: "Nos pasás el pedido", text: "Por teléfono, mail o el formulario: qué necesitás, dónde y para cuándo." },
+      { title: "Nos llamás", text: "A la base más cercana: qué necesitás, dónde y para cuándo." },
       { title: "Coordinamos", text: "Asignamos unidad y personal desde la base más cercana, con la documentación que pide la operadora." },
       { title: "Llegamos a locación", text: "Operamos con manejo defensivo, controles de alcohol y drogas y foco en la seguridad, de día o de noche." },
     ],
@@ -176,10 +176,10 @@ export const mehsa: DemoIndustrial = {
     slots: ["Logo cliente", "Logo cliente", "Logo cliente", "Logo cliente", "Certificación"],
   },
   quote: {
-    eyebrow: "05 — Cotización",
-    title: "Pedí tu cotización",
-    em: "en un minuto.",
-    note: "Completás los datos y el pedido llega armado a nuestro mail de contacto.",
+    eyebrow: "05 — Pedidos",
+    title: "Pedí tu servicio",
+    em: "con un llamado.",
+    note: "Llamá a la base más cercana a tu locación: coordinamos la unidad y el personal en el momento.",
     services: [
       "Cargas líquidas (agua de purga / dulce)",
       "Cargas sólidas",
@@ -193,7 +193,12 @@ export const mehsa: DemoIndustrial = {
   },
   contact: {
     phones: ["(0297) 406-7272", "(0297) 448-2824", "(0297) 485-0296", "(0297) 497-4544"],
-    email: "contacto@mehsa.com.ar",
+    // contacto@mehsa.com.ar rebota (la casilla no existe, dic 2026): la cotización se pide por teléfono
+    callList: [
+      { label: "Base Comodoro Rivadavia", phone: "(0297) 406-7272" },
+      { label: "Base Cañadón Seco", phone: "(0297) 485-0296" },
+      { label: "Base Las Heras", phone: "(0297) 497-4544" },
+    ],
     hours: "Servicio 24 h · todo el año",
     guard: true,
   },

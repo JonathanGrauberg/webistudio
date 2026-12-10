@@ -212,11 +212,13 @@ export interface DemoIndustrial {
   quote: DemoTitle & { note: string; services: string[] }
 
   contact: {
-    /** Sin WhatsApp (p. ej. un fijo), la cotización sale por mail */
+    /** Sin WhatsApp (p. ej. un fijo), la cotización sale por mail; sin mail tampoco, se pide por teléfono */
     whatsapp?: string
     whatsappLabel?: string
     phones: string[]
-    email: string
+    email?: string
+    /** Teléfonos con nombre (p. ej. uno por base) para el bloque "Llamanos" cuando no hay WhatsApp ni mail */
+    callList?: { label: string; phone: string }[]
     facebook?: string
     hours?: string
     /** Tienen guardia 24 h: se muestra en el menú y en el botón flotante */
