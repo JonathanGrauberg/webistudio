@@ -208,4 +208,30 @@ export interface DemoIndustrial {
   footer: { line: string }
 }
 
-export type Demo = DemoClinic | DemoIndustrial
+/**
+ * Demo "atelier": muebles a medida, carpinterías, amoblamientos.
+ * El logo se dibuja con bloques en la web; los ambientes son "puertas" que se abren.
+ */
+export interface DemoFurniture {
+  slug: string
+  variant: "atelier"
+  business: string
+  brand: string
+  ogImage?: string
+  metaTitle: string
+  metaDescription: string
+  /** bg oscuro, surface, texto claro, muted, piedra (gris del logo), dorado */
+  theme: { bg: string; surface: string; ink: string; muted: string; stone: string; gold: string }
+
+  hero: { eyebrow: string; title: [string, string]; intro: string }
+  rooms: { id: string; name: string; text: string; photo: DemoPhotoSlot }[]
+  process: DemoTitle & { steps: { title: string; text: string }[] }
+  works: DemoTitle & { items: DemoPhotoSlot[] }
+  places: DemoTitle & { items: { city: string; region: string; text: string }[] }
+  budget: DemoTitle & { note: string; rooms: string[]; cities: string[] }
+  instagram: { handle: string; url: string; followersLabel: string }
+  contact: { whatsapp: string; whatsappLabel: string }
+  footer: { line: string }
+}
+
+export type Demo = DemoClinic | DemoIndustrial | DemoFurniture
