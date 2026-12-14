@@ -1,0 +1,143 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
+import { CATS, NAV } from "@/lib/arkos/data"
+import { ArkosProvider, useArkos } from "./store"
+import { PCat, PCats, PEquipos, PHome, PInfo, PLogin } from "./public"
+import { Modals, PanelAsistencia, PanelCoach, PanelCuotas, PanelDash, PanelJugadores, PanelPerfil, PanelTorneo, Shell } from "./panel"
+import { Logo } from "./ui"
+
+/** Activa las animaciones `.reveal` cuando entran en pantalla, incluso las que aparecen después. */
+function useReveal(root: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      const all = () => el.querySelectorAll(".reveal:not(.in)").forEach((n) => n.classList.add("in"))
+      all()
+      const mo = new MutationObserver(all)
+      mo.observe(el, { childList: true, subtree: true })
+      return () => mo.disconnect()
+    }
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in")
+            io.unobserve(e.target)
+          }
+        }),
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    )
+    const scan = () => el.querySelectorAll(".reveal:not(.in)").forEach((n) => io.observe(n))
+    scan()
+    const mo = new MutationObserver(scan)
+    mo.observe(el, { childList: true, subtree: true })
+    return () => {
+      io.disconnect()
+      mo.disconnect()
+    }
+  }, [root])
+}
+
+function Router() {
+  const { S, route, go } = useArkos()
+  const [a, b, c, d] = route
+  const role = S.role
+
+  useEffect(() => {
+    if (a === "panel" && !role) go("#/ingresar")
+    if (a === "ingresar" && role) go("#/panel")
+  }, [a, role, go])
+
+  if (a === "panel") {
+    if (!role) return null
+    const pg = NAV[role].some((n) => n[0] === b) ? b : "inicio"
+    const pages: Record<string, () => React.ReactNode> = {
+      inicio: () => (role === "admin" ? <PanelDash /> : role === "coach" ? <PanelCoach /> : <PanelPerfil />),
+      jugadores: () => <PanelJugadores />,
+      cuotas: () => <PanelCuotas />,
+      asistencia: () => <PanelAsistencia />,
+      torneo: () => <PanelTorneo />,
+    }
+    return <Shell page={pg}>{pages[pg]()}</Shell>
+  }
+  if (a === "cat" && CATS.includes(+b)) {
+    const tab = ["grupos", "partidos", "final", "goleadores"].includes(c) ? c : "grupos"
+    return <PCat cat={+b} tab={tab} sub={d} />
+  }
+  if (a === "categorias") return <PCats />
+  if (a === "equipos") return <PEquipos />
+  if (a === "info") return <PInfo />
+  if (a === "ingresar") return role ? null : <PLogin />
+  return <PHome />
+}
+
+const COLORS = ["#e30b20", "#ffffff", "#9a0614", "#f3f3f1"]
+
+export function ArkosApp() {
+  const root = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
+  const [toast, setToast] = useState<{ t: string; k: number } | null>(null)
+  const [goal, setGoal] = useState(0)
+  const tt = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const gt = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  useEffect(() => setMounted(true), [])
+  useReveal(root)
+
+  const onToast = useCallback((t: string) => {
+    setToast({ t, k: Date.now() })
+    clearTimeout(tt.current)
+    tt.current = setTimeout(() => setToast(null), 2800)
+  }, [])
+  const onGoal = useCallback(() => {
+    setGoal(Date.now())
+    clearTimeout(gt.current)
+    gt.current = setTimeout(() => setGoal(0), 1700)
+  }, [])
+
+  return (
+    <div className="ark" ref={root}>
+      <div className="splash" aria-hidden>
+        <Logo size={90} />
+      </div>
+      <div className="demo-strip">
+        Demo · datos de ejemplo <span>· Webi Studio</span>
+      </div>
+      <ArkosProvider onToast={onToast} onGoal={onGoal}>
+        {mounted && <Router />}
+        <Modals />
+      </ArkosProvider>
+      {toast && (
+        <div className="toast" role="status" aria-live="polite" key={"t" + toast.k}>
+          {toast.t}
+        </div>
+      )}
+      {goal > 0 && (
+        <div className="goal" aria-hidden key={"g" + goal}>
+          <span className="goal-word">¡Golazo!</span>
+          {Array.from({ length: 36 }, (_, i) => {
+            const ang = (i / 36) * Math.PI * 2
+            const dist = 180 + ((i * 53) % 220)
+            return (
+              <i
+                key={i}
+                className="confetti"
+                style={
+                  {
+                    background: COLORS[i % 4],
+                    "--tx": `calc(-50% + ${Math.cos(ang) * dist}px)`,
+                    "--ty": `calc(-50% + ${Math.sin(ang) * dist}px)`,
+                    "--rot": `${(i * 97) % 720}deg`,
+                    animationDelay: `${(i % 6) * 0.02}s`,
+                  } as CSSProperties
+                }
+              />
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

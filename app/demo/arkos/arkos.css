@@ -1,0 +1,358 @@
+/* Demo Arkos FC · negro + rojo, todo esquinado como el escudo.
+   Todo queda dentro de .ark para no tocar el resto del sitio. */
+.ark {
+  --bg: #08080a; --s1: #111114; --s2: #18181c; --s3: #222228; --line: #2b2b31;
+  --fg: #f3f3f1; --mut: #9b9ba3; --dim: #6b6b73;
+  --red: #e30b20; --red2: #9a0614; --red3: #4a0309; --redsoft: rgba(227, 11, 32, 0.13);
+  --ok: #2ec27e; --warn: #f2b22a; --bad: #ff4f60;
+  --d: var(--ark-display), "Arial Narrow", Impact, sans-serif;
+  --b: var(--ark-body), system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--b);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+.ark *, .ark *::before, .ark *::after { box-sizing: border-box }
+.ark a { color: inherit; text-decoration: none }
+.ark button { cursor: pointer; border: 0; background: none; color: inherit; font: inherit }
+.ark input, .ark select, .ark textarea { font: inherit; color: inherit }
+.ark :focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+.ark ::selection { background: var(--red); color: #fff }
+.ark .num { font-variant-numeric: tabular-nums }
+
+/* Esquinas cortadas */
+.ark .cut { --c: 12px; clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)) }
+.ark .cut-s { --c: 7px }
+.ark .cut-l { --c: 22px }
+
+/* Tipografía */
+.ark .d { font-family: var(--d); text-transform: uppercase; letter-spacing: 0.01em }
+.ark .eyebrow { font: 700 12px/1 var(--d); letter-spacing: 0.2em; text-transform: uppercase; color: var(--red) }
+.ark .mut { color: var(--mut) }
+.ark .h-sec { font: 800 clamp(30px, 4.2vw, 46px)/0.95 var(--d); text-transform: uppercase; margin: 0; position: relative; padding-bottom: 14px; display: inline-block }
+.ark .h-sec::after { content: ""; position: absolute; left: 2px; bottom: 0; width: 70px; height: 6px; background: var(--red); transform: skewX(-35deg) scaleX(var(--sx, 1)); transform-origin: left bottom; transition: transform 0.9s var(--ease) 0.2s }
+.ark .reveal:not(.in) .h-sec::after, .ark .h-sec.reveal:not(.in)::after { --sx: 0 }
+.ark .stroke { color: transparent; -webkit-text-stroke: 1.5px currentColor }
+
+/* Botones */
+.ark .btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; font: 700 15px/1 var(--d); letter-spacing: 0.08em; text-transform: uppercase; padding: 13px 20px; background: var(--s3); color: var(--fg); white-space: nowrap; transition: background 0.2s, transform 0.15s }
+.ark .btn:hover { background: #2d2d34 }
+.ark .btn:active { transform: translateY(1px) scale(0.98) }
+.ark .btn.red { background: var(--red); color: #fff }
+.ark .btn.red:hover { background: #ff1a30 }
+.ark .btn.red::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s var(--ease) }
+.ark .btn.red:hover::after { transform: translateX(120%) }
+.ark .btn.sm { font-size: 13px; padding: 8px 13px }
+.ark .btn.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line) }
+.ark .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--red); background: var(--redsoft) }
+.ark .btn .arr { transition: transform 0.25s var(--ease) }
+.ark .btn:hover .arr { transform: translateX(4px) }
+
+/* Chips */
+.ark .chip { display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 var(--d); letter-spacing: 0.12em; text-transform: uppercase; padding: 5px 8px; background: var(--s3); color: var(--mut); white-space: nowrap }
+.ark .chip.ok { background: rgba(46, 194, 126, 0.14); color: var(--ok) }
+.ark .chip.warn { background: rgba(242, 178, 42, 0.14); color: var(--warn) }
+.ark .chip.bad { background: rgba(255, 79, 96, 0.14); color: var(--bad) }
+.ark .chip.red { background: var(--red); color: #fff }
+.ark .chip.live::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; animation: ark-pulse 1.2s infinite }
+@keyframes ark-pulse { 50% { opacity: 0.25 } }
+
+/* Escudos de equipos */
+.ark .badge { width: 30px; height: 30px; flex: none; display: grid; place-items: center; font: 800 12px/1 var(--d); letter-spacing: 0.02em; color: #fff }
+.ark .badge.lg { width: 46px; height: 46px; font-size: 17px }
+.ark .avatar { width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: var(--s3); font: 800 14px/1 var(--d); color: var(--fg) }
+
+/* Barras */
+.ark .bar { height: 8px; background: var(--s3); position: relative; overflow: hidden }
+.ark .bar > i { position: absolute; inset: 0 auto 0 0; background: var(--red); transform-origin: left; animation: ark-grow 1s var(--ease) both }
+.ark .bar > i.mid { background: var(--warn) }
+.ark .bar > i.low { background: var(--bad) }
+@keyframes ark-grow { from { transform: scaleX(0) } }
+
+/* Aparecer al hacer scroll */
+.ark .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--dl, 0s) }
+.ark .reveal.in { opacity: 1; transform: none }
+
+/* Cambio de página */
+.ark .page { animation: ark-page 0.5s var(--ease) both }
+@keyframes ark-page { from { opacity: 0; transform: translateY(12px) } }
+
+/* ---------- Encabezado público ---------- */
+.ark .demo-strip { position: relative; z-index: 31; background: var(--red); color: #fff; font: 700 12px/1 var(--d); letter-spacing: 0.14em; text-transform: uppercase; text-align: center; padding: 7px 12px }
+.ark .demo-strip span { opacity: 0.75; font-weight: 600 }
+.ark .ph { position: sticky; top: 0; z-index: 30; background: rgba(8, 8, 10, 0.72); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid transparent; transition: border-color 0.3s, background 0.3s }
+.ark .ph.scrolled { border-color: var(--line); background: rgba(8, 8, 10, 0.92) }
+.ark .pnav a { position: relative; font: 700 15px/1 var(--d); letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 12px; color: var(--mut); transition: color 0.2s }
+.ark .pnav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease) }
+.ark .pnav a:hover, .ark .pnav a.on { color: var(--fg) }
+.ark .pnav a:hover::after, .ark .pnav a.on::after { transform: scaleX(1) }
+
+/* ---------- Hero ---------- */
+.ark .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); isolation: isolate }
+.ark .hero-glow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(600px circle at var(--mx, 70%) var(--my, 40%), rgba(227, 11, 32, 0.22), transparent 60%); transition: background 0.1s }
+.ark .hero-grid { position: absolute; inset: 0; z-index: -2; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 70%); opacity: 0.35 }
+.ark .hero-num { position: absolute; right: -2vw; top: 50%; transform: translateY(-50%); pointer-events: none; user-select: none; width: clamp(300px, 52vw, 760px); height: auto }
+.ark .hero-num text { font: 900 520px/1 var(--d); letter-spacing: -0.04em; fill: transparent; stroke: rgba(227, 11, 32, 0.6); stroke-width: 3; stroke-dasharray: 2600; stroke-dashoffset: 2600; animation: ark-draw 2.6s var(--ease) 0.3s forwards }
+@keyframes ark-draw { to { stroke-dashoffset: 0 } }
+.ark .hero-slash { position: absolute; right: 0; bottom: 0; width: 46%; height: 46%; background: linear-gradient(135deg, var(--red) 0%, var(--red3) 70%, transparent 100%); clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%); opacity: 0.85; pointer-events: none; animation: ark-slash 1.1s var(--ease) 0.2s both }
+@keyframes ark-slash { from { transform: translate(40%, 40%); opacity: 0 } }
+.ark .hero-line { position: absolute; left: -10%; right: -10%; top: 62%; height: 2px; background: linear-gradient(90deg, transparent, #fff 40%, #fff 60%, transparent); opacity: 0.35; transform: rotate(-8deg); pointer-events: none; animation: ark-line 1.4s var(--ease) 0.6s both }
+@keyframes ark-line { from { transform: rotate(-8deg) translateX(-100%); opacity: 0 } }
+.ark .hero-ball { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 24px 6px rgba(255, 255, 255, 0.4); top: 62%; left: 0; offset-path: path("M -20 40 Q 600 -220 1400 120"); animation: ark-ball 5s var(--ease) 1.2s infinite; opacity: 0; pointer-events: none }
+@keyframes ark-ball { 0% { offset-distance: 0%; opacity: 0 } 10% { opacity: 1 } 70% { opacity: 1 } 80%, 100% { offset-distance: 100%; opacity: 0 } }
+.ark .hero h1 { margin: 0; font: 900 clamp(60px, 11vw, 140px)/0.82 var(--d); text-transform: uppercase; letter-spacing: -0.01em }
+.ark .hero h1 .ln { display: block; overflow: hidden; padding-bottom: 0.04em }
+.ark .hero h1 .ln > span { display: block; animation: ark-rise 0.9s var(--ease) both }
+.ark .hero h1 .ln:nth-child(2) > span { animation-delay: 0.12s; color: var(--red) }
+@keyframes ark-rise { from { transform: translateY(105%) } }
+.ark .fade-up { animation: ark-fade 0.8s var(--ease) both; animation-delay: var(--dl, 0.3s) }
+@keyframes ark-fade { from { opacity: 0; transform: translateY(16px) } }
+.ark .stat { background: rgba(17, 17, 20, 0.8); backdrop-filter: blur(6px); padding: 12px 18px; min-width: 120px; transition: transform 0.3s var(--ease), background 0.3s }
+.ark .stat:hover { transform: translateY(-3px); background: var(--red2) }
+.ark .stat b { display: block; font: 800 36px/1 var(--d) }
+.ark .stat span { font: 600 12px/1 var(--d); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut) }
+.ark .stat:hover span { color: #ffd9dc }
+
+/* Cinta de resultados */
+.ark .ticker { display: flex; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--s1); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent) }
+.ark .ticker-track { display: flex; flex: none; gap: 34px; padding: 12px 17px; animation: ark-marquee 60s linear infinite; white-space: nowrap }
+.ark .ticker:hover .ticker-track { animation-play-state: paused }
+@keyframes ark-marquee { to { transform: translateX(-100%) } }
+.ark .tk { display: inline-flex; align-items: center; gap: 10px; font: 700 14px/1 var(--d); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut) }
+.ark .tk b { color: var(--fg); font-size: 17px }
+.ark .tk .sep { width: 6px; height: 6px; background: var(--red); transform: rotate(45deg) }
+
+/* Marquesina de instituciones */
+.ark .marquee { display: flex; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent) }
+.ark .marquee-track { display: flex; flex: none; gap: 14px; padding-right: 14px; animation: ark-marquee 50s linear infinite }
+.ark .marquee.rev .marquee-track { animation-direction: reverse }
+
+/* Categorías */
+.ark .cat-tile { position: relative; background: var(--s1); padding: 18px 18px 16px; min-height: 160px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; isolation: isolate; transition: transform 0.35s var(--ease) }
+.ark .cat-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(135deg, var(--red), var(--red2)); transform: translateY(101%); transition: transform 0.45s var(--ease) }
+.ark .cat-tile:hover { transform: translateY(-4px) }
+.ark .cat-tile:hover::before { transform: none }
+.ark .cat-tile .yr { font: 900 68px/0.85 var(--d); color: transparent; -webkit-text-stroke: 1.5px #fff; letter-spacing: -0.02em; transition: color 0.3s, transform 0.45s var(--ease) }
+.ark .cat-tile:hover .yr { color: #fff; transform: translateX(6px) }
+.ark .cat-tile small, .ark .cat-tile .go { font: 700 12px/1 var(--d); letter-spacing: 0.14em; color: var(--mut); text-transform: uppercase; transition: color 0.3s }
+.ark .cat-tile:hover small, .ark .cat-tile:hover .go { color: #fff }
+
+/* Tarjetas de finales */
+.ark .fcard { position: relative; background: var(--s1); padding: 16px 18px; display: grid; gap: 12px; overflow: hidden; transition: transform 0.35s var(--ease), background 0.3s }
+.ark .fcard::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--red); transform: scaleY(0); transform-origin: top; transition: transform 0.4s var(--ease) }
+.ark .fcard:hover { transform: translateY(-3px); background: var(--s2) }
+.ark .fcard:hover::after { transform: none }
+.ark .vs-x { font: 900 22px/1 var(--d); color: var(--dim); transition: color 0.3s, transform 0.3s var(--ease) }
+.ark .fcard:hover .vs-x { color: var(--red); transform: scale(1.25) }
+
+/* Categoría */
+.ark .cat-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--s1), var(--bg)) }
+.ark .cat-hero .yr-bg { position: absolute; right: 20px; top: -10px; font: 900 clamp(140px, 22vw, 300px)/0.85 var(--d); color: transparent; -webkit-text-stroke: 2px rgba(227, 11, 32, 0.6); pointer-events: none; animation: ark-yr 1s var(--ease) both }
+@keyframes ark-yr { from { opacity: 0; transform: translateX(60px) } }
+.ark .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none }
+.ark .tabs a { position: relative; font: 700 15px/1 var(--d); letter-spacing: 0.1em; text-transform: uppercase; padding: 14px 18px; color: var(--mut); white-space: nowrap; transition: color 0.2s }
+.ark .tabs a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--red); transform: scaleX(0); transition: transform 0.35s var(--ease) }
+.ark .tabs a.on, .ark .tabs a:hover { color: var(--fg) }
+.ark .tabs a.on::after { transform: none }
+.ark .cat-switch a { font: 700 13px/1 var(--d); letter-spacing: 0.06em; padding: 7px 10px; background: var(--s2); color: var(--mut); transition: background 0.2s, color 0.2s }
+.ark .cat-switch a:hover { color: var(--fg); background: var(--s3) }
+.ark .cat-switch a.on { background: var(--red); color: #fff }
+
+/* Tablas de grupos */
+.ark .tbl { width: 100%; border-collapse: collapse; font-size: 14px }
+.ark .tbl th { font: 700 11px/1 var(--d); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); text-align: center; padding: 9px 6px; border-bottom: 1px solid var(--line) }
+.ark .tbl th:nth-child(2), .ark .tbl td:nth-child(2) { text-align: left }
+.ark .tbl td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums }
+.ark .tbl tbody tr { transition: background 0.2s }
+.ark .tbl tbody tr:hover { background: var(--s2) }
+.ark .tbl tr:last-child td { border-bottom: 0 }
+.ark .tbl td.pos { width: 34px; font: 800 16px/1 var(--d); color: var(--mut); position: relative }
+.ark .tbl tr.q1 td.pos { color: var(--fg) }
+.ark .tbl tr.q1 td.pos::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; background: var(--red) }
+.ark .tbl td.pts { font: 800 18px/1 var(--d) }
+.ark .tbl tr.me { background: var(--redsoft) }
+.ark .gname { margin: 0; font: 900 30px/1 var(--d); text-transform: uppercase; position: relative; isolation: isolate }
+.ark .gname::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: 2px; height: 9px; background: var(--red); z-index: -1; transform: skewX(-20deg) }
+
+/* Partidos */
+.ark .mday { font: 800 22px/1 var(--d); text-transform: uppercase; margin: 18px 0 6px; display: flex; align-items: center; gap: 12px }
+.ark .mday::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+.ark .mrow { display: grid; grid-template-columns: 90px 1fr auto 1fr 110px; align-items: center; gap: 12px; background: var(--s1); padding: 12px 16px; transition: background 0.2s, transform 0.25s var(--ease) }
+.ark .mrow:hover { background: var(--s2); transform: translateX(4px) }
+.ark .mrow .meta { font: 600 13px/1.2 var(--d); letter-spacing: 0.06em; color: var(--mut); text-transform: uppercase }
+.ark .mrow .meta b { display: block; color: var(--fg); font-size: 17px }
+.ark .score { font: 800 26px/1 var(--d); min-width: 76px; text-align: center; background: var(--s3); padding: 6px 10px; letter-spacing: 0.04em }
+.ark .score small { display: block; font-size: 11px; color: var(--mut); letter-spacing: 0.06em; margin-top: 2px }
+.ark .tm { display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0 }
+.ark .tm.r { flex-direction: row-reverse; text-align: right }
+.ark .tm span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ark .tm.win { color: #fff }
+.ark .tm.lose { color: var(--mut) }
+
+/* Llaves */
+.ark .bracket { display: grid; grid-template-columns: repeat(var(--cols), minmax(220px, 1fr)); gap: 30px; overflow-x: auto; padding-bottom: 8px }
+.ark .bcol { display: flex; flex-direction: column; justify-content: space-around; gap: 14px; min-width: 220px }
+.ark .bcol h4 { margin: 0 0 4px; font: 700 13px/1 var(--d); letter-spacing: 0.16em; color: var(--mut); text-transform: uppercase }
+.ark .bm { position: relative; background: var(--s1); padding: 4px 0 }
+.ark .bcol:not(:last-child) .bm::after { content: ""; position: absolute; right: -30px; top: 50%; width: 30px; height: 2px; background: linear-gradient(90deg, var(--line), var(--red)); transform-origin: left; animation: ark-grow 0.8s var(--ease) 0.5s both }
+.ark .bm-meta { font: 600 11px/1 var(--d); letter-spacing: 0.1em; color: var(--dim); text-transform: uppercase; padding: 6px 12px 4px }
+.ark .bt { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px; padding: 6px 12px; font-weight: 600; font-size: 14px }
+.ark .bt span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ark .bt b { font: 800 19px/1 var(--d) }
+.ark .bt b small { font-size: 12px; color: var(--mut); margin-left: 3px }
+.ark .bt.w { color: #fff; box-shadow: inset 3px 0 0 var(--red) }
+.ark .bt.l { color: var(--mut) }
+.ark .bfinal { background: linear-gradient(160deg, var(--red2), var(--s1) 70%); box-shadow: 0 0 0 1px rgba(227, 11, 32, 0.4), 0 20px 60px -20px rgba(227, 11, 32, 0.6) }
+.ark .cup { display: flex; align-items: center; gap: 10px; font: 900 26px/1 var(--d); text-transform: uppercase; margin-bottom: 8px }
+.ark .cup svg { animation: ark-float 3s ease-in-out infinite }
+@keyframes ark-float { 50% { transform: translateY(-5px) rotate(-4deg) } }
+
+/* Goleadores */
+.ark .srow { display: grid; grid-template-columns: 44px 1fr 140px 40px; align-items: center; gap: 12px; background: var(--s1); padding: 10px 14px; transition: background 0.2s }
+.ark .srow:hover { background: var(--s2) }
+.ark .srow .rk { font: 900 24px/1 var(--d); color: var(--dim) }
+.ark .srow.top { background: linear-gradient(100deg, var(--red2), var(--s1) 60%) }
+.ark .srow.top .rk { color: #fff }
+.ark .srow .g { font: 800 24px/1 var(--d); text-align: right }
+
+/* Info */
+.ark .icard { background: var(--s1); padding: 22px; display: grid; gap: 12px; align-content: start }
+.ark .icard h3 { margin: 0; font: 800 26px/1 var(--d); text-transform: uppercase }
+.ark .icard ul { margin: 0; padding-left: 18px; color: #cfcfd4 }
+.ark .icard li + li { margin-top: 5px }
+.ark .field { transition: fill 0.3s }
+.ark .field:hover { fill: #27744a }
+
+/* Login */
+.ark .role { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--s2); padding: 16px 18px; text-align: left; position: relative; overflow: hidden; isolation: isolate; transition: transform 0.3s var(--ease) }
+.ark .role::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--red2); transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease) }
+.ark .role:hover { transform: translateX(4px) }
+.ark .role:hover::before { transform: none }
+.ark .role b { display: block; font: 800 21px/1.05 var(--d); text-transform: uppercase }
+.ark .role small { color: var(--mut); font-size: 13px; transition: color 0.3s }
+.ark .role:hover small { color: #ffd9dc }
+.ark .role .ico { width: 42px; height: 42px; display: grid; place-items: center; background: var(--bg) }
+.ark .role .arr { color: var(--mut); transition: transform 0.3s var(--ease), color 0.3s }
+.ark .role:hover .arr { transform: translateX(4px); color: #fff }
+
+/* ---------- Panel ---------- */
+.ark .side { background: var(--s1); border-right: 1px solid var(--line) }
+.ark .snav a { position: relative; display: flex; align-items: center; gap: 10px; font: 700 16px/1 var(--d); letter-spacing: 0.08em; text-transform: uppercase; padding: 12px; color: var(--mut); transition: color 0.2s, background 0.2s }
+.ark .snav a::before { content: ""; width: 8px; height: 8px; background: var(--s3); transform: rotate(45deg); transition: background 0.2s, transform 0.3s var(--ease) }
+.ark .snav a:hover { color: var(--fg); background: var(--s2) }
+.ark .snav a.on { color: #fff; background: var(--s2) }
+.ark .snav a.on::before { background: var(--red); transform: rotate(225deg) scale(1.2) }
+.ark .ptitle h1 { margin: 0; font: 900 clamp(34px, 4.4vw, 52px)/0.9 var(--d); text-transform: uppercase }
+.ark .kpi { background: var(--s1); padding: 18px 18px 16px; display: grid; gap: 6px; position: relative; overflow: hidden; transition: transform 0.3s var(--ease) }
+.ark .kpi:hover { transform: translateY(-3px) }
+.ark .kpi small { font: 700 12px/1 var(--d); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut) }
+.ark .kpi b { font: 800 44px/1 var(--d); letter-spacing: -0.01em; font-variant-numeric: tabular-nums }
+.ark .kpi > span { font-size: 13px; color: var(--mut) }
+.ark .kpi .up { color: var(--ok) }
+.ark .kpi.hl { background: linear-gradient(150deg, var(--red2), var(--s1) 75%) }
+.ark .kpi.hl::after { content: ""; position: absolute; right: -30px; top: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 70%); animation: ark-glow 4s ease-in-out infinite }
+@keyframes ark-glow { 50% { transform: translate(-20px, 20px) } }
+.ark .card { background: var(--s1); padding: 20px; display: grid; gap: 14px; align-content: start; min-width: 0 }
+.ark .card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap }
+.ark .card-h h3 { margin: 0; font: 800 22px/1 var(--d); text-transform: uppercase }
+.ark .card-h small { color: var(--mut); font-size: 13px }
+.ark .chart text { fill: var(--mut); font-family: var(--d); font-size: 14px; letter-spacing: 0.06em }
+.ark .chart .b { transform-box: fill-box; transform-origin: bottom; animation: ark-rise-bar 0.9s var(--ease) both; animation-delay: var(--dl, 0s) }
+@keyframes ark-rise-bar { from { transform: scaleY(0) } }
+.ark .donut circle { transition: stroke-dasharray 1.1s var(--ease), stroke-dashoffset 1.1s var(--ease) }
+.ark .lrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center; background: var(--s2); padding: 10px 12px; transition: background 0.2s }
+.ark .lrow.c3 { grid-template-columns: auto minmax(0, 1fr) auto }
+.ark .lrow.click { cursor: pointer }
+.ark .lrow.click:hover, .ark a.lrow:hover { background: var(--s3) }
+.ark .lrow b { display: block; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ark .lrow small { display: block; color: var(--mut); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ark .inp { background: var(--s1); border: 1px solid var(--line); padding: 10px 12px; min-width: 0; transition: border-color 0.2s }
+.ark .inp:focus { border-color: var(--red); outline: none }
+.ark .ptable { background: var(--s1); overflow-x: auto }
+.ark .ptable table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 14px }
+.ark .ptable th { font: 700 11px/1 var(--d); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); white-space: nowrap }
+.ark .ptable td { padding: 11px 14px; border-bottom: 1px solid var(--line) }
+.ark .ptable tr:last-child td { border-bottom: 0 }
+.ark .ptable tbody tr { cursor: pointer; transition: background 0.2s }
+.ark .ptable tbody tr:hover { background: var(--s2) }
+.ark .att-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; background: var(--s1); padding: 10px 14px }
+.ark .pat button { width: 40px; height: 36px; font: 800 15px/1 var(--d); background: var(--s3); color: var(--mut); transition: background 0.2s, color 0.2s, transform 0.2s var(--ease) }
+.ark .pat button:active { transform: scale(0.88) }
+.ark .pat button.P.on { background: var(--ok); color: #06180f; animation: ark-pop 0.35s var(--ease) }
+.ark .pat button.A.on { background: var(--bad); color: #2a0307; animation: ark-pop 0.35s var(--ease) }
+.ark .pat button.T.on { background: var(--warn); color: #2a1d02; animation: ark-pop 0.35s var(--ease) }
+@keyframes ark-pop { 40% { transform: scale(1.18) } }
+.ark .dates button, .ark .opt button { font: 700 14px/1 var(--d); letter-spacing: 0.06em; text-transform: uppercase; padding: 10px 12px; background: var(--s2); color: var(--mut); transition: background 0.2s, color 0.2s }
+.ark .dates button.on, .ark .opt button.on { background: var(--red); color: #fff }
+.ark .res-row { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 12px; align-items: center; background: var(--s2); padding: 10px 14px }
+.ark .res-row.flash { animation: ark-flash 1.2s var(--ease) }
+@keyframes ark-flash { 0% { box-shadow: inset 0 0 0 2px var(--red); background: var(--red3) } }
+.ark .res-in input { width: 52px; text-align: center; font: 800 22px/1 var(--d); background: var(--bg); border: 1px solid var(--line); padding: 6px 4px }
+.ark .res-in input.pen { width: 42px; font-size: 15px; color: var(--mut) }
+.ark .res-in input:focus { border-color: var(--red); outline: none }
+.ark .profile-hero { position: relative; overflow: hidden; background: linear-gradient(130deg, var(--red2), var(--s1) 60%); padding: 26px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap }
+.ark .profile-hero .big { font: 900 120px/0.8 var(--d); color: transparent; -webkit-text-stroke: 2px #fff; animation: ark-fade 0.9s var(--ease) both }
+.ark .profile-hero h2 { margin: 0; font: 900 44px/0.9 var(--d); text-transform: uppercase }
+.ark .dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.ark .dl > div { background: var(--s2); padding: 12px }
+.ark .dl small { display: block; font: 700 11px/1 var(--d); letter-spacing: 0.14em; color: var(--mut); text-transform: uppercase; margin-bottom: 6px }
+.ark .dl b { font: 800 26px/1 var(--d) }
+
+/* Modales */
+.ark .ov { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.66); backdrop-filter: blur(4px); display: flex; justify-content: flex-end; animation: ark-fadein 0.25s both }
+.ark .ov.center { justify-content: center; align-items: center; padding: 20px }
+@keyframes ark-fadein { from { opacity: 0 } }
+.ark .drawer { width: min(520px, 100%); height: 100%; overflow-y: auto; background: var(--s1); padding: 26px; display: grid; gap: 18px; align-content: start; animation: ark-slide 0.4s var(--ease) both }
+@keyframes ark-slide { from { transform: translateX(60px); opacity: 0 } }
+.ark .dialog { width: min(440px, 100%); background: var(--s1); padding: 26px; display: grid; gap: 16px; animation: ark-zoom 0.35s var(--ease) both }
+@keyframes ark-zoom { from { transform: scale(0.94) translateY(10px); opacity: 0 } }
+.ark .dialog h3, .ark .drawer h3 { margin: 0; font: 900 30px/0.95 var(--d); text-transform: uppercase }
+
+/* Toast */
+.ark .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 60; background: #fff; color: #0b0b0c; font: 700 15px/1.2 var(--d); letter-spacing: 0.06em; text-transform: uppercase; padding: 14px 20px; max-width: calc(100% - 32px); text-align: center; display: flex; align-items: center; gap: 10px; animation: ark-toast 0.45s var(--ease) both }
+.ark .toast::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--red); transform: rotate(45deg) }
+@keyframes ark-toast { from { transform: translate(-50%, 30px); opacity: 0 } to { transform: translate(-50%, 0) } }
+
+/* Festejo al publicar un resultado */
+.ark .goal { position: fixed; inset: 0; z-index: 70; pointer-events: none; display: grid; place-items: center; overflow: hidden }
+.ark .goal-word { font: 900 clamp(90px, 22vw, 260px)/0.8 var(--d); text-transform: uppercase; color: #fff; text-shadow: 0 0 60px rgba(227, 11, 32, 0.9); animation: ark-goal 1.6s var(--ease) both; font-style: italic }
+@keyframes ark-goal { 0% { transform: scale(0.3) skewX(-10deg); opacity: 0 } 25% { transform: scale(1.08) skewX(-10deg); opacity: 1 } 70% { transform: scale(1) skewX(-10deg); opacity: 1 } 100% { transform: scale(1.4) skewX(-10deg); opacity: 0 } }
+.ark .confetti { position: absolute; top: 50%; left: 50%; width: 10px; height: 14px; animation: ark-conf 1.6s var(--ease) both }
+@keyframes ark-conf { from { transform: translate(-50%, -50%) rotate(0) } to { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 0 } }
+
+/* Pantalla de carga */
+.ark .splash { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: var(--bg); animation: ark-splash 0.5s var(--ease) 0.6s forwards }
+.ark .splash img { animation: ark-shield 0.9s var(--ease) both }
+@keyframes ark-shield { from { transform: scale(0.6) rotate(-8deg); opacity: 0 } }
+@keyframes ark-splash { to { opacity: 0; visibility: hidden } }
+
+/* Responsive */
+.ark .mrow-m { display: none }
+@media (max-width: 860px) {
+  .ark .mrow { grid-template-columns: 1fr auto 1fr; row-gap: 8px }
+  .ark .mrow .meta { grid-column: 1/-1; display: flex; gap: 10px; align-items: baseline }
+  .ark .mrow .meta b { display: inline; font-size: 15px }
+  .ark .mrow .st { display: none }
+}
+@media (max-width: 520px) {
+  .ark .kpi b { font-size: 36px }
+  .ark .srow { grid-template-columns: 36px 1fr 36px }
+  .ark .srow .bar { display: none }
+  .ark .res-row { grid-template-columns: 1fr auto 1fr }
+  .ark .res-row .btn { grid-column: 1/-1; justify-self: stretch; justify-content: center }
+  .ark .dl { grid-template-columns: repeat(2, 1fr) }
+  .ark .lrow { grid-template-columns: auto 1fr auto }
+  .ark .lrow .chip { display: none }
+  .ark .profile-hero .big { font-size: 90px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ark *, .ark *::before, .ark *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important }
+  .ark .reveal { opacity: 1; transform: none }
+  .ark .hero-ball { display: none }
+}
