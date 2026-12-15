@@ -5,7 +5,7 @@ import { hash, moneyM, type Club, type DocState, DOC_LABEL } from "@/lib/deporti
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ")
 export const delay = (s: number) => ({ "--dl": `${s}s` }) as CSSProperties
-const A = "/demo/deportivo-oxymoron"
+const A = "/demo/oxymoron-deportivo"
 
 export function Imagotipo({ white, h = 22 }: { white?: boolean; h?: number }) {
   // eslint-disable-next-line @next/next/no-img-element

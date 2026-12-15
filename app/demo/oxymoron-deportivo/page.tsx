@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   description: DESC,
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
   alternates: { canonical: null },
-  icons: { icon: "/demo/deportivo-oxymoron/isotipo-negro.png" },
-  openGraph: { title: TITLE, description: DESC, locale: "es_AR", type: "website", url: "/demo/deportivo-oxymoron" },
+  icons: { icon: "/demo/oxymoron-deportivo/isotipo-negro.png" },
+  openGraph: { title: TITLE, description: DESC, locale: "es_AR", type: "website", url: "/demo/oxymoron-deportivo" },
 }
 
 export default function DeportivoPage() {

@@ -6,7 +6,7 @@ import { useDep } from "./store"
 import { CountUp, Crest, Imagotipo, Isotipo, Pitch, Reveal, ScoreChip, cx, delay } from "./ui"
 import { Ico } from "./icons"
 
-const A = "/demo/deportivo-oxymoron"
+const A = "/demo/oxymoron-deportivo"
 const NAVP: [string, string][] = [["", "Inicio"], ["clubes", "Clubes"], ["capacitacion", "Capacitación"]]
 
 function PubHeader({ on }: { on: string }) {
@@ -175,7 +175,7 @@ export function PHome() {
     <PubLayout on="">
       <section className="hero">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={hero} className="hero-img" src={`${A}/hero.png`} alt="" />
+        <img ref={hero} className="hero-img" src={`${A}/hero.webp`} alt="" />
         <Pitch className="pitch" />
         <div className="wrap grid gap-10 py-20 md:py-28 lg:py-32">
           <div className="grid max-w-3xl gap-7">
