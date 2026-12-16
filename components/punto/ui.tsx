@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 import { ChevronLeft, X } from "lucide-react"
+import { whatsappLink } from "@/lib/site"
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ")
 export const delay = (s: number) => ({ "--d": s + "s" }) as CSSProperties
@@ -69,6 +70,12 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     </dialog>
   )
 }
+/** Firma de Webi: abre WhatsApp contando desde qué negocio llegó. */
+export const WebiTag = () => (
+  <a className="webi" href={whatsappLink("Hola! Vi la página de Punto Stylo y quiero mi Webi Panel.")} target="_blank" rel="noopener noreferrer">
+    ¿Querés tu Webi Panel? <b>Webi<i>.</i></b>
+  </a>
+)
 export const Back = ({ to, label = "Volver" }: { to: string; label?: string }) => (
   <a href={to} className="back"><ChevronLeft aria-hidden /> {label}</a>
 )

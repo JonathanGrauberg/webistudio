@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight, CalendarCheck, CalendarPlus, Check, CreditCar
 import { cardCode, BRANCHES, DEMO_DNI, IG, OWNER, OWNER_PASS, addDays, branchById, dayLabel, digits, freeBarbers, hhmm, isPast, longDay, money, nextPrize, readCode, servNames, slotsFor, today, toDate, uid, type Booking } from "@/lib/punto/data"
 import { usePs } from "./store"
 import { CardActions, Duo, MemberCard } from "./card"
-import { Back, Brand, Leds, Pills, cx, delay, saveBlob } from "./ui"
+import { Back, Brand, Leds, Pills, WebiTag, cx, delay, saveBlob } from "./ui"
 
 /* ---------- Entrada: tres opciones y nada más ---------- */
 export function Hub() {
@@ -34,6 +34,7 @@ export function Hub() {
           <a href={IG} target="_blank" rel="noopener noreferrer"><Instagram aria-hidden /> @puntostylo</a>
           <a href="#/ingresar">Soy del equipo</a>
         </div>
+        <WebiTag />
       </div>
     </main>
   )
@@ -159,6 +160,7 @@ export function Site() {
         <Brand />
         <p>Punto Stylo · ROSSTYLE Imagen Personal · Paraná, Entre Ríos</p>
         <a href="#/ingresar">Ingreso del equipo</a>
+        <WebiTag />
       </footer>
       {fab && <a href="#/turno" className="btn fab"><CalendarCheck aria-hidden /> Reservar turno</a>}
     </>
