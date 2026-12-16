@@ -11,7 +11,7 @@ type CardData = { name: string; cuts: number; code?: string }
 /** A dónde lleva el QR: a esa tarjeta, o a buscarla por DNI si es la de muestra. */
 const cardUrl = (code?: string) => `${location.origin}${location.pathname}#/${code ? "t/" + code : "tarjeta"}`
 
-function Qr({ text, ...box }: { text: string; x?: number; y?: number; width?: number; height?: number; className?: string }) {
+export function Qr({ text, ...box }: { text: string; x?: number; y?: number; width?: number; height?: number; className?: string }) {
   const q = qrcode(0, "M")
   q.addData(text)
   q.make()

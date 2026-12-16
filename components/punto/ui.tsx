@@ -71,8 +71,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   )
 }
 /** Firma de Webi: abre WhatsApp contando desde qué negocio llegó. */
-export const WebiTag = () => (
-  <a className="webi" href={whatsappLink("Hola! Vi la página de Punto Stylo y quiero mi Webi Panel.")} target="_blank" rel="noopener noreferrer">
+export const WebiTag = ({ from = "Punto Stylo" }: { from?: string }) => (
+  <a className="webi" href={whatsappLink(`Hola! Vi la página de ${from} y quiero mi Webi Panel.`)} target="_blank" rel="noopener noreferrer">
     ¿Querés tu Webi Panel? <b>Webi<i>.</i></b>
   </a>
 )

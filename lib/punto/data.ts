@@ -76,7 +76,7 @@ export function nextPrize(cuts: number) {
   return s < 4 ? `Te faltan ${4 - s} ${4 - s === 1 ? "corte" : "cortes"} para llegar al del 50%` : `Te faltan ${9 - s} ${9 - s === 1 ? "corte" : "cortes"} para llegar al gratis`
 }
 /** El link lleva el nombre de pila y los sellos (nunca el DNI): así abre en cualquier celular. */
-export function cardCode(c: Client) {
+export function cardCode(c: Pick<Client, "name" | "cuts">) {
   const raw = encodeURIComponent(`${c.name.split(" ")[0]}|${c.cuts}`)
   return btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
 }
