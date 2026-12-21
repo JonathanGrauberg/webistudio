@@ -1,10 +1,16 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
-import { CATS, NAV } from "@/lib/arkos/data"
+import { CATS } from "@/lib/arkos/data"
+import { NAV } from "@/lib/arkos/club"
+import { CONFIG } from "@/lib/arkos/config"
 import { ArkosProvider, useArkos } from "./store"
-import { PCat, PCats, PEquipos, PHome, PInfo, PLogin } from "./public"
+import { PCat, PCats, PEquipos, PHome, PInfo, PLogin, PNovedades } from "./public"
 import { Modals, PanelAsistencia, PanelCoach, PanelCuotas, PanelDash, PanelJugadores, PanelPerfil, PanelTorneo, Shell } from "./panel"
+import {
+  CitacionModal, PanelAutorizaciones, PanelBase, PanelConvenios, PanelCoord, PanelEncuesta, PanelEvalEntrenadores,
+  PanelIndumentaria, PanelInscriptos, PanelNoticias, PanelPartidos, PanelPlanes, PanelPresi,
+} from "./panel2"
 import { Logo } from "./ui"
 
 /** Activa las animaciones `.reveal` cuando entran en pantalla, incluso las que aparecen después. */
@@ -54,7 +60,17 @@ function Router() {
     if (!role) return null
     const pg = NAV[role].some((n) => n[0] === b) ? b : "inicio"
     const pages: Record<string, () => React.ReactNode> = {
-      inicio: () => (role === "admin" ? <PanelDash /> : role === "coach" ? <PanelCoach /> : <PanelPerfil />),
+      inicio: () => ({ presidencia: <PanelPresi />, admin: <PanelDash />, coord: <PanelCoord />, coach: <PanelCoach />, jugador: <PanelPerfil /> })[role],
+      convenios: () => <PanelConvenios />,
+      noticias: () => <PanelNoticias />,
+      inscriptos: () => <PanelInscriptos />,
+      base: () => <PanelBase />,
+      indumentaria: () => <PanelIndumentaria />,
+      planificaciones: () => <PanelPlanes />,
+      partidos: () => <PanelPartidos />,
+      autorizaciones: () => <PanelAutorizaciones />,
+      evaluacion: () => <PanelEvalEntrenadores />,
+      encuesta: () => <PanelEncuesta />,
       jugadores: () => <PanelJugadores />,
       cuotas: () => <PanelCuotas />,
       asistencia: () => <PanelAsistencia />,
@@ -69,6 +85,7 @@ function Router() {
   if (a === "categorias") return <PCats />
   if (a === "equipos") return <PEquipos />
   if (a === "info") return <PInfo />
+  if (a === "novedades") return <PNovedades />
   if (a === "ingresar") return role ? null : <PLogin />
   return <PHome />
 }
@@ -98,16 +115,19 @@ export function ArkosApp() {
   }, [])
 
   return (
-    <div className="ark" ref={root}>
+    <div className={CONFIG.DEMO ? "ark" : "ark nodemo"} ref={root}>
       <div className="splash" aria-hidden>
         <Logo size={90} />
       </div>
-      <div className="demo-strip">
-        Demo · datos de ejemplo <span>· Webi Studio</span>
-      </div>
+      {CONFIG.DEMO && (
+        <div className="demo-strip">
+          Demo · datos de ejemplo <span>· Webi Studio</span>
+        </div>
+      )}
       <ArkosProvider onToast={onToast} onGoal={onGoal}>
         {mounted && <Router />}
         <Modals />
+        <CitacionModal />
       </ArkosProvider>
       {toast && (
         <div className="toast" role="status" aria-live="polite" key={"t" + toast.k}>

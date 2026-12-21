@@ -1,11 +1,13 @@
 "use client"
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { freshState, makeTournament, type DemoState, type Tournament } from "@/lib/arkos/data"
+import { makeTournament, type Tournament } from "@/lib/arkos/data"
+import { freshState, type DemoState } from "@/lib/arkos/club"
+import { CONFIG } from "@/lib/arkos/config"
 
-const KEY = "arkos-demo-v2"
+const KEY = CONFIG.STORAGE_KEY
 
-type Modal = { kind: "ficha"; id: string } | { kind: "pay"; id: string } | { kind: "buenafe" } | null
+type Modal = { kind: "ficha"; id: string } | { kind: "pay"; id: string } | { kind: "buenafe" } | { kind: "citacion"; id: string } | null
 
 type Ctx = {
   S: DemoState

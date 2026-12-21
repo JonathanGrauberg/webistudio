@@ -1,0 +1,19 @@
+/* Configuración del sistema Arkos FC.
+   Es lo ÚNICO que cambia al llevar este código a un proyecto propio (arkosfutbolclub.com.ar):
+   ver components/arkos/MIGRACION.md. */
+
+export const CONFIG = {
+  /** true = muestra la franja "Demo · datos de ejemplo" y el botón "Reiniciar demo". En producción: false. */
+  DEMO: true,
+  CLUB: "Arkos FC",
+  CLUB_FULL: "Arkos Fútbol Club",
+  CITY: "Paraná",
+  /** Carpeta pública donde están logo.webp y demás imágenes. */
+  ASSETS: "/demo/arkos",
+  /** Clave del localStorage. En producción desaparece: los datos viven en la base. */
+  STORAGE_KEY: "arkos-demo-v3",
+  /** WhatsApp de contacto que se muestra en la web. */
+  WHATSAPP: "343 455-1120",
+  /** Pedido de indumentaria: cómo se hace (se muestra en el catálogo). */
+  PEDIDO_INFO: "Elegí el artículo y el talle y tocá “Pedir”. La secretaría te avisa cuando está listo; se abona al retirar, en efectivo o por transferencia.",
+} as const

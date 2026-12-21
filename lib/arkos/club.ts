@@ -1,0 +1,242 @@
+/* Sistema de gestión del club: entidades, estado de la demo y REGLAS DE NEGOCIO.
+   Este archivo no usa React ni el navegador: las funciones de abajo (alertas, citación,
+   altas, etc.) se llevan tal cual al backend cuando el sistema pase a producción. */
+
+import {
+  CATS, COACH_CATS, CUOTA, FN, LN, ME, PLAYERS, TRAIN_DATES, TUT,
+  byCat, hash, rng, type Override, type Player,
+} from "./data"
+
+/* ---------- Roles y navegación ---------- */
+export type Role = "presidencia" | "admin" | "coord" | "coach" | "jugador"
+export type Mark = "P" | "A" | "T"
+
+export const NAV: Record<Role, [string, string][]> = {
+  presidencia: [["inicio", "Tablero"], ["convenios", "Convenios"], ["noticias", "Noticias"], ["cuotas", "Cuotas"]],
+  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["cuotas", "Cuotas y deudores"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["indumentaria", "Indumentaria"], ["noticias", "Noticias"]],
+  coord: [["inicio", "Supervisión"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["torneo", "Resultados"], ["autorizaciones", "Autorizaciones"], ["evaluacion", "Evaluar entrenadores"]],
+  coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["jugadores", "Jugadores"], ["torneo", "Resultados"]],
+  jugador: [["inicio", "Mi perfil"], ["indumentaria", "Indumentaria"], ["encuesta", "Fin de año"]],
+}
+export const ROLE_NAME: Record<Role, [string, string]> = {
+  presidencia: ["Presidencia", "Comisión directiva"],
+  admin: ["Administración", "Secretaría del club"],
+  coord: ["Coordinación", "Lic. Andrés Paz"],
+  coach: ["Entrenador", "Prof. Diego Medina · Cat. 2013 y 2014"],
+  jugador: ["Familia / Jugador", ME.name + " · Cat. " + ME.cat],
+}
+
+/* ---------- Entidades ---------- */
+export type News = { id: string; title: string; body: string; tag: string; date: string; img?: string }
+export type Ficha = { id: string; cat: number; comp: string; rival: string; day: string; time: string; local: boolean; res: { gf: number; gc: number } | null; conv: string[] }
+export type Order = { id: string; item: string; size: string; who: string; cat: number; fecha: string; estado: "Pendiente" | "Listo" | "Entregado" }
+export type PlanFile = { id: string; cat: number; week: string; name: string; by: string }
+export type Auth = "pend" | "ok" | "no"
+export type Guest = { id: string; name: string }
+export type Survey = { club: number; entren: number; instal: number; coment: string }
+
+export const COMPETENCIAS = ["Torneo Grandeza", "Liga Paranaense", "Amistoso", "Copa Amistad"]
+export const COACHES = [
+  { id: "c1", name: "Prof. Lucas Ferreyra", cats: [2011, 2012] },
+  { id: "c2", name: "Prof. Diego Medina", cats: [2013, 2014] },
+  { id: "c3", name: "Prof. Marcos Aguirre", cats: [2015, 2016] },
+  { id: "c4", name: "Prof. Pablo Ibarra", cats: [2017] },
+  { id: "c5", name: "Prof. Nicolás Roldán", cats: [2018, 2019] },
+]
+export const INSCRIPCION = 45000
+
+/* ---------- Estado de la demo (se guarda en el navegador) ---------- */
+export type DemoState = {
+  ov: Record<string, Override>
+  pay: Record<string, { medio: string; n: string }>
+  att: Record<string, Record<string, Mark>>
+  role: Role | null
+  attCat: number
+  attDate: string
+  torCat: number
+  plan: Record<string, { tpl: string; obs: string }>
+  news: News[]
+  alta: Record<string, string>
+  orders: Order[]
+  fichas: Ficha[]
+  auth: Record<string, Auth>
+  guest: Record<string, Guest[]>
+  coachEval: Record<string, number>
+  planFiles: PlanFile[]
+  conv: Record<string, string>
+  catOff: Record<string, boolean>
+  survey: Survey | null
+  vote: string | null
+}
+export const freshState = (): DemoState => ({
+  ov: {}, pay: {}, att: {}, role: null, attCat: 2013, attDate: TRAIN_DATES[0], torCat: 2013, plan: {},
+  news: [], alta: {}, orders: SEED_ORDERS(), fichas: SEED_FICHAS(), auth: SEED_AUTH(), guest: {}, coachEval: {}, planFiles: SEED_PLANS(),
+  conv: {}, catOff: {}, survey: null, vote: null,
+})
+
+/* ---------- Datos de ejemplo ---------- */
+export const NEWS_SEED: News[] = [
+  { id: "n1", title: "Abren las inscripciones 2027", body: "Del 1 de febrero al 15 de marzo recibimos a los nuevos jugadores de las categorías 2011 a 2019. Hay prueba de ubicación el primer sábado de febrero en el predio.", tag: "Inscripciones", date: "12 dic 2026" },
+  { id: "n2", title: "Arkos llegó a las finales del Torneo Grandeza", body: "Seis de nuestras nueve categorías están en instancias decisivas. El domingo 20/12 se juegan las finales de Copa de Oro; los esperamos en el predio.", tag: "Torneo", date: "9 dic 2026" },
+  { id: "n3", title: "Nueva indumentaria oficial", body: "Ya está el catálogo de camisetas, buzos y camperas. Podés hacer el pedido desde el sistema y retirarlo en la secretaría.", tag: "Club", date: "2 dic 2026" },
+]
+
+export const CONVENIOS = [
+  { id: "v1", ent: "AFA · Fútbol Infantil", tipo: "AFA", estado: "Vigente", vence: "12/2027", detalle: "Fichaje de jugadores y seguro deportivo para todas las categorías." },
+  { id: "v2", ent: "AFA · Capacitación de entrenadores", tipo: "AFA", estado: "En negociación", vence: "—", detalle: "Cursos de formación para el cuerpo técnico, en trámite." },
+  { id: "v3", ent: "Liga Paranaense de Fútbol", tipo: "Liga", estado: "Vigente", vence: "06/2027", detalle: "Participación de las categorías en los torneos de la Liga." },
+  { id: "v4", ent: "Colón de Santa Fe", tipo: "Club", estado: "Vigente", vence: "03/2027", detalle: "Escuela afiliada: observación de jugadores y encuentros anuales." },
+  { id: "v5", ent: "Unión de Santa Fe", tipo: "Club", estado: "En negociación", vence: "—", detalle: "Propuesta de intercambio de categorías para amistosos." },
+  { id: "v6", ent: "Academia Cabrera", tipo: "Club", estado: "Vencido", vence: "10/2026", detalle: "Convenio de uso compartido de canchas. Pendiente de renovar." },
+]
+export const CONV_ESTADOS = ["Vigente", "En negociación", "Vencido"]
+
+export const CATALOGO = [
+  { id: "i1", name: "Camiseta titular", price: 38000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
+  { id: "i2", name: "Camiseta alternativa", price: 38000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
+  { id: "i3", name: "Short oficial", price: 18000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
+  { id: "i4", name: "Medias", price: 8000, sizes: ["Único"] },
+  { id: "i5", name: "Buzo de entrenamiento", price: 52000, sizes: ["8", "10", "12", "14", "16", "S"] },
+  { id: "i6", name: "Campera del club", price: 78000, sizes: ["8", "10", "12", "14", "16", "S"] },
+  { id: "i7", name: "Mochila", price: 32000, sizes: ["Único"] },
+]
+
+/** Un pedido de autorización pendiente para que coordinación tenga algo para resolver. */
+export function SEED_AUTH(): Record<string, Auth> {
+  const p = byCat(2013).find((x) => x.owe >= 1)
+  return p ? { [p.id]: "pend" } : {}
+}
+export function SEED_ORDERS(): Order[] {
+  return [
+    { id: "o1", item: "Camiseta titular", size: "12", who: byCat(2014)[3].name, cat: 2014, fecha: "10/12", estado: "Pendiente" },
+    { id: "o2", item: "Buzo de entrenamiento", size: "10", who: byCat(2016)[1].name, cat: 2016, fecha: "8/12", estado: "Listo" },
+    { id: "o3", item: "Short oficial", size: "14", who: byCat(2012)[5].name, cat: 2012, fecha: "3/12", estado: "Entregado" },
+  ]
+}
+export function SEED_FICHAS(): Ficha[] {
+  return [
+    { id: "f1", cat: 2013, comp: "Torneo Grandeza", rival: "Colón de Santa Fe", day: "Dom 20/12", time: "10:30", local: false, res: null, conv: [] },
+    { id: "f2", cat: 2013, comp: "Liga Paranaense", rival: "Club El Pozo", day: "Sáb 5/12", time: "16:00", local: true, res: { gf: 3, gc: 1 }, conv: byCat(2013).slice(0, 14).map((p) => p.id) },
+    { id: "f3", cat: 2014, comp: "Amistoso", rival: "Agua FC", day: "Sáb 12/12", time: "11:00", local: true, res: { gf: 2, gc: 2 }, conv: byCat(2014).slice(0, 13).map((p) => p.id) },
+  ]
+}
+export function SEED_PLANS(): PlanFile[] {
+  return [
+    { id: "pl1", cat: 2013, week: "Semana del 7/12", name: "Planificación 2013 - Semana 49.pdf", by: "c2" },
+    { id: "pl2", cat: 2011, week: "Semana del 7/12", name: "Plan 2011-2012 semana 49.pdf", by: "c1" },
+    { id: "pl3", cat: 2016, week: "Semana del 7/12", name: "Entrenamientos 2015-16.docx", by: "c3" },
+    { id: "pl4", cat: 2018, week: "Semana del 7/12", name: "Plan 2018-19 (sem 49).pdf", by: "c5" },
+  ]
+}
+
+/** Inscriptos que esperan el alta (llegan desde el formulario de la web). */
+export type Inscripto = { id: string; name: string; cat: number; tutor: string; phone: string; fecha: string; medio: string; comprobante: boolean }
+export const INSCRIPTOS: Inscripto[] = (() => {
+  const r = rng(88)
+  const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)]
+  return Array.from({ length: 8 }, (_, i) => {
+    const nm = pick(FN) + " " + pick(LN)
+    return {
+      id: "i" + (i + 1), name: nm, cat: CATS[Math.floor(r() * CATS.length)], tutor: pick(TUT) + " " + nm.split(" ").pop(),
+      phone: "343 15 " + (400000 + Math.floor(r() * 599999)), fecha: `${13 - i}/12`,
+      medio: r() < 0.6 ? "Transferencia" : "Efectivo", comprobante: i % 3 !== 2,
+    }
+  })
+})()
+
+/** Jugadores que ya no están activos: inactivos, ex jugadores y ex jugadores con deuda. */
+export type Archivo = { id: string; name: string; cat: number; estado: "Inactivo" | "Ex jugador"; baja: number; deuda: number; tutor: string; phone: string }
+export const ARCHIVO: Archivo[] = (() => {
+  const r = rng(77)
+  const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)]
+  return Array.from({ length: 30 }, (_, i) => {
+    const nm = pick(FN) + " " + pick(LN)
+    const ex = i >= 10
+    return {
+      id: "a" + (i + 1), name: nm, cat: CATS[Math.floor(r() * CATS.length)], estado: ex ? "Ex jugador" : "Inactivo",
+      baja: ex ? 2020 + Math.floor(r() * 6) : 2026, deuda: r() < (ex ? 0.35 : 0.2) ? 1 + Math.floor(r() * 4) : 0,
+      tutor: pick(TUT) + " " + nm.split(" ").pop(), phone: "343 15 " + (400000 + Math.floor(r() * 599999)),
+    } as Archivo
+  })
+})()
+
+/* ---------- Reglas de negocio ---------- */
+const PASES = ["Pase propio", "Pase propio", "Pase propio", "Préstamo", "Libre", "Pase en trámite"]
+/** Condición del pase del jugador (en producción es un dato cargado en su ficha). */
+export const paseOf = (p: Player) => PASES[hash(p.id + "pase") % PASES.length]
+
+/** Meses de cuota que debe el jugador, contando los pagos registrados en esta sesión. */
+export const oweOf = (S: DemoState, p: Player) => (S.pay[p.id] ? 0 : p.owe)
+
+/** Entrenamientos cuya asistencia no se cargó (el entrenador no la completó). */
+const MISSING = new Set(["2014|Lun 7/12", "2016|Mié 9/12"])
+/** Jugadores que faltaron a los últimos entrenamientos (para mostrar la alerta de 3 faltas seguidas). */
+const FORCED_ABS = new Set([byCat(2013)[2].id, byCat(2017)[1].id])
+
+/** Asistencia de un día: los entrenamientos pasados vienen precargados. */
+export function attFor(S: DemoState, cat: number, date: string) {
+  const k = cat + "|" + date
+  if (S.att[k]) return S.att[k]
+  const d: Record<string, Mark> = {}
+  if (date !== TRAIN_DATES[0] && !MISSING.has(k)) {
+    const r = rng(hash(k))
+    for (const p of byCat(cat)) {
+      const x = r()
+      d[p.id] = FORCED_ABS.has(p.id) ? "A" : x < p.att / 100 ? "P" : x < p.att / 100 + 0.08 ? "T" : "A"
+    }
+  }
+  return d
+}
+
+/** Entrenamientos pasados (no "hoy") con asistencia incompleta, para las categorías indicadas. */
+export function missingAtt(S: DemoState, cats: number[]) {
+  const out: { cat: number; date: string }[] = []
+  for (const cat of cats)
+    for (const date of TRAIN_DATES.slice(1)) {
+      const d = attFor(S, cat, date)
+      if (!byCat(cat).every((p) => d[p.id])) out.push({ cat, date })
+    }
+  return out
+}
+
+/** Jugadores con 3 o más faltas seguidas en sus últimos entrenamientos cargados. */
+export function absStreaks(S: DemoState, cats: number[]) {
+  const out: { p: Player; n: number }[] = []
+  for (const cat of cats)
+    for (const p of byCat(cat)) {
+      let n = 0
+      for (const date of TRAIN_DATES) { // del más reciente al más viejo
+        const m = attFor(S, cat, date)[p.id]
+        if (!m) continue
+        if (m === "A") n++
+        else break
+      }
+      if (n >= 3) out.push({ p, n })
+    }
+  return out
+}
+
+/** Citación: quiénes de los convocados no están al día y todavía no tienen autorización de coordinación. */
+export function citacionIssues(S: DemoState, ids: string[]) {
+  const debtors = ids.map((id) => PLAYERS.find((p) => p.id === id)!).filter((p) => p && oweOf(S, p) > 0)
+  return { debtors, sinAutorizar: debtors.filter((p) => S.auth[p.id] !== "ok") }
+}
+
+/** Convocados por mes (para el perfil de la familia). */
+export const convByMonth = (p: Player, months: string[]) => {
+  const w = months.map((m) => 1 + (hash(p.id + m) % 3))
+  const sum = w.reduce((a, b) => a + b, 0)
+  return w.map((x) => Math.round((x / sum) * p.conv))
+}
+
+/** Estado de la supervisión de un entrenador (coordinación). */
+export function coachStatus(S: DemoState, c: (typeof COACHES)[number]) {
+  const miss = missingAtt(S, c.cats).length
+  const planes = S.planFiles.filter((f) => f.by === c.id).length
+  const resultados = S.fichas.filter((f) => c.cats.includes(f.cat) && f.res).length
+  const fichas = S.fichas.filter((f) => c.cats.includes(f.cat)).length
+  const att = Math.round(PLAYERS.filter((p) => c.cats.includes(p.cat)).reduce((s, p) => s + p.att, 0) / Math.max(1, PLAYERS.filter((p) => c.cats.includes(p.cat)).length))
+  return { miss, planes, resultados, fichas, att }
+}
+
+export { CUOTA, COACH_CATS }

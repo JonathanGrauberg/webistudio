@@ -2,17 +2,15 @@
 
 import { useState, type ReactNode } from "react"
 import {
-  CATS, COACH_CATS, CUOTA, GROUPS, ME, MONTHS, NAV, PLAYERS, ROLE_NAME, TEMPLATES, TRAIN_DATES,
-  attFor, byCat, freshState, hash, money, moneyM, type Match, type Player,
+  CATS, COACH_CATS, CUOTA, GROUPS, ME, MONTHS, PLAYERS, TEMPLATES, TRAIN_DATES,
+  byCat, hash, money, moneyM, type Match,
 } from "@/lib/arkos/data"
-import { Bell, Globe, LogOut, RotateCcw, Search, X } from "./icons"
+import { NAV, ROLE_NAME, attFor, convByMonth, freshState, paseOf } from "@/lib/arkos/club"
+import { CONFIG } from "@/lib/arkos/config"
+import { Bell, Globe, Lock, LogOut, Plus, RotateCcw, Search, X } from "./icons"
 import { useArkos } from "./store"
+import { Alerts, Card, Grid2, Kpi, useOwe } from "./parts"
 import { AptoChip, AttBar, Badge, Bar, BarChart, CountUp, Donut, Logo, OweChip, Reveal, Title, cx, delay } from "./ui"
-
-function useOwe() {
-  const { S } = useArkos()
-  return (p: Player) => (S.pay[p.id] ? 0 : p.owe)
-}
 
 /* ---------- Estructura ---------- */
 export function Shell({ page, children }: { page: string; children: ReactNode }) {
@@ -27,14 +25,14 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
     go("#/ingresar")
   }
   return (
-    <div className="grid min-h-[calc(100vh-27px)] grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="side sticky top-0 z-20 flex min-w-0 flex-row flex-wrap items-center gap-2.5 border-b px-4 py-3 md:h-[calc(100vh-27px)] md:flex-col md:flex-nowrap md:items-stretch md:gap-[22px] md:border-b-0 md:px-4 md:py-[22px]">
+    <div className="grid min-h-[calc(100vh-var(--strip))] grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)]">
+      <aside className="side sticky top-0 z-20 flex min-w-0 flex-row flex-wrap items-center gap-2.5 border-b px-4 py-3 md:h-[calc(100vh-var(--strip))] md:flex-col md:flex-nowrap md:items-stretch md:gap-[22px] md:border-b-0 md:px-4 md:py-[22px]">
         <a href="#/panel" className="group flex items-center gap-3">
           <span className="transition-transform duration-500 group-hover:-rotate-6">
             <Logo />
           </span>
           <span>
-            <b className="d block text-[19px] leading-none tracking-[.04em]">Arkos FC</b>
+            <b className="d block text-[19px] leading-none tracking-[.04em]">{CONFIG.CLUB}</b>
             <small className="d mt-[3px] block text-[11px] tracking-[.16em] text-(--mut)">Paraná</small>
           </span>
         </a>
@@ -53,9 +51,11 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
           <a href="#/" className="hidden items-center gap-2 px-3 py-2 hover:text-(--fg) md:flex">
             <Globe size={14} /> Ver web del torneo
           </a>
-          <button onClick={reset} className="hidden items-center gap-2 px-3 py-2 text-left uppercase hover:text-(--fg) md:flex">
-            <RotateCcw size={14} /> Reiniciar demo
-          </button>
+          {CONFIG.DEMO && (
+            <button onClick={reset} className="hidden items-center gap-2 px-3 py-2 text-left uppercase hover:text-(--fg) md:flex">
+              <RotateCcw size={14} /> Reiniciar demo
+            </button>
+          )}
           <button onClick={logout} className="flex items-center gap-2 px-3 py-2 text-left uppercase hover:text-(--fg)">
             <LogOut size={14} /> Salir
           </button>
@@ -67,27 +67,6 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
     </div>
   )
 }
-
-const Kpi = ({ label, children, sub, hl, meter, d = 0, subUp }: { label: string; children: ReactNode; sub?: ReactNode; hl?: boolean; meter?: number; d?: number; subUp?: boolean }) => (
-  <div className={cx("kpi cut fade-up", hl && "hl")} style={delay(d)}>
-    <small>{label}</small>
-    <b>{children}</b>
-    {sub && <span className={subUp ? "up" : undefined}>{sub}</span>}
-    {meter != null && <Bar pct={meter} h={6} className="mt-1" />}
-  </div>
-)
-const Card = ({ title, sub, children, d = 0, className }: { title: string; sub?: ReactNode; children: ReactNode; d?: number; className?: string }) => (
-  <Reveal className={cx("card cut", className)} d={d}>
-    <div className="card-h">
-      <h3>{title}</h3>
-      {typeof sub === "string" ? <small>{sub}</small> : sub}
-    </div>
-    {children}
-  </Reveal>
-)
-const Grid2 = ({ children, wide }: { children: ReactNode; wide?: boolean }) => (
-  <div className={cx("grid gap-3", wide ? "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : "lg:grid-cols-2")}>{children}</div>
-)
 
 /* ---------- Administración ---------- */
 export function PanelDash() {
@@ -232,6 +211,7 @@ export function PanelCoach() {
   return (
     <>
       <Title t="Mis categorías" p="Prof. Diego Medina · Lunes, miércoles y viernes de 18 a 19:30 hs" />
+      <Alerts cats={COACH_CATS} />
       <Grid2>
         {COACH_CATS.map((c, i) => {
           const ps = byCat(c)
@@ -281,7 +261,7 @@ export function PanelCoach() {
 export function PanelJugadores() {
   const { S, T, setModal } = useArkos()
   const owe = useOwe()
-  const admin = S.role === "admin"
+  const admin = S.role === "admin" || S.role === "presidencia"
   const cats = S.role === "coach" ? COACH_CATS : CATS
   const [q, setQ] = useState("")
   const [cat, setCat] = useState(0)
@@ -318,7 +298,7 @@ export function PanelJugadores() {
         <table>
           <thead>
             <tr>
-              <th>Jugador</th><th>Cat.</th><th>Asistencia</th><th>Partidos</th><th>Goles torneo</th>{admin && <th>Cuota</th>}<th>Apto</th>
+              <th>Jugador</th><th>Cat.</th><th>Asistencia</th><th>Partidos</th><th>Goles torneo</th>{admin && <th>Cuota</th>}<th>Pase</th><th>Apto</th>
             </tr>
           </thead>
           <tbody>
@@ -336,11 +316,12 @@ export function PanelJugadores() {
                   <td className="num">{p.jug}/{p.conv}</td>
                   <td className="num">{T.arkosGoals(p)}</td>
                   {admin && <td><OweChip o={owe(p)} /></td>}
+                  <td className="whitespace-nowrap text-[13px] text-(--mut)">{paseOf(p)}</td>
                   <td><AptoChip apto={p.apto} /></td>
                 </tr>
               ))
             ) : (
-              <tr><td colSpan={7} className="mut">No hay jugadores con esos filtros.</td></tr>
+              <tr><td colSpan={8} className="mut">No hay jugadores con esos filtros.</td></tr>
             )}
           </tbody>
         </table>
@@ -354,12 +335,14 @@ export function PanelCuotas() {
   const { S, setModal } = useArkos()
   const owe = useOwe()
   const [q, setQ] = useState("")
+  const [solo, setSolo] = useState(false)
   const al = PLAYERS.filter((p) => owe(p) === 0).length
   const deuda = PLAYERS.reduce((s, p) => s + owe(p) * CUOTA, 0)
   const hoy = Object.keys(S.pay).length
   const ps = PLAYERS.slice()
     .sort((a, b) => b.owe - a.owe || a.cat - b.cat)
     .filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()))
+    .filter((p) => !solo || owe(p) > 0)
   return (
     <>
       <Title t="Cuotas" p={"Cuota mensual " + money(CUOTA) + " · Diciembre 2026"} />
@@ -369,10 +352,16 @@ export function PanelCuotas() {
         <Kpi label="Cobrado diciembre" sub="Efectivo y transferencia" d={0.12}><CountUp to={al * CUOTA} format={moneyM} /></Kpi>
         <Kpi label="Pagos registrados hoy" sub="Desde este panel" hl d={0.18}><CountUp to={hoy} /></Kpi>
       </div>
-      <label className="inp cut cut-s fade-up flex items-center gap-2" style={delay(0.2)}>
-        <Search size={15} className="text-(--mut)" />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar jugador" className="w-full bg-transparent outline-none" />
-      </label>
+      <div className="fade-up flex flex-wrap gap-2.5" style={delay(0.2)}>
+        <label className="inp cut cut-s flex flex-[1_1_240px] items-center gap-2">
+          <Search size={15} className="text-(--mut)" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar jugador" className="w-full bg-transparent outline-none" />
+        </label>
+        <div className="dates flex gap-1.5">
+          <button className={cx("cut cut-s", !solo && "on")} onClick={() => setSolo(false)}>Todos</button>
+          <button className={cx("cut cut-s", solo && "on")} onClick={() => setSolo(true)}>Solo deudores · {PLAYERS.length - al}</button>
+        </div>
+      </div>
       <div className="grid gap-1">
         {ps.map((p) => {
           const o = owe(p)
@@ -388,7 +377,7 @@ export function PanelCuotas() {
               </span>
               <OweChip o={o} />
               {o ? (
-                <button className="btn red sm cut" onClick={() => setModal({ kind: "pay", id: p.id })}>Registrar pago</button>
+                S.role === "admin" ? <button className="btn red sm cut" onClick={() => setModal({ kind: "pay", id: p.id })}>Registrar pago</button> : <span />
               ) : (
                 <span className="btn ghost sm cut pointer-events-none opacity-60">Al día</span>
               )}
@@ -410,14 +399,24 @@ export function PanelAsistencia() {
   const key = cat + "|" + date
   const d = attFor(S, cat, date)
   const ps = byCat(cat)
+  const guests = S.guest[key] ?? []
+  const [gname, setGname] = useState("")
   const c = { P: 0, A: 0, T: 0 }
-  ps.forEach((p) => d[p.id] && c[d[p.id]]++)
+  ;[...ps, ...guests].forEach((p) => d[p.id] && c[d[p.id]]++)
+  const addGuest = () => {
+    const nm = gname.trim()
+    if (!nm) return toast("Escribí el nombre del jugador")
+    set((s) => ({ ...s, guest: { ...s.guest, [key]: [...(s.guest[key] ?? []), { id: "g" + Date.now(), name: nm }] } }))
+    setGname("")
+    toast(nm + " agregado a la asistencia de hoy")
+  }
   const plan = S.plan[key] || { tpl: "Técnica + definición", obs: "" }
   const setAtt = (next: typeof d) => set((s) => ({ ...s, att: { ...s.att, [key]: next } }))
   const setPlan = (p: Partial<typeof plan>) => set((s) => ({ ...s, plan: { ...s.plan, [key]: { ...plan, ...p } } }))
   return (
     <>
-      <Title t="Asistencia" p="Un toque por jugador. Se guarda y la ve administración al instante." />
+      <Title t="Asistencia" p="Un toque por jugador. Se guarda y la ven coordinación y administración al instante." />
+      <Alerts cats={cats} />
       <div className="fade-up flex flex-wrap gap-2.5" style={delay(0.1)}>
         <select className="inp cut cut-s" value={cat} onChange={(e) => set((s) => ({ ...s, attCat: +e.target.value }))}>
           {cats.map((x) => <option key={x}>{x}</option>)}
@@ -455,9 +454,31 @@ export function PanelAsistencia() {
               </span>
             </div>
           ))}
+          {guests.map((g) => (
+            <div key={g.id} className="att-row cut cut-s">
+              <span className="d text-center text-[13px] font-black text-(--red)">+</span>
+              <span>
+                <b className="block font-semibold">{g.name}</b>
+                <small className="text-xs text-(--mut)">Jugador no listado</small>
+              </span>
+              <span className="pat flex gap-1">
+                {(["P", "A", "T"] as const).map((v) => (
+                  <button key={v} className={cx(v, d[g.id] === v && "on", "cut cut-s")} aria-pressed={d[g.id] === v} onClick={() => setAtt({ ...d, [g.id]: v })}>
+                    {v}
+                  </button>
+                ))}
+              </span>
+            </div>
+          ))}
+          <div className="cut cut-s flex flex-wrap items-center gap-2 bg-(--s1) px-3 py-2.5">
+            <input className="inp cut cut-s min-w-0 flex-1" value={gname} onChange={(e) => setGname(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addGuest()} placeholder="¿Vino alguien que no está en la lista? Escribí su nombre" aria-label="Jugador no listado" />
+            <button className="btn sm cut" onClick={addGuest}>
+              <Plus size={13} /> Agregar
+            </button>
+          </div>
           <div className="cut cut-s sticky bottom-0 flex flex-wrap items-center justify-between gap-3 bg-(--s2) px-4 py-3.5">
             <span className="d font-bold tracking-[.06em]">
-              <span className="text-(--ok)">{c.P} presentes</span> · <span className="text-(--warn)">{c.T} tarde</span> · <span className="text-(--bad)">{c.A} ausentes</span> · {ps.length - c.P - c.T - c.A} sin marcar
+              <span className="text-(--ok)">{c.P} presentes</span> · <span className="text-(--warn)">{c.T} tarde</span> · <span className="text-(--bad)">{c.A} ausentes</span> · {ps.length + guests.length - c.P - c.T - c.A} sin marcar
             </span>
             <span className="flex gap-2">
               <button className="btn sm cut" onClick={() => setAtt(Object.fromEntries(ps.map((p) => [p.id, "P" as const])))}>Todos presentes</button>
@@ -625,6 +646,16 @@ export function PanelPerfil() {
             ))}
           </div>
           {o > 0 && <p className="mut m-0 text-sm">Podés pagar en efectivo en la secretaría o por transferencia.</p>}
+          <div className="card-h mt-1.5"><h3>Convocado por mes</h3><small>{p.conv} partidos en total</small></div>
+          <div className="grid grid-cols-6 gap-1.5">
+            {convByMonth(p, MONTHS).map((n, i) => (
+              <div key={MONTHS[i]} className="grid justify-items-center gap-1">
+                <b className="d text-lg">{n}</b>
+                <span className="block h-1.5 w-full bg-(--s3)"><i className="block h-full bg-(--red)" style={{ width: `${Math.min(100, n * 25)}%` }} /></span>
+                <small className="d text-[11px] tracking-[.1em] text-(--mut)">{MONTHS[i]}</small>
+              </div>
+            ))}
+          </div>
           <div className="card-h mt-1.5"><h3>Próximo</h3></div>
           <div className="grid gap-1">
             {r.final && (
@@ -647,11 +678,19 @@ export function PanelPerfil() {
           </div>
         </Card>
       </Grid2>
+      <Grid2>
+        <Card title="Evaluaciones del entrenador" sub={<span className="chip cut cut-s"><Lock size={11} /> Próximamente</span>}>
+          <p className="mut m-0 text-sm">Cuando el entrenador califique a los jugadores, acá vas a ver las notas de cada evaluación y cómo evolucionan.</p>
+        </Card>
+        <Card title="Ranking de la categoría" sub={<span className="chip cut cut-s"><Lock size={11} /> Próximamente</span>} d={0.08}>
+          <p className="mut m-0 text-sm">Ranking de desafíos de la categoría 2013: asistencia, goles y desafíos semanales.</p>
+        </Card>
+      </Grid2>
     </>
   )
 }
 
-function Evals({ ev }: { ev: Record<string, number> }) {
+export function Evals({ ev }: { ev: Record<string, number> }) {
   return (
     <div className="grid gap-3">
       {Object.entries(ev).map(([k, v]) => (
@@ -670,14 +709,14 @@ export function Modals() {
   const { S, set, T, modal, setModal, toast } = useArkos()
   const owe = useOwe()
   const [medio, setMedio] = useState("Efectivo")
-  if (!modal) return null
+  if (!modal || modal.kind === "citacion") return null
   const close = () => setModal(null)
   const stop = (e: React.MouseEvent) => e.stopPropagation()
 
   if (modal.kind === "ficha") {
     const p = PLAYERS.find((x) => x.id === modal.id)!
     const o = owe(p)
-    const admin = S.role === "admin"
+    const admin = S.role === "admin" || S.role === "presidencia"
     return (
       <div className="ov" onClick={close}>
         <div className="drawer" onClick={stop} role="dialog" aria-modal aria-label={`Ficha de ${p.name}`}>
@@ -705,6 +744,10 @@ export function Modals() {
               <span><b>Tutor/a</b><small>{p.tutor} · {p.phone}</small></span>
             </div>
             <div className="lrow cut cut-s grid-cols-[1fr_auto]!">
+              <span><b>Condición del pase</b><small>{paseOf(p)}</small></span>
+              <span className={cx("chip cut cut-s", paseOf(p) === "Pase en trámite" && "warn")}>{paseOf(p)}</span>
+            </div>
+            <div className="lrow cut cut-s grid-cols-[1fr_auto]!">
               <span><b>Apto médico</b><small>{p.apto === "Vencido" ? "Venció el 30/11/2026" : "Vigente hasta 03/2027"}</small></span>
               <AptoChip apto={p.apto} />
             </div>
@@ -715,7 +758,7 @@ export function Modals() {
               </div>
             )}
           </div>
-          {admin && o > 0 && (
+          {S.role === "admin" && o > 0 && (
             <button className="btn red cut justify-center" onClick={() => { setMedio("Efectivo"); setModal({ kind: "pay", id: p.id }) }}>
               Registrar pago
             </button>

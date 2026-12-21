@@ -1,13 +1,15 @@
 "use client"
 
 import { useEffect, useRef, useState, type MouseEvent } from "react"
-import { ArrowRight, MapPin, MessageCircle, ShieldCheck, Trophy, UserRound, Whistle } from "./icons"
-import { ARKOS, CATS, GROUPS, INST, ROLE_NAME, TEAMS, type Match, type Role } from "@/lib/arkos/data"
+import { ArrowRight, ClipboardCheck, Crown, MapPin, MessageCircle, ShieldCheck, UserRound, Wallet, Whistle } from "./icons"
+import { ARKOS, CATS, GROUPS, INST, TEAMS, type Match } from "@/lib/arkos/data"
+import { NEWS_SEED, ROLE_NAME, type News, type Role } from "@/lib/arkos/club"
+import { CONFIG } from "@/lib/arkos/config"
 import { useArkos } from "./store"
 import { Badge, Bar, CountUp, Cup, Logo, Reveal, cx, delay, isArkos } from "./ui"
 
 /* ---------- Encabezado y pie ---------- */
-const LINKS: [string, string, string][] = [["#/", "Inicio", "home"], ["#/categorias", "Categorías", "cats"], ["#/equipos", "Equipos", "eq"], ["#/info", "Info", "info"]]
+const LINKS: [string, string, string][] = [["#/", "Inicio", "home"], ["#/novedades", "Novedades", "news"], ["#/categorias", "Categorías", "cats"], ["#/equipos", "Equipos", "eq"], ["#/info", "Info", "info"]]
 
 function PubHeader({ on }: { on: string }) {
   const [scrolled, setScrolled] = useState(false)
@@ -49,7 +51,7 @@ function PubFoot() {
     <footer className="mt-[72px] border-t border-(--line) py-7">
       <div className="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-3 px-5 text-[13px] text-(--mut)">
         <span>
-          <b className="text-(--fg)">Arkos Fútbol Club</b> · Un lugar de comienzo. De formación. De crecimiento.
+          <b className="text-(--fg)">{CONFIG.CLUB_FULL}</b> · Un lugar de comienzo. De formación. De crecimiento.
         </span>
         <span>
           Plataforma por <b className="text-(--fg)">Webi Studio</b>
@@ -78,6 +80,66 @@ function SecHead({ title, right, h1 }: { title: string; right?: React.ReactNode;
       <H className="h-sec">{title}</H>
       {right}
     </Reveal>
+  )
+}
+
+/* ---------- Novedades ---------- */
+function useNews() {
+  const { S } = useArkos()
+  return [...S.news, ...NEWS_SEED] as News[]
+}
+function NewsCard({ n, i }: { n: News; i: number }) {
+  return (
+    <Reveal d={(i % 3) * 0.08}>
+      <article className="ncard cut">
+        {n.img ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={n.img} alt="" className="nimg" />
+        ) : (
+          <div className="nimg ph0" aria-hidden>
+            <Logo size={44} />
+          </div>
+        )}
+        <div className="grid gap-2 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="chip red cut cut-s">{n.tag}</span>
+            <small className="mut text-xs">{n.date}</small>
+          </div>
+          <h3 className="d m-0 text-2xl leading-none font-extrabold">{n.title}</h3>
+          <p className="mut m-0 text-sm">{n.body}</p>
+        </div>
+      </article>
+    </Reveal>
+  )
+}
+function NewsSection() {
+  const news = useNews().slice(0, 3)
+  return (
+    <section className="grid gap-6 pt-14">
+      <SecHead title="Novedades" right={<a href="#/novedades" className="mut text-sm hover:text-(--fg)">Ver todas →</a>} />
+      <div className="grid gap-3 md:grid-cols-3">
+        {news.map((n, i) => (
+          <NewsCard key={n.id} n={n} i={i} />
+        ))}
+      </div>
+    </section>
+  )
+}
+export function PNovedades() {
+  const news = useNews()
+  return (
+    <PubLayout on="news">
+      <Wrap>
+        <section className="page grid gap-6 pt-14">
+          <SecHead title="Novedades del club" h1 />
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {news.map((n, i) => (
+              <NewsCard key={n.id} n={n} i={i} />
+            ))}
+          </div>
+        </section>
+      </Wrap>
+    </PubLayout>
   )
 }
 
@@ -228,6 +290,8 @@ export function PHome() {
             ))}
           </div>
         </section>
+
+        <NewsSection />
 
         <section className="grid gap-6 pt-14">
           <SecHead title="Categorías" right={<span className="mut">Elegí una para ver grupos, partidos y fase final</span>} />
@@ -601,7 +665,7 @@ export function PInfo() {
               </span>
               <h3>Organización</h3>
               <p className="mut m-0">Arkos Fútbol Club · Paraná, Entre Ríos</p>
-              <p className="d m-0 text-xl font-bold tracking-[.04em]">WhatsApp 343 455-1120</p>
+              <p className="d m-0 text-xl font-bold tracking-[.04em]">WhatsApp {CONFIG.WHATSAPP}</p>
             </Reveal>
           </div>
         </section>
@@ -611,10 +675,12 @@ export function PInfo() {
 }
 
 /* ---------- Ingreso ---------- */
-const ROLES: [Role, typeof Trophy, string, string][] = [
-  ["admin", Trophy, "Administración", "Métricas, jugadores, cuotas y torneo"],
-  ["coach", Whistle, "Entrenador", "Asistencia, planillas y resultados"],
-  ["jugador", UserRound, "Jugador / Familia", "Cuota, asistencia, partidos y evaluación"],
+const ROLES: [Role, typeof Crown, string, string][] = [
+  ["presidencia", Crown, "Presidencia", "Tablero del club y convenios con AFA y otros clubes"],
+  ["admin", Wallet, "Administración", "Inscriptos, cuotas, base de datos e indumentaria"],
+  ["coord", ClipboardCheck, "Coordinación", "Supervisión de entrenadores, asistencias y planificaciones"],
+  ["coach", Whistle, "Entrenador", "Asistencia, planificación, partidos y citaciones"],
+  ["jugador", UserRound, "Familia / Jugador", "Ficha, cuota, asistencia, partidos e indumentaria"],
 ]
 export function PLogin() {
   const { set, go, toast } = useArkos()
@@ -637,7 +703,7 @@ export function PLogin() {
               <h1 className="d m-0 text-[clamp(32px,10vw,44px)] leading-[.9] font-black">Ingresar</h1>
             </div>
           </div>
-          <p className="mut m-0">En esta demo no hace falta contraseña. Elegí cómo querés entrar para ver el sistema desde cada rol.</p>
+          <p className="mut m-0">{CONFIG.DEMO ? "En esta demo no hace falta contraseña. Elegí cómo querés entrar para ver el sistema desde cada rol." : "Elegí cómo querés ingresar."}</p>
           <div className="grid gap-2.5">
             {ROLES.map(([k, Icon, t, d], i) => (
               <button key={k} className="role cut fade-up" style={delay(0.15 + i * 0.08)} onClick={() => login(k)}>

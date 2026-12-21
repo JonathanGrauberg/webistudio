@@ -5,9 +5,9 @@ export const CUOTA = 35000
 export const CATS = [2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019]
 export const ARKOS = "Arkos FC - Paraná"
 export const INST = ["100% LEF","29 de Abril","Academia Cabrera","Academia Kings","Agua FC","Altos del Valle","Alumni Laguna Paiva","Argentino de Franck","Argentino de San Carlos","Arkos FC - Paraná","Arkos FC - Santa Fe","Central Oeste Recreo","Club El Pozo","Club Favaloro","Club Las Flores","Club Loyola","Mitre de Esperanza","Vecinal Gálvez","Colón de Santa Fe","Cosmos FC","Cracks de Guadalupe","Crecer FC","Defensores del Oeste","Deportivo Juniors","Esperanza FC","Formadores","Independiente Santo Tomé","Juventud Laguna Paiva","La Banda Torino FC","Naranjitos","Santa Fe FC","Selectivo de la Costa","Selectivo Frankinos","Selectivo Toritos","Sportivo Guadalupe","Sportivo Las Delicias","Unión de Santa Fe"]
-const FN = ["Thiago","Bautista","Santino","Valentino","Benjamín","Joaquín","Mateo","Lautaro","Felipe","Bruno","Tomás","Lisandro","Ignacio","Agustín","Facundo","Gael","Dante","Ciro","Benicio","Francisco","Máximo","Lorenzo","Simón","Valentín","Nahuel","Enzo","Emiliano","Julián","Lucas","Martín","Tiziano","Vicente"]
-const LN = ["Rodríguez","Gómez","Fernández","López","Martínez","Pérez","García","Sánchez","Romero","Sosa","Álvarez","Torres","Ruiz","Ramírez","Flores","Acosta","Benítez","Medina","Herrera","Suárez","Aguirre","Giménez","Molina","Castro","Ortiz","Silva","Rojas","Núñez","Cabrera","Ledesma","Godoy","Vera"]
-const TUT = ["Carolina","Mariana","Florencia","Romina","Gabriela","Paula","Sergio","Diego","Pablo","Martín","Lucía","Andrea"]
+export const FN = ["Thiago","Bautista","Santino","Valentino","Benjamín","Joaquín","Mateo","Lautaro","Felipe","Bruno","Tomás","Lisandro","Ignacio","Agustín","Facundo","Gael","Dante","Ciro","Benicio","Francisco","Máximo","Lorenzo","Simón","Valentín","Nahuel","Enzo","Emiliano","Julián","Lucas","Martín","Tiziano","Vicente"]
+export const LN = ["Rodríguez","Gómez","Fernández","López","Martínez","Pérez","García","Sánchez","Romero","Sosa","Álvarez","Torres","Ruiz","Ramírez","Flores","Acosta","Benítez","Medina","Herrera","Suárez","Aguirre","Giménez","Molina","Castro","Ortiz","Silva","Rojas","Núñez","Cabrera","Ledesma","Godoy","Vera"]
+export const TUT = ["Carolina","Mariana","Florencia","Romina","Gabriela","Paula","Sergio","Diego","Pablo","Martín","Lucía","Andrea"]
 export const MONTHS = ["Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
 export const COACH_CATS = [2013, 2014]
 export const TRAIN_DATES = ["Lun 14/12", "Vie 11/12", "Mié 9/12", "Lun 7/12"]
@@ -365,44 +365,4 @@ export const TEMPLATES: Record<string, [string, number, string][]> = {
   "Físico con pelota": [["Movilidad", 10, "Prevención"], ["Circuito con pelota", 25, "Velocidad y cambios de dirección"], ["Duelos 1 vs 1", 20, "Defensa y ataque"], ["Partido", 25, "Campo reducido"]],
   "Pelota parada": [["Entrada en calor", 15, "Con pelota"], ["Córners ofensivos", 20, "Tres variantes"], ["Tiros libres", 20, "Barrera y ejecución"], ["Partido", 25, "Con pelota parada cada 5 min"]],
   "Pre-partido": [["Activación", 15, "Suave"], ["Repaso táctico", 20, "Rival y bloques"], ["Pelota parada", 15, "Defensiva y ofensiva"], ["Fútbol libre", 20, "Baja intensidad"]],
-}
-
-/* ---------- Estado de la demo (se guarda en el navegador) ---------- */
-export type Role = "admin" | "coach" | "jugador"
-export type DemoState = {
-  ov: Record<string, Override>
-  pay: Record<string, { medio: string; n: string }>
-  att: Record<string, Record<string, "P" | "A" | "T">>
-  role: Role | null
-  attCat: number
-  attDate: string
-  torCat: number
-  plan: Record<string, { tpl: string; obs: string }>
-}
-export const freshState = (): DemoState => ({ ov: {}, pay: {}, att: {}, role: null, attCat: 2013, attDate: TRAIN_DATES[0], torCat: 2013, plan: {} })
-
-/** Asistencia de un día: los entrenamientos pasados vienen precargados. */
-export function attFor(state: DemoState, cat: number, date: string) {
-  const k = cat + "|" + date
-  if (state.att[k]) return state.att[k]
-  const d: Record<string, "P" | "A" | "T"> = {}
-  if (date !== TRAIN_DATES[0]) {
-    const r = rng(hash(k))
-    for (const p of byCat(cat)) {
-      const x = r()
-      d[p.id] = x < p.att / 100 ? "P" : x < p.att / 100 + 0.08 ? "T" : "A"
-    }
-  }
-  return d
-}
-
-export const NAV: Record<Role, [string, string][]> = {
-  admin: [["inicio", "Métricas"], ["jugadores", "Jugadores"], ["cuotas", "Cuotas"], ["asistencia", "Asistencia"], ["torneo", "Torneo"]],
-  coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["jugadores", "Jugadores"], ["torneo", "Resultados"]],
-  jugador: [["inicio", "Mi perfil"]],
-}
-export const ROLE_NAME: Record<Role, [string, string]> = {
-  admin: ["Administración", "Comisión directiva"],
-  coach: ["Entrenador", "Prof. Diego Medina · Cat. 2013 y 2014"],
-  jugador: ["Jugador", ME.name + " · Cat. " + ME.cat],
 }

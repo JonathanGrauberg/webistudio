@@ -8,6 +8,7 @@
   --d: var(--ark-display), "Arial Narrow", Impact, sans-serif;
   --b: var(--ark-body), system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --strip: 27px;
   color-scheme: dark;
   min-height: 100vh;
   background: var(--bg);
@@ -18,6 +19,7 @@
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
+.ark.nodemo { --strip: 0px }
 .ark *, .ark *::before, .ark *::after { box-sizing: border-box }
 .ark a { color: inherit; text-decoration: none }
 .ark button { cursor: pointer; border: 0; background: none; color: inherit; font: inherit }
@@ -332,6 +334,27 @@
 @keyframes ark-shield { from { transform: scale(0.6) rotate(-8deg); opacity: 0 } }
 @keyframes ark-splash { to { opacity: 0; visibility: hidden } }
 
+/* ---------- Sistema del club: alertas, tienda, novedades ---------- */
+.ark .alert { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 14px; font-size: 14px; background: rgba(242, 178, 42, 0.12); color: #f6d48a }
+.ark .alert b { color: #fff }
+.ark .alert.bad { background: rgba(255, 79, 96, 0.12); color: #ffb3bb }
+.ark .alert svg { flex: none }
+.ark .stars button { color: var(--dim); transition: color 0.15s, transform 0.2s var(--ease) }
+.ark .stars button:not(:disabled):hover { transform: scale(1.2) }
+.ark .stars button.on { color: var(--warn) }
+.ark .stars button.on svg { fill: var(--warn) }
+.ark .lrow.sel { background: var(--redsoft); box-shadow: inset 3px 0 0 var(--red) }
+.ark .shop { background: var(--s1); padding: 18px; display: grid; gap: 10px; align-content: start; transition: transform 0.3s var(--ease), background 0.3s }
+.ark .shop:hover { transform: translateY(-3px); background: var(--s2) }
+.ark .shop.off { opacity: 0.55 }
+.ark .shirt { height: 104px; display: grid; place-items: center; background: linear-gradient(140deg, var(--red2), var(--s3)); color: #fff }
+.ark .ncard { background: var(--s1); overflow: hidden; height: 100%; transition: transform 0.35s var(--ease), background 0.3s }
+.ark .ncard:hover { transform: translateY(-4px); background: var(--s2) }
+.ark .nimg { display: block; width: 100%; height: 170px; object-fit: cover }
+.ark .nimg.ph0 { display: grid; place-items: center; background: linear-gradient(140deg, var(--red2), var(--s2) 70%) }
+.ark .btn:disabled { opacity: 0.5; pointer-events: none }
+@media (max-width: 520px) { .ark .alert { grid-template-columns: auto 1fr } .ark .alert .btn { grid-column: 1/-1; justify-content: center } }
+
 /* Responsive */
 .ark .mrow-m { display: none }
 @media (max-width: 860px) {
@@ -352,7 +375,8 @@
   .ark .profile-hero .big { font-size: 90px }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ark *, .ark *::before, .ark *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important }
+  .ark.nodemo { --strip: 0px }
+.ark *, .ark *::before, .ark *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important }
   .ark .reveal { opacity: 1; transform: none }
   .ark .hero-ball { display: none }
 }
