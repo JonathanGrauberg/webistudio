@@ -14,6 +14,15 @@ export const CONFIG = {
   STORAGE_KEY: "arkos-demo-v3",
   /** WhatsApp de contacto que se muestra en la web. */
   WHATSAPP: "343 455-1120",
+  /** Cuotas 2026 según la ficha de inscripción del club. La matrícula anual equivale a 1 cuota. */
+  CUOTAS: [
+    { desde: 2009, hasta: 2010, monto: 24000 },
+    { desde: 2011, hasta: 2015, monto: 48000 },
+    { desde: 2016, hasta: 2021, monto: 42000 },
+  ],
+  CUOTA_FEM: 36000,
+  /** Sistema de referidos. VALOR y TOPE son SUPUESTOS a confirmar con el club (Excel: 2 referidos = $11.000, tope $15.000). */
+  REFERIDOS: { VALOR: 5500, TOPE: 15000, DIA_LIMITE: 10 },
   /** Pedido de indumentaria: cómo se hace (se muestra en el catálogo). */
   PEDIDO_INFO: "Elegí el artículo y el talle y tocá “Pedir”. La secretaría te avisa cuando está listo; se abona al retirar, en efectivo o por transferencia.",
 } as const

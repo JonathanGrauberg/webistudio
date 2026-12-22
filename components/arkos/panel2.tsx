@@ -3,8 +3,8 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { CATS, COACH_CATS, CUOTA, MONTHS, PLAYERS, byCat, hash, money, moneyM } from "@/lib/arkos/data"
 import {
-  ARCHIVO, CATALOGO, COACHES, COMPETENCIAS, CONVENIOS, CONV_ESTADOS, INSCRIPCION, INSCRIPTOS, NEWS_SEED,
-  citacionIssues, coachStatus, missingAtt, oweOf, paseOf, type Ficha,
+  ARCHIVO, CATALOGO, COACHES, COMPETENCIAS, CONVENIOS, CONV_ESTADOS, NEWS_SEED,
+  allInsc, cuotaDe, refBenefit, referentes, citacionIssues, coachStatus, missingAtt, oweOf, paseOf, type Ficha,
 } from "@/lib/arkos/club"
 import { ME } from "@/lib/arkos/data"
 import { CONFIG } from "@/lib/arkos/config"
@@ -35,7 +35,7 @@ function download(name: string, text: string) {
   a.click()
   URL.revokeObjectURL(url)
 }
-function shrink(file: File, max = 900): Promise<string> {
+export function shrink(file: File, max = 900): Promise<string> {
   return new Promise((ok, fail) => {
     const r = new FileReader()
     r.onerror = () => fail()
@@ -245,31 +245,39 @@ export function PanelNoticias() {
 /* ---------- Administración: inscriptos y base de datos ---------- */
 export function PanelInscriptos() {
   const { S, set, toast } = useArkos()
-  const done = Object.keys(S.alta).length
-  const pend = INSCRIPTOS.length - done
+  const all = allInsc(S)
+  const done = all.filter((i) => S.alta[i.id]).length
+  const pend = all.length - done
+  const recaudado = all.filter((i) => S.alta[i.id]).reduce((t, i) => t + cuotaDe(i.cat, i.fem), 0)
   const confirm = (id: string, name: string) => {
-    const n = String(2100 + done + 1).padStart(6, "0")
+    const n = String(2100 + Object.keys(S.alta).length + 1).padStart(6, "0")
     set((s) => ({ ...s, alta: { ...s.alta, [id]: n } }))
     toast(`${name} dado de alta · recibo N° ${n}`)
   }
   return (
     <>
-      <Title t="Inscriptos 2027" p={`Inscripción ${money(INSCRIPCION)}. El jugador pasa a la base cuando se confirma el pago.`} />
+      <Title t="Inscriptos 2026" p="La matrícula anual equivale a una cuota de la categoría. El jugador pasa a la base cuando se confirma el pago." right={<a className="btn ghost cut" href="#/inscripcion">Ver formulario de la web</a>} />
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi label="Esperando pago" hl><CountUp to={pend} /></Kpi>
         <Kpi label="Dados de alta hoy" d={0.06}><CountUp to={done} /></Kpi>
-        <Kpi label="Recaudado inscripciones" d={0.12}><CountUp to={done * INSCRIPCION} format={moneyM} /></Kpi>
-        <Kpi label="Total inscriptos" d={0.18}><CountUp to={INSCRIPTOS.length} /></Kpi>
+        <Kpi label="Recaudado matrículas" d={0.12}><CountUp to={recaudado} format={moneyM} /></Kpi>
+        <Kpi label="Total inscriptos" d={0.18}><CountUp to={all.length} /></Kpi>
       </div>
       <div className="grid gap-1.5">
-        {INSCRIPTOS.map((i) => {
+        {all.map((i) => {
           const a = S.alta[i.id]
+          const ref = i.referente ? PLAYERS.find((p) => p.id === i.referente) : undefined
           return (
             <div key={i.id} className="lrow cut cut-s grid-cols-[auto_minmax(0,1fr)_auto]! lg:grid-cols-[auto_minmax(0,1fr)_auto_auto]!">
-              <span className="avatar cut cut-s">{String(i.cat).slice(2)}</span>
+              {i.foto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={i.foto} alt="" className="avatar cut cut-s object-cover" />
+              ) : (
+                <span className="avatar cut cut-s">{String(i.cat).slice(2)}</span>
+              )}
               <span>
-                <b>{i.name}</b>
-                <small>Cat. {i.cat} · Tutor/a {i.tutor} · {i.phone} · Inscripto el {i.fecha} · {i.medio}</small>
+                <b>{i.name}{i.fem ? " · Femenino" : ""}</b>
+                <small>Cat. {i.cat} · Matrícula {money(cuotaDe(i.cat, i.fem))} · Tutor/a {i.tutor} · {i.phone} · Inscripto el {i.fecha} · {i.medio}{i.dni ? ` · DNI ${i.dni}` : ""}{ref ? ` · Lo recomendó ${ref.name}` : ""}</small>
               </span>
               <span className={cx("chip cut cut-s", a ? "ok" : i.comprobante ? "warn" : "")}>{a ? `Alta · N° ${a}` : i.comprobante ? "Comprobante recibido" : "Sin comprobante"}</span>
               {a ? (
@@ -281,6 +289,54 @@ export function PanelInscriptos() {
           )
         })}
       </div>
+    </>
+  )
+}
+
+/* ---------- Administración: referidos (reemplaza el Excel de control mensual) ---------- */
+export function PanelReferidos() {
+  const { S, set } = useArkos()
+  const { VALOR, TOPE, DIA_LIMITE } = CONFIG.REFERIDOS
+  const mes = new Date().toLocaleDateString("es-AR", { month: "long", year: "numeric" })
+  const rows = referentes(S).map((p) => ({ p, b: refBenefit(S, p.id) }))
+  const total = rows.reduce((t, r) => t + r.b.descuento, 0)
+  const exportCsv = () => {
+    download("referidos-" + mes.replace(" ", "-") + ".csv", toCsv([
+      ["Mes", "Alumno referente", "Categoría", "Pagó entre 1 y " + DIA_LIMITE, "Referidos validados", "Beneficio calculado", "Tope mensual", "Descuento a aplicar"],
+      ...rows.map(({ p, b }) => [mes, p.name, p.cat, b.pagoEnFecha ? "Sí" : "No", b.validados, b.calculado, b.tope, b.descuento]),
+    ]))
+  }
+  return (
+    <>
+      <Title t="Referidos" p={`Control mensual de ${mes}. Se calcula solo: referidos validados × ${money(VALOR)}, con tope de ${money(TOPE)} por mes.`} right={<button className="btn ghost cut" onClick={exportCsv}><Download size={15} /> Exportar CSV</button>} />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Kpi label="Alumnos con referidos" hl><CountUp to={rows.length} /></Kpi>
+        <Kpi label="Referidos validados" d={0.06}><CountUp to={rows.reduce((t, r) => t + r.b.validados, 0)} /></Kpi>
+        <Kpi label="Referidos pendientes" sub="Esperan confirmar el pago" d={0.12}><CountUp to={rows.reduce((t, r) => t + r.b.pendientes.length, 0)} /></Kpi>
+        <Kpi label="Descuento del mes" d={0.18}><CountUp to={total} format={money} /></Kpi>
+      </div>
+      <div className="grid gap-1.5">
+        {rows.map(({ p, b }) => (
+          <div key={p.id} className="lrow cut cut-s grid-cols-[auto_minmax(0,1fr)_auto]! lg:grid-cols-[auto_minmax(0,1fr)_auto_auto]!">
+            <span className="avatar cut cut-s">{String(p.cat).slice(2)}</span>
+            <span>
+              <b>{p.name}</b>
+              <small>
+                Cat. {p.cat} · {b.validados} validado{b.validados === 1 ? "" : "s"} → {money(b.calculado)}{b.calculado > b.tope ? ` (tope ${money(b.tope)})` : ""}
+                {b.pendientes.length > 0 ? ` · ${b.pendientes.length} pendiente${b.pendientes.length === 1 ? "" : "s"}: ${b.pendientes.map((i) => i.name).join(", ")}` : ""}
+              </small>
+            </span>
+            <label className="flex items-center gap-2 text-[13px] text-(--mut)">
+              <input type="checkbox" checked={b.pagoEnFecha} onChange={(e) => set((s) => ({ ...s, refOk: { ...s.refOk, [p.id]: e.target.checked } }))} />
+              Pagó del 1 al {DIA_LIMITE}
+            </label>
+            <span className={cx("chip cut cut-s", b.descuento > 0 ? "ok" : "warn")}>{b.descuento > 0 ? `Descuento ${money(b.descuento)}` : "Sin descuento"}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mut m-0 text-sm">
+        Un referido se valida cuando Administración confirma su pago en <a className="underline" href="#/panel/inscriptos">Inscriptos</a>. El valor por referido y el tope se cambian en la configuración del sistema.
+      </p>
     </>
   )
 }

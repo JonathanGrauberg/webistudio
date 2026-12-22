@@ -6,6 +6,7 @@ import {
   CATS, COACH_CATS, CUOTA, FN, LN, ME, PLAYERS, TRAIN_DATES, TUT,
   byCat, hash, rng, type Override, type Player,
 } from "./data"
+import { CONFIG } from "./config"
 
 /* ---------- Roles y navegación ---------- */
 export type Role = "presidencia" | "admin" | "coord" | "coach" | "jugador"
@@ -13,7 +14,7 @@ export type Mark = "P" | "A" | "T"
 
 export const NAV: Record<Role, [string, string][]> = {
   presidencia: [["inicio", "Tablero"], ["convenios", "Convenios"], ["noticias", "Noticias"], ["cuotas", "Cuotas"]],
-  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["cuotas", "Cuotas y deudores"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["indumentaria", "Indumentaria"], ["noticias", "Noticias"]],
+  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["referidos", "Referidos"], ["jugadores", "Jugadores"], ["cuotas", "Cuotas y deudores"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["indumentaria", "Indumentaria"], ["noticias", "Noticias"]],
   coord: [["inicio", "Supervisión"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["torneo", "Resultados"], ["autorizaciones", "Autorizaciones"], ["evaluacion", "Evaluar entrenadores"]],
   coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["jugadores", "Jugadores"], ["torneo", "Resultados"]],
   jugador: [["inicio", "Mi perfil"], ["indumentaria", "Indumentaria"], ["encuesta", "Fin de año"]],
@@ -67,11 +68,15 @@ export type DemoState = {
   catOff: Record<string, boolean>
   survey: Survey | null
   vote: string | null
+  /** Inscripciones nuevas desde el formulario de la web. */
+  insc: Inscripto[]
+  /** Referidos: false = el referente NO pagó la cuota entre el día 1 y el 10 (pierde el descuento del mes). */
+  refOk: Record<string, boolean>
 }
 export const freshState = (): DemoState => ({
   ov: {}, pay: {}, att: {}, role: null, attCat: 2013, attDate: TRAIN_DATES[0], torCat: 2013, plan: {},
   news: [], alta: {}, orders: SEED_ORDERS(), fichas: SEED_FICHAS(), auth: SEED_AUTH(), guest: {}, coachEval: {}, planFiles: SEED_PLANS(),
-  conv: {}, catOff: {}, survey: null, vote: null,
+  conv: {}, catOff: {}, survey: null, vote: null, insc: [], refOk: {},
 })
 
 /* ---------- Datos de ejemplo ---------- */
@@ -130,19 +135,55 @@ export function SEED_PLANS(): PlanFile[] {
 }
 
 /** Inscriptos que esperan el alta (llegan desde el formulario de la web). */
-export type Inscripto = { id: string; name: string; cat: number; tutor: string; phone: string; fecha: string; medio: string; comprobante: boolean }
+export type Inscripto = {
+  id: string; name: string; cat: number; tutor: string; phone: string; fecha: string; medio: string; comprobante: boolean
+  fem?: boolean; dni?: string; nac?: string; email?: string; residencia?: string; direccion?: string; conocio?: string
+  foto?: string
+  /** id del jugador que lo recomendó (sistema de referidos). */
+  referente?: string
+}
 export const INSCRIPTOS: Inscripto[] = (() => {
   const r = rng(88)
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)]
+  // Dos de los inscriptos de ejemplo llegaron recomendados por jugadores del club.
+  const refs: Record<number, string> = { 0: ME.id, 1: byCat(2014)[1].id, 3: byCat(2016)[0].id }
   return Array.from({ length: 8 }, (_, i) => {
     const nm = pick(FN) + " " + pick(LN)
     return {
       id: "i" + (i + 1), name: nm, cat: CATS[Math.floor(r() * CATS.length)], tutor: pick(TUT) + " " + nm.split(" ").pop(),
       phone: "343 15 " + (400000 + Math.floor(r() * 599999)), fecha: `${13 - i}/12`,
-      medio: r() < 0.6 ? "Transferencia" : "Efectivo", comprobante: i % 3 !== 2,
+      medio: r() < 0.6 ? "Transferencia" : "Efectivo", comprobante: i % 3 !== 2, referente: refs[i],
     }
   })
 })()
+
+/** Cuota mensual 2026 según año de nacimiento / categoría y rama (la matrícula anual vale lo mismo). */
+export function cuotaDe(cat: number, fem = false) {
+  if (fem) return CONFIG.CUOTA_FEM
+  return CONFIG.CUOTAS.find((c) => cat >= c.desde && cat <= c.hasta)?.monto ?? CONFIG.CUOTAS[1].monto
+}
+
+/** Referidos que ya estaban dados de alta antes de esta demo (jugadores con beneficio en curso). */
+const REF_PREV: Record<string, number> = { [ME.id]: 1, [byCat(2012)[0].id]: 4, [byCat(2016)[0].id]: 1 }
+
+/** Todas las inscripciones: las nuevas (formulario de la web) y las de ejemplo. */
+export const allInsc = (S: DemoState): Inscripto[] => [...S.insc, ...INSCRIPTOS]
+
+/** Beneficio por referidos de un jugador en el mes: referidos validados × valor, con tope mensual. */
+export function refBenefit(S: DemoState, playerId: string) {
+  const mine = allInsc(S).filter((i) => i.referente === playerId)
+  const validados = (REF_PREV[playerId] ?? 0) + mine.filter((i) => S.alta[i.id]).length
+  const pendientes = mine.filter((i) => !S.alta[i.id])
+  const { VALOR, TOPE } = CONFIG.REFERIDOS
+  const calculado = validados * VALOR
+  const pagoEnFecha = S.refOk[playerId] !== false
+  return { validados, pendientes, calculado, tope: TOPE, pagoEnFecha, descuento: pagoEnFecha ? Math.min(calculado, TOPE) : 0 }
+}
+/** Jugadores que tienen o esperan algún referido. */
+export function referentes(S: DemoState) {
+  const ids = new Set<string>([...Object.keys(REF_PREV), ...allInsc(S).map((i) => i.referente).filter(Boolean) as string[]])
+  return PLAYERS.filter((p) => ids.has(p.id))
+}
 
 /** Jugadores que ya no están activos: inactivos, ex jugadores y ex jugadores con deuda. */
 export type Archivo = { id: string; name: string; cat: number; estado: "Inactivo" | "Ex jugador"; baja: number; deuda: number; tutor: string; phone: string }

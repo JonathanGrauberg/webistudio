@@ -5,7 +5,7 @@ import {
   CATS, COACH_CATS, CUOTA, GROUPS, ME, MONTHS, PLAYERS, TEMPLATES, TRAIN_DATES,
   byCat, hash, money, moneyM, type Match,
 } from "@/lib/arkos/data"
-import { NAV, ROLE_NAME, attFor, convByMonth, freshState, paseOf } from "@/lib/arkos/club"
+import { NAV, ROLE_NAME, attFor, convByMonth, freshState, paseOf, refBenefit } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
 import { Bell, Globe, Lock, LogOut, Plus, RotateCcw, Search, X } from "./icons"
 import { useArkos } from "./store"
@@ -605,10 +605,11 @@ export function PanelTorneo() {
 
 /* ---------- Jugador / familia ---------- */
 export function PanelPerfil() {
-  const { T } = useArkos()
+  const { T, S } = useArkos()
   const owe = useOwe()
   const p = ME
   const o = owe(p)
+  const rb = refBenefit(S, p.id)
   const r = T.arkosRun(p.cat)
   const g = T.arkosGoals(p)
   return (
@@ -678,6 +679,17 @@ export function PanelPerfil() {
           </div>
         </Card>
       </Grid2>
+      <Card title="Mis referidos" sub="Descuento por recomendar a Arkos" d={0.04}>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div><b className="d text-[28px]">{rb.validados}</b><small className="mut block text-xs">Referidos validados</small></div>
+          <div><b className="d text-[28px]">{rb.pendientes.length}</b><small className="mut block text-xs">Esperando pago</small></div>
+          <div><b className="d text-[28px]">{money(rb.calculado)}</b><small className="mut block text-xs">Beneficio calculado</small></div>
+          <div><b className="d text-[28px] text-(--ok)">{money(rb.descuento)}</b><small className="mut block text-xs">Descuento este mes</small></div>
+        </div>
+        <p className="mut m-0 text-sm">
+          Cada amigo que se inscribe con tu nombre y paga su matrícula suma {money(CONFIG.REFERIDOS.VALOR)} de descuento en tu cuota, hasta {money(CONFIG.REFERIDOS.TOPE)} por mes. Pagá tu cuota del 1 al {CONFIG.REFERIDOS.DIA_LIMITE} para aplicarlo. Tu amigo se inscribe en <a className="underline" href="#/inscripcion">la web del club</a>.
+        </p>
+      </Card>
       <Grid2>
         <Card title="Evaluaciones del entrenador" sub={<span className="chip cut cut-s"><Lock size={11} /> Próximamente</span>}>
           <p className="mut m-0 text-sm">Cuando el entrenador califique a los jugadores, acá vas a ver las notas de cada evaluación y cómo evolucionan.</p>

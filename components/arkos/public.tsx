@@ -9,7 +9,7 @@ import { useArkos } from "./store"
 import { Badge, Bar, CountUp, Cup, Logo, Reveal, cx, delay, isArkos } from "./ui"
 
 /* ---------- Encabezado y pie ---------- */
-const LINKS: [string, string, string][] = [["#/", "Inicio", "home"], ["#/novedades", "Novedades", "news"], ["#/categorias", "Categorías", "cats"], ["#/equipos", "Equipos", "eq"], ["#/info", "Info", "info"]]
+const LINKS: [string, string, string][] = [["#/", "Inicio", "home"], ["#/novedades", "Novedades", "news"], ["#/categorias", "Categorías", "cats"], ["#/equipos", "Equipos", "eq"], ["#/info", "Info", "info"], ["#/inscripcion", "Inscribite", "insc"]]
 
 function PubHeader({ on }: { on: string }) {
   const [scrolled, setScrolled] = useState(false)

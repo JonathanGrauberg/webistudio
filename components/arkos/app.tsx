@@ -6,10 +6,11 @@ import { NAV } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
 import { ArkosProvider, useArkos } from "./store"
 import { PCat, PCats, PEquipos, PHome, PInfo, PLogin, PNovedades } from "./public"
+import { PInscripcion } from "./inscripcion"
 import { Modals, PanelAsistencia, PanelCoach, PanelCuotas, PanelDash, PanelJugadores, PanelPerfil, PanelTorneo, Shell } from "./panel"
 import {
   CitacionModal, PanelAutorizaciones, PanelBase, PanelConvenios, PanelCoord, PanelEncuesta, PanelEvalEntrenadores,
-  PanelIndumentaria, PanelInscriptos, PanelNoticias, PanelPartidos, PanelPlanes, PanelPresi,
+  PanelIndumentaria, PanelInscriptos, PanelNoticias, PanelPartidos, PanelPlanes, PanelPresi, PanelReferidos,
 } from "./panel2"
 import { Logo } from "./ui"
 
@@ -64,6 +65,7 @@ function Router() {
       convenios: () => <PanelConvenios />,
       noticias: () => <PanelNoticias />,
       inscriptos: () => <PanelInscriptos />,
+      referidos: () => <PanelReferidos />,
       base: () => <PanelBase />,
       indumentaria: () => <PanelIndumentaria />,
       planificaciones: () => <PanelPlanes />,
@@ -86,6 +88,7 @@ function Router() {
   if (a === "equipos") return <PEquipos />
   if (a === "info") return <PInfo />
   if (a === "novedades") return <PNovedades />
+  if (a === "inscripcion") return <PInscripcion />
   if (a === "ingresar") return role ? null : <PLogin />
   return <PHome />
 }
