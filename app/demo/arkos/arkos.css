@@ -347,6 +347,10 @@
 .ark .hero .greca { right: max(-260px, -20vw); top: 50%; translate: 0 -50%; width: clamp(440px, 62vw, 860px) }
 .ark .cat-hero .greca, .ark .profile-hero .greca { right: -90px; top: 50%; translate: 0 -50%; width: 360px }
 
+/* Medio escudo gigante de fondo (como la página "Intro" del manual) */
+.ark .medio-escudo { position: absolute; z-index: -1; pointer-events: none; top: -14%; height: 150%; aspect-ratio: 220 / 309; right: -12%; background: rgba(255, 255, 255, 0.06); mask: url(/demo/arkos/logo.webp) center / contain no-repeat }
+@media (max-width: 1023px) { .ark .medio-escudo { top: 0; height: 100%; right: -48% } }
+
 /* Escudo en dorado y marca madre */
 .ark .escudo { display: block; aspect-ratio: 220 / 309; background: var(--red); mask: url(/demo/arkos/logo.webp) center / contain no-repeat }
 .ark .marca { display: grid; justify-items: center; gap: 3px; font-family: var(--b); line-height: 1; text-transform: uppercase }

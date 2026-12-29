@@ -36,14 +36,13 @@ export function PClub() {
   return (
     <PubLayout on="home">
       <section className="hero">
-        <div className="greca" />
+        <div className="medio-escudo" />
         <div className="chome mx-auto max-w-[1200px] px-5">
-          <div className="relative grid items-center gap-10 pt-14 pb-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="fade-up order-first flex items-center gap-4 justify-self-start text-(--red) lg:order-last lg:gap-6 lg:justify-self-center" style={delay(0.2)}>
-            <span className="escudo w-[84px] lg:w-[170px]" role="img" aria-label="Escudo de Arkos FC" />
-            <Marca className="text-[30px] lg:text-[46px]" />
-          </div>
-          <div className="grid gap-5">
+          <div className="relative grid max-w-[780px] gap-5 pt-12 pb-16">
+            <div className="fade-up flex items-center gap-4 text-(--red)" style={delay(0.05)}>
+              <span className="escudo w-[64px]" role="img" aria-label="Escudo de Arkos FC" />
+              <Marca className="text-[26px]" />
+            </div>
             <h1 className="fade-up" style={delay(0.15)}>Formamos futbolistas,<br /><em>formamos personas.</em></h1>
             <p className="lead fade-up" style={delay(0.3)}>
               ARKOS nace como la evolución de un proyecto formativo con bases sólidas y una visión renovada. Con la experiencia adquirida a través de la metodología formativa de River Plate, iniciamos un camino con identidad propia, donde el desarrollo integral del futbolista sigue siendo el eje principal.
@@ -52,7 +51,6 @@ export function PClub() {
               <a className="btn red cut" href="#/inscripcion">Inscribite <ArrowRight size={16} className="arr" /></a>
               <a className="btn ghost cut" href="#/torneo">Torneo Grandeza</a>
             </div>
-          </div>
           </div>
         </div>
       </section>
