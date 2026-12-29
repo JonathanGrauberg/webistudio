@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
-import { Barlow, Barlow_Condensed } from "next/font/google"
+import { Barlow } from "next/font/google"
 import { ArkosApp } from "@/components/arkos/app"
 import "./arkos.css"
 
-const display = Barlow_Condensed({
+/* El manual de marca usa solo Barlow: títulos y textos. */
+const display = Barlow({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800", "900"],
   style: ["normal", "italic"],

@@ -199,11 +199,10 @@ export function Donut({ parts }: { parts: { v: number; c: string }[] }) {
   )
 }
 
-/** Marca madre del manual: ARKOS — F.C — PARANÁ. */
+/** Marca madre del manual: ARKOS — F.C — (sin ciudad: la web es general). */
 export const Marca = ({ className }: { className?: string }) => (
   <span className={cx("marca", className)}>
     <b>Arkos</b>
     <i>F.C</i>
-    <small>Paraná</small>
   </span>
 )

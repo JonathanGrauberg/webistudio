@@ -39,7 +39,7 @@ export function PClub() {
         <div className="medio-escudo" />
         <div className="chome mx-auto max-w-[1200px] px-5">
           <div className="relative grid max-w-[780px] gap-5 pt-12 pb-16">
-            <div className="fade-up flex items-center gap-4 text-(--red)" style={delay(0.05)}>
+            <div className="fade-up flex items-center gap-4 text-white" style={delay(0.05)}>
               <span className="escudo w-[64px]" role="img" aria-label="Escudo de Arkos FC" />
               <Marca className="text-[26px]" />
             </div>

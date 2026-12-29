@@ -38,7 +38,6 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
           </span>
           <span>
             <b className="d block text-[19px] leading-none tracking-[.04em]">{CONFIG.CLUB}</b>
-            <small className="d mt-[3px] block text-[11px] tracking-[.16em] text-(--mut)">Paraná</small>
           </span>
         </a>
         <div className="cut cut-s hidden gap-0.5 bg-(--s2) px-3 py-2.5 md:grid">
@@ -815,7 +814,7 @@ export function Modals() {
           Cerrar <X size={15} />
         </button>
         <span className="eyebrow">Lista de buena fe · Torneo Grandeza 2026</span>
-        <h3>Arkos FC Paraná · 2013</h3>
+        <h3>Arkos FC · 2013</h3>
         <div className="grid gap-1">
           {ps.map((p, i) => (
             <div key={p.id} className="lrow cut cut-s fade-up grid-cols-[auto_1fr_auto]!" style={delay(i * 0.03)}>

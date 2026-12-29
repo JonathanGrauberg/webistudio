@@ -28,7 +28,7 @@ export async function drawCitacion(d: CitacionData): Promise<string> {
   c.width = W
   c.height = H
   const g = c.getContext("2d")!
-  const F = "'Barlow Condensed', 'Arial Narrow', Impact, sans-serif"
+  const F = "Barlow, Arial, sans-serif"
 
   // degradé carbón y greca del manual de marca
   const bg = g.createLinearGradient(0, 0, W * 0.6, H)
@@ -55,7 +55,7 @@ export async function drawCitacion(d: CitacionData): Promise<string> {
   g.fillText(CONFIG.CLUB_FULL.toUpperCase(), 70 + 150 / 1.4 + 26, 112)
   g.fillStyle = "#9b9ba3"
   g.font = `600 28px ${F}`
-  g.fillText(`${CONFIG.CITY.toUpperCase()} · CATEGORÍA ${d.cat}`, 70 + 150 / 1.4 + 26, 156)
+  g.fillText(`CATEGORÍA ${d.cat}`, 70 + 150 / 1.4 + 26, 156)
 
   g.fillStyle = "#fff"
   g.font = `900 150px ${F}`
