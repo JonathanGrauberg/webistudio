@@ -6,6 +6,11 @@ import {
   CATS, COACH_CATS, CUOTA, FN, LN, ME, PLAYERS, TRAIN_DATES, TUT,
   byCat, hash, rng, type Override, type Player,
 } from "./data"
+import {
+  SEED_AGENDA, SEED_HORAS, SEED_LESIONES, SEED_MOVS, SEED_RECIBOS, SEED_TURNOS, TARIFAS_2026, TIPOS_CUOTA,
+  esNuevo, fichaDe, lesionActiva, tarifaCat,
+  type Evento, type FichaJ, type HoraExtra, type Lesion, type Mov, type Recibo, type Tarifas, type Turno,
+} from "./gestion"
 import { CONFIG } from "./config"
 
 /* ---------- Roles y navegación ---------- */
@@ -13,10 +18,10 @@ export type Role = "presidencia" | "admin" | "coord" | "coach" | "jugador"
 export type Mark = "P" | "A" | "T"
 
 export const NAV: Record<Role, [string, string][]> = {
-  presidencia: [["inicio", "Tablero"], ["convenios", "Convenios"], ["noticias", "Noticias"], ["cuotas", "Cuotas"]],
-  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["referidos", "Referidos"], ["jugadores", "Jugadores"], ["cuotas", "Cuotas y deudores"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["indumentaria", "Indumentaria"], ["noticias", "Noticias"]],
-  coord: [["inicio", "Supervisión"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["torneo", "Resultados"], ["autorizaciones", "Autorizaciones"], ["evaluacion", "Evaluar entrenadores"]],
-  coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["jugadores", "Jugadores"], ["torneo", "Resultados"]],
+  presidencia: [["inicio", "Tablero"], ["cajas", "Cajas"], ["recibos", "Recibos"], ["cuotas", "Cuotas"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["convenios", "Convenios"], ["noticias", "Noticias"]],
+  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["cuotas", "Cuotas y deudores"], ["recibos", "Recibos"], ["cajas", "Cajas"], ["indumentaria", "Indumentaria"], ["referidos", "Referidos"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["agenda", "Agenda"], ["noticias", "Noticias"]],
+  coord: [["inicio", "Supervisión"], ["asistencia", "Asistencia"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["planificaciones", "Planificaciones"], ["torneo", "Resultados"], ["autorizaciones", "Autorizaciones"], ["evaluacion", "Evaluar entrenadores"]],
+  coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Mis horas"], ["torneo", "Resultados"]],
   jugador: [["inicio", "Mi perfil"], ["indumentaria", "Indumentaria"], ["encuesta", "Fin de año"]],
 }
 export const ROLE_NAME: Record<Role, [string, string]> = {
@@ -30,10 +35,9 @@ export const ROLE_NAME: Record<Role, [string, string]> = {
 /* ---------- Entidades ---------- */
 export type News = { id: string; title: string; body: string; tag: string; date: string; img?: string }
 export type Ficha = { id: string; cat: number; comp: string; rival: string; day: string; time: string; local: boolean; res: { gf: number; gc: number } | null; conv: string[] }
-export type Order = { id: string; item: string; size: string; who: string; cat: number; fecha: string; estado: "Pendiente" | "Listo" | "Entregado" }
+export type Order = { id: string; item: string; size: string; who: string; cat: number; fecha: string; estado: "Pendiente" | "Listo" | "Entregado"; price: number; paid: number }
 export type PlanFile = { id: string; cat: number; week: string; name: string; by: string }
 export type Auth = "pend" | "ok" | "no"
-export type Guest = { id: string; name: string }
 export type Survey = { club: number; entren: number; instal: number; coment: string }
 
 export const COMPETENCIAS = ["Torneo Grandeza", "Liga Paranaense", "Amistoso", "Copa Amistad"]
@@ -49,7 +53,8 @@ export const INSCRIPCION = 45000
 /* ---------- Estado de la demo (se guarda en el navegador) ---------- */
 export type DemoState = {
   ov: Record<string, Override>
-  pay: Record<string, { medio: string; n: string }>
+  /** Pagos de la sesión por jugador (monto acumulado: admite pagos parciales). */
+  pay: Record<string, { medio: string; n: string; monto: number }>
   att: Record<string, Record<string, Mark>>
   role: Role | null
   attCat: number
@@ -61,7 +66,6 @@ export type DemoState = {
   orders: Order[]
   fichas: Ficha[]
   auth: Record<string, Auth>
-  guest: Record<string, Guest[]>
   coachEval: Record<string, number>
   planFiles: PlanFile[]
   conv: Record<string, string>
@@ -72,11 +76,24 @@ export type DemoState = {
   insc: Inscripto[]
   /** Referidos: false = el referente NO pagó la cuota entre el día 1 y el 10 (pierde el descuento del mes). */
   refOk: Record<string, boolean>
+  nuevos: Player[]
+  fj: Record<string, FichaJ>
+  tarifas: Tarifas
+  movs: Mov[]
+  recibos: Recibo[]
+  lesiones: Lesion[]
+  agenda: Evento[]
+  turnos: Turno[]
+  horas: HoraExtra[]
+  stock: Record<string, number>
+  precios: Record<string, number>
 }
 export const freshState = (): DemoState => ({
   ov: {}, pay: {}, att: {}, role: null, attCat: 2013, attDate: TRAIN_DATES[0], torCat: 2013, plan: {},
-  news: [], alta: {}, orders: SEED_ORDERS(), fichas: SEED_FICHAS(), auth: SEED_AUTH(), guest: {}, coachEval: {}, planFiles: SEED_PLANS(),
+  news: [], alta: {}, orders: SEED_ORDERS(), fichas: SEED_FICHAS(), auth: SEED_AUTH(), coachEval: {}, planFiles: SEED_PLANS(),
   conv: {}, catOff: {}, survey: null, vote: null, insc: [], refOk: {},
+  nuevos: [], fj: {}, tarifas: TARIFAS_2026, movs: SEED_MOVS(), recibos: SEED_RECIBOS(), lesiones: SEED_LESIONES(),
+  agenda: SEED_AGENDA(), turnos: SEED_TURNOS(), horas: SEED_HORAS(), stock: {}, precios: {},
 })
 
 /* ---------- Datos de ejemplo ---------- */
@@ -97,10 +114,12 @@ export const CONVENIOS = [
 export const CONV_ESTADOS = ["Vigente", "En negociación", "Vencido"]
 
 export const CATALOGO = [
+  { id: "i0", name: "Conjunto de entrenamiento", price: 50000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
+  { id: "i8", name: "Remera de entrenamiento", price: 30000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
   { id: "i1", name: "Camiseta titular", price: 38000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
   { id: "i2", name: "Camiseta alternativa", price: 38000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
   { id: "i3", name: "Short oficial", price: 18000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
-  { id: "i4", name: "Medias", price: 8000, sizes: ["Único"] },
+  { id: "i4", name: "Medias", price: 12000, sizes: ["Único"] },
   { id: "i5", name: "Buzo de entrenamiento", price: 52000, sizes: ["8", "10", "12", "14", "16", "S"] },
   { id: "i6", name: "Campera del club", price: 78000, sizes: ["8", "10", "12", "14", "16", "S"] },
   { id: "i7", name: "Mochila", price: 32000, sizes: ["Único"] },
@@ -113,9 +132,9 @@ export function SEED_AUTH(): Record<string, Auth> {
 }
 export function SEED_ORDERS(): Order[] {
   return [
-    { id: "o1", item: "Camiseta titular", size: "12", who: byCat(2014)[3].name, cat: 2014, fecha: "10/12", estado: "Pendiente" },
-    { id: "o2", item: "Buzo de entrenamiento", size: "10", who: byCat(2016)[1].name, cat: 2016, fecha: "8/12", estado: "Listo" },
-    { id: "o3", item: "Short oficial", size: "14", who: byCat(2012)[5].name, cat: 2012, fecha: "3/12", estado: "Entregado" },
+    { id: "o1", item: "Camiseta titular", size: "12", who: byCat(2014)[3].name, cat: 2014, fecha: "10/12", estado: "Pendiente", price: 38000, paid: 0 },
+    { id: "o2", item: "Buzo de entrenamiento", size: "10", who: byCat(2016)[1].name, cat: 2016, fecha: "8/12", estado: "Listo", price: 52000, paid: 25000 },
+    { id: "o3", item: "Short oficial", size: "14", who: byCat(2012)[5].name, cat: 2012, fecha: "3/12", estado: "Entregado", price: 18000, paid: 18000 },
   ]
 }
 export function SEED_FICHAS(): Ficha[] {
@@ -206,8 +225,18 @@ const PASES = ["Pase propio", "Pase propio", "Pase propio", "Préstamo", "Libre"
 /** Condición del pase del jugador (en producción es un dato cargado en su ficha). */
 export const paseOf = (p: Player) => PASES[hash(p.id + "pase") % PASES.length]
 
-/** Meses de cuota que debe el jugador, contando los pagos registrados en esta sesión. */
-export const oweOf = (S: DemoState, p: Player) => (S.pay[p.id] ? 0 : p.owe)
+/** Cuota mensual del jugador: monto fijado a mano, o tarifa de su categoría menos el descuento. */
+export function cuotaJug(S: DemoState, p: Player) {
+  const f = fichaDe(S.fj, p)
+  return f.monto ?? Math.round(tarifaCat(S.tarifas, p.cat) * (1 - (TIPOS_CUOTA[f.tipo] ?? 0) / 100))
+}
+/** Pesos que debe, descontando lo pagado en esta sesión. */
+export const deudaOf = (S: DemoState, p: Player) => Math.max(0, p.owe * cuotaJug(S, p) - (S.pay[p.id]?.monto ?? 0))
+/** Meses de cuota que debe (un pago parcial sigue contando como mes adeudado). */
+export const oweOf = (S: DemoState, p: Player) => {
+  const c = cuotaJug(S, p)
+  return c ? Math.ceil(deudaOf(S, p) / c) : 0
+}
 
 /** Entrenamientos cuya asistencia no se cargó (el entrenador no la completó). */
 const MISSING = new Set(["2014|Lun 7/12", "2016|Mié 9/12"])
@@ -222,6 +251,7 @@ export function attFor(S: DemoState, cat: number, date: string) {
   if (date !== TRAIN_DATES[0] && !MISSING.has(k)) {
     const r = rng(hash(k))
     for (const p of byCat(cat)) {
+      if (esNuevo(p)) continue
       const x = r()
       d[p.id] = FORCED_ABS.has(p.id) ? "A" : x < p.att / 100 ? "P" : x < p.att / 100 + 0.08 ? "T" : "A"
     }
@@ -235,7 +265,7 @@ export function missingAtt(S: DemoState, cats: number[]) {
   for (const cat of cats)
     for (const date of TRAIN_DATES.slice(1)) {
       const d = attFor(S, cat, date)
-      if (!byCat(cat).every((p) => d[p.id])) out.push({ cat, date })
+      if (!byCat(cat).every((p) => esNuevo(p) || lesionActiva(S.lesiones, p.id) || d[p.id])) out.push({ cat, date })
     }
   return out
 }
@@ -245,6 +275,7 @@ export function absStreaks(S: DemoState, cats: number[]) {
   const out: { p: Player; n: number }[] = []
   for (const cat of cats)
     for (const p of byCat(cat)) {
+      if (lesionActiva(S.lesiones, p.id)) continue // inasistencia justificada
       let n = 0
       for (const date of TRAIN_DATES) { // del más reciente al más viejo
         const m = attFor(S, cat, date)[p.id]

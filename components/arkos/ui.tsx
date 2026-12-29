@@ -19,7 +19,7 @@ export function Badge({ name, lg }: { name?: string; lg?: boolean }) {
   if (!name) return <span className={cx("badge cut cut-s", lg && "lg")} style={{ background: "var(--s3)" }}>?</span>
   const bg = name.startsWith("Arkos") ? "var(--red)" : `hsl(${hash(name) % 360} 22% 26%)`
   return (
-    <span className={cx("badge cut cut-s", lg && "lg")} style={{ background: bg }} title={name}>
+    <span className={cx("badge cut cut-s", lg && "lg")} style={{ background: bg, color: name.startsWith("Arkos") ? "var(--on)" : undefined }} title={name}>
       {initials(name)}
     </span>
   )
@@ -198,3 +198,12 @@ export function Donut({ parts }: { parts: { v: number; c: string }[] }) {
     </svg>
   )
 }
+
+/** Marca madre del manual: ARKOS — F.C — PARANÁ. */
+export const Marca = ({ className }: { className?: string }) => (
+  <span className={cx("marca", className)}>
+    <b>Arkos</b>
+    <i>F.C</i>
+    <small>Paraná</small>
+  </span>
+)

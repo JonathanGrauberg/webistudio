@@ -1,15 +1,17 @@
 "use client"
 
-import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { useEffect, useState } from "react"
 import { ArrowRight, ClipboardCheck, Crown, MapPin, MessageCircle, ShieldCheck, UserRound, Wallet, Whistle } from "./icons"
 import { ARKOS, CATS, GROUPS, INST, TEAMS, type Match } from "@/lib/arkos/data"
 import { NEWS_SEED, ROLE_NAME, type News, type Role } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
 import { useArkos } from "./store"
-import { Badge, Bar, CountUp, Cup, Logo, Reveal, cx, delay, isArkos } from "./ui"
+import { Badge, Bar, CountUp, Cup, Logo, Marca, Reveal, cx, delay, isArkos } from "./ui"
 
 /* ---------- Encabezado y pie ---------- */
-const LINKS: [string, string, string][] = [["#/", "Inicio", "home"], ["#/novedades", "Novedades", "news"], ["#/categorias", "Categorías", "cats"], ["#/equipos", "Equipos", "eq"], ["#/info", "Info", "info"], ["#/inscripcion", "Inscribite", "insc"]]
+const LINKS: [string, string, string][] = [["#/", "El club", "home"], ["#/torneo", "Torneo Grandeza", "torneo"], ["#/novedades", "Novedades", "news"], ["#/inscripcion", "Inscribite", "insc"]]
+/** Secciones que viven dentro de la solapa del torneo. */
+const TORNEO: [string, string, string][] = [["#/torneo", "Posiciones", "torneo"], ["#/categorias", "Categorías", "cats"], ["#/equipos", "Equipos", "eq"], ["#/info", "Info", "info"]]
 
 function PubHeader({ on }: { on: string }) {
   const [scrolled, setScrolled] = useState(false)
@@ -20,7 +22,7 @@ function PubHeader({ on }: { on: string }) {
     return () => window.removeEventListener("scroll", f)
   }, [])
   const links = LINKS.map(([h, t, k]) => (
-    <a key={k} href={h} className={on === k ? "on" : ""}>
+    <a key={k} href={h} className={on === k || (k === "torneo" && TORNEO.some((t) => t[2] === on)) ? "on" : ""}>
       {t}
     </a>
   ))
@@ -31,10 +33,7 @@ function PubHeader({ on }: { on: string }) {
           <span className="transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
             <Logo />
           </span>
-          <span>
-            <b className="d block text-[21px] leading-none tracking-[.04em]">Torneo Grandeza</b>
-            <small className="d mt-[3px] block text-[11px] tracking-[.16em] text-(--mut)">Organiza Arkos Fútbol Club</small>
-          </span>
+          <Marca className="text-[19px]" />
         </a>
         <nav className="pnav ml-auto hidden gap-1 md:flex">{links}</nav>
         <a className="btn red cut ml-auto md:ml-0" href="#/ingresar">
@@ -65,6 +64,11 @@ export function PubLayout({ on, children }: { on: string; children: React.ReactN
   return (
     <>
       <PubHeader on={on} />
+      {TORNEO.some((t) => t[2] === on) && (
+        <nav className="subnav mx-auto max-w-[1200px] px-5" aria-label="Torneo Grandeza">
+          {TORNEO.map(([h, t, k]) => <a key={k} href={h} className={on === k ? "cut cut-s on" : "cut cut-s"}>{t}</a>)}
+        </nav>
+      )}
       {children}
       <PubFoot />
     </>
@@ -112,7 +116,7 @@ function NewsCard({ n, i }: { n: News; i: number }) {
     </Reveal>
   )
 }
-function NewsSection() {
+export function NewsSection() {
   const news = useNews().slice(0, 3)
   return (
     <section className="grid gap-6 pt-14">
@@ -197,31 +201,16 @@ function Ticker() {
 
 export function PHome() {
   const { T } = useArkos()
-  const heroRef = useRef<HTMLElement>(null)
   const finals = CATS.map((c) => ({ c, f: T.playoffs(c).oro.f }))
   const totalM = CATS.reduce((s, c) => s + T.allMatches(c).filter((m) => m.status === "fin").length, 0)
-  const onMove = (e: MouseEvent) => {
-    const el = heroRef.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    el.style.setProperty("--mx", `${e.clientX - r.left}px`)
-    el.style.setProperty("--my", `${e.clientY - r.top}px`)
-  }
   const stats: [number, string][] = [[CATS.length, "Categorías"], [CATS.length * 12, "Equipos"], [INST.length, "Instituciones"], [totalM, "Partidos jugados"]]
   const insts = INST.filter((n) => n !== ARKOS)
   const half = Math.ceil(insts.length / 2)
 
   return (
-    <PubLayout on="home">
-      <section className="hero" ref={heroRef} onMouseMove={onMove}>
-        <div className="hero-grid" />
-        <div className="hero-glow" />
-        <svg className="hero-num" viewBox="0 0 700 520" aria-hidden>
-          <text x="0" y="440">26</text>
-        </svg>
-        <div className="hero-slash" />
-        <div className="hero-line" />
-        <div className="hero-ball" />
+    <PubLayout on="torneo">
+      <section className="hero">
+        <div className="greca" />
         <Wrap>
           <div className="relative grid max-w-[760px] gap-[22px] pt-[72px] pb-16">
             <span className="eyebrow fade-up" style={delay(0.05)}>
@@ -290,8 +279,6 @@ export function PHome() {
             ))}
           </div>
         </section>
-
-        <NewsSection />
 
         <section className="grid gap-6 pt-14">
           <SecHead title="Categorías" right={<span className="mut">Elegí una para ver grupos, partidos y fase final</span>} />
@@ -538,9 +525,7 @@ export function PCat({ cat, tab, sub }: { cat: number; tab: string; sub?: string
   return (
     <PubLayout on="cats">
       <section className="cat-hero">
-        <div className="yr-bg" key={cat}>
-          {cat}
-        </div>
+        <div className="greca" />
         <Wrap className="relative grid gap-[18px] pt-10">
           <div className="cat-switch flex flex-wrap gap-1.5">
             {CATS.map((c) => (
@@ -653,8 +638,8 @@ export function PInfo() {
                     </text>
                   </g>
                 ))}
-                <rect x="20" y="306" width="120" height="18" fill="#e30b20" />
-                <text x="30" y="320" fontSize="13" fill="#fff" fontWeight="800" style={{ fontFamily: "var(--d)" }}>INGRESO</text>
+                <rect x="20" y="306" width="120" height="18" fill="var(--red)" />
+                <text x="30" y="320" fontSize="13" fill="var(--on)" fontWeight="800" style={{ fontFamily: "var(--d)" }}>INGRESO</text>
                 <rect x="530" y="306" width="100" height="18" fill="#2b2b31" />
                 <text x="545" y="320" fontSize="13" fill="#fff" fontWeight="800" style={{ fontFamily: "var(--d)" }}>BUFFET</text>
               </svg>
@@ -692,9 +677,7 @@ export function PLogin() {
   return (
     <PubLayout on="">
       <section className="relative grid min-h-[calc(100vh-100px)] place-items-center overflow-hidden px-5 py-10">
-        <svg className="hero-num opacity-50" viewBox="0 0 1100 520" aria-hidden>
-          <text x="0" y="440">ARK</text>
-        </svg>
+        <div className="greca" />
         <div className="lcard cut cut-l page relative grid w-full max-w-[520px] gap-[18px] bg-(--s1) p-[clamp(20px,6vw,34px)]">
           <div className="flex items-center gap-3.5">
             <Logo size={48} />

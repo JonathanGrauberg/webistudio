@@ -30,16 +30,19 @@ export async function drawCitacion(d: CitacionData): Promise<string> {
   const g = c.getContext("2d")!
   const F = "'Barlow Condensed', 'Arial Narrow', Impact, sans-serif"
 
-  g.fillStyle = "#08080a"
+  // degradé carbón y greca del manual de marca
+  const bg = g.createLinearGradient(0, 0, W * 0.6, H)
+  bg.addColorStop(0, "#2c3033")
+  bg.addColorStop(0.45, "#15181b")
+  bg.addColorStop(1, "#04050a")
+  g.fillStyle = bg
   g.fillRect(0, 0, W, H)
-  // franja roja
-  g.fillStyle = "#9a0614"
-  g.beginPath()
-  g.moveTo(W * 0.55, 0); g.lineTo(W, 0); g.lineTo(W, H * 0.34); g.lineTo(W * 0.78, H * 0.34)
-  g.closePath(); g.fill()
-  g.fillStyle = "#e30b20"
-  g.beginPath()
-  g.moveTo(W * 0.74, 0); g.lineTo(W, 0); g.lineTo(W, H * 0.2); g.closePath(); g.fill()
+  const greca = await loadImg(`${CONFIG.ASSETS}/greca.svg`)
+  if (greca) {
+    g.globalAlpha = 0.07
+    g.drawImage(greca, W - 430, -250, 760, 760)
+    g.globalAlpha = 1
+  }
 
   const logo = await loadImg(`${CONFIG.ASSETS}/logo.webp`)
   if (logo) {
@@ -57,7 +60,7 @@ export async function drawCitacion(d: CitacionData): Promise<string> {
   g.fillStyle = "#fff"
   g.font = `900 150px ${F}`
   g.fillText("CITACIÓN", 70, 360)
-  g.fillStyle = "#e30b20"
+  g.fillStyle = "#d3aa75"
   g.fillRect(74, 382, 190, 10)
 
   g.fillStyle = "#fff"
@@ -72,7 +75,7 @@ export async function drawCitacion(d: CitacionData): Promise<string> {
   const rows = Math.ceil(n / 2)
   const top = 585
   const rowH = Math.min(58, Math.floor((H - top - 170) / Math.max(rows, 1)))
-  g.fillStyle = "#e30b20"
+  g.fillStyle = "#d3aa75"
   g.font = `800 30px ${F}`
   g.fillText(`CONVOCADOS (${n})`, 70, top - 22)
   d.players.forEach((p, i) => {
@@ -82,7 +85,7 @@ export async function drawCitacion(d: CitacionData): Promise<string> {
     const y = top + row * rowH
     g.fillStyle = "#18181c"
     g.fillRect(x, y, 450, rowH - 8)
-    g.fillStyle = "#e30b20"
+    g.fillStyle = "#d3aa75"
     g.fillRect(x, y, 5, rowH - 8)
     g.fillStyle = "#6b6b73"
     g.font = `800 30px ${F}`
@@ -102,7 +105,7 @@ export async function drawCitacion(d: CitacionData): Promise<string> {
   g.fillStyle = "#9b9ba3"
   g.font = `600 28px ${F}`
   g.fillText("Presentarse 45 minutos antes, con equipo completo y botella de agua.", 70, H - 70)
-  g.fillStyle = "#e30b20"
+  g.fillStyle = "#d3aa75"
   g.fillRect(0, H - 22, W, 22)
   return c.toDataURL("image/png")
 }

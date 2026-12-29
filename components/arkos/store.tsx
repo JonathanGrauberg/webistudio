@@ -4,10 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { makeTournament, type Tournament } from "@/lib/arkos/data"
 import { freshState, type DemoState } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
+import { syncPlayers } from "@/lib/arkos/gestion"
 
 const KEY = CONFIG.STORAGE_KEY
 
-type Modal = { kind: "ficha"; id: string } | { kind: "pay"; id: string } | { kind: "buenafe" } | { kind: "citacion"; id: string } | null
+type Modal = { kind: "ficha"; id: string } | { kind: "pay"; id: string } | { kind: "buenafe" } | { kind: "citacion"; id: string } | { kind: "recibo"; id: string } | null
 
 type Ctx = {
   S: DemoState
@@ -69,6 +70,8 @@ export function ArkosProvider({ children, onToast, onGoal }: { children: ReactNo
     location.hash = h
   }, [])
   const T = useMemo(() => makeTournament(S.ov), [S.ov])
+  // Antes de dibujar: la lista de activos refleja las altas y bajas de Administración.
+  syncPlayers(S.nuevos, S.fj)
 
   return (
     <ArkosCtx.Provider value={{ S, set, T, route, go, toast: onToast, modal, setModal, celebrate: onGoal }}>

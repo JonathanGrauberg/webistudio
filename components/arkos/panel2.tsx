@@ -1,10 +1,10 @@
 "use client"
 
 import { useMemo, useState, type ReactNode } from "react"
-import { CATS, COACH_CATS, CUOTA, MONTHS, PLAYERS, byCat, hash, money, moneyM } from "@/lib/arkos/data"
+import { CATS, COACH_CATS, MONTHS, PLAYERS, byCat, hash, money, moneyM } from "@/lib/arkos/data"
 import {
   ARCHIVO, CATALOGO, COACHES, COMPETENCIAS, CONVENIOS, CONV_ESTADOS, NEWS_SEED,
-  allInsc, cuotaDe, refBenefit, referentes, citacionIssues, coachStatus, missingAtt, oweOf, paseOf, type Ficha,
+  allInsc, cuotaDe, refBenefit, referentes, citacionIssues, coachStatus, cuotaJug, deudaOf, missingAtt, oweOf, paseOf, type Ficha, type Order,
 } from "@/lib/arkos/club"
 import { ME } from "@/lib/arkos/data"
 import { CONFIG } from "@/lib/arkos/config"
@@ -12,6 +12,8 @@ import { Check, Download, FileText, Lock, Plus, Search, Shirt, Star, Trash2, X }
 import { useArkos } from "./store"
 import { Alerts, Card, Grid2, Kpi, useOwe } from "./parts"
 import { drawCitacion } from "./citacion"
+import { cajaDeCobro, fichaDe, findPlayer, nuevoJugador } from "@/lib/arkos/gestion"
+import { hoy } from "./gestion"
 import { Bar, BarChart, CountUp, Title, cx, delay } from "./ui"
 
 /* ---------- Utilidades ---------- */
@@ -26,8 +28,8 @@ const Field = ({ label, children }: { label: string; children: ReactNode }) => (
     {children}
   </label>
 )
-const toCsv = (rows: (string | number)[][]) => rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n")
-function download(name: string, text: string) {
+export const toCsv = (rows: (string | number)[][]) => rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n")
+export function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }))
   const a = document.createElement("a")
   a.href = url
@@ -71,11 +73,12 @@ export function PanelPresi() {
   const owe = useOwe()
   const act = PLAYERS.length
   const al = PLAYERS.filter((p) => owe(p) === 0).length
-  const cob = al * CUOTA
+  const esp = PLAYERS.reduce((t, p) => t + cuotaJug(S, p), 0)
+  const cob = PLAYERS.filter((p) => oweOf(S, p) === 0).reduce((t, p) => t + cuotaJug(S, p), 0)
   const att = Math.round(PLAYERS.reduce((s, p) => s + p.att, 0) / act)
   const vig = CONVENIOS.filter((c) => (S.conv[c.id] ?? c.estado) === "Vigente").length
   const hist = MONTHS.map((m, i) => {
-    const e = (act - 14 + i * 3) * CUOTA
+    const e = Math.round((esp * (act - 14 + i * 3)) / act)
     return { m, e, c: i === 5 ? cob : Math.round(e * (0.74 + i * 0.025 + (hash(m) % 4) / 100)) }
   })
   const maxC = Math.max(...CATS.map((c) => byCat(c).length))
@@ -85,7 +88,7 @@ export function PanelPresi() {
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi label="Jugadores activos" hl sub="9 categorías"><CountUp to={act} /></Kpi>
         <Kpi label="Cuotas al día" sub={`${al} de ${act}`} meter={(al / act) * 100} d={0.06}><CountUp to={Math.round((al / act) * 100)} />%</Kpi>
-        <Kpi label="Cobrado diciembre" sub={`de ${moneyM(act * CUOTA)}`} d={0.12}><CountUp to={cob} format={moneyM} /></Kpi>
+        <Kpi label="Cobrado diciembre" sub={`de ${moneyM(esp)}`} d={0.12}><CountUp to={cob} format={moneyM} /></Kpi>
         <Kpi label="Convenios vigentes" sub={`de ${CONVENIOS.length} en total`} d={0.18}><CountUp to={vig} /></Kpi>
       </div>
       <Grid2 wide>
@@ -249,10 +252,17 @@ export function PanelInscriptos() {
   const done = all.filter((i) => S.alta[i.id]).length
   const pend = all.length - done
   const recaudado = all.filter((i) => S.alta[i.id]).reduce((t, i) => t + cuotaDe(i.cat, i.fem), 0)
-  const confirm = (id: string, name: string) => {
-    const n = String(2100 + Object.keys(S.alta).length + 1).padStart(6, "0")
-    set((s) => ({ ...s, alta: { ...s.alta, [id]: n } }))
-    toast(`${name} dado de alta · recibo N° ${n}`)
+  const confirm = (i: (typeof all)[number]) => {
+    const n = String(1199 + S.recibos.length).padStart(6, "0")
+    const monto = cuotaDe(i.cat, i.fem)
+    set((s) => ({
+      ...s,
+      alta: { ...s.alta, [i.id]: n },
+      nuevos: [...s.nuevos, nuevoJugador("n" + i.id, i.name, i.cat, i.tutor, i.phone, 30 + s.nuevos.length)],
+      recibos: [...s.recibos, { n, fecha: hoy(), alumno: i.name, concepto: "Matrícula", medio: i.medio, monto, tutor: i.tutor }],
+      movs: [...s.movs, { id: "m" + Date.now(), caja: cajaDeCobro(i.medio, "general"), fecha: hoy(), tipo: "in" as const, concepto: "Matrícula", monto, alumno: i.name, detalle: "Recibo " + n }],
+    }))
+    toast(`${i.name} dado de alta · recibo N° ${n}`)
   }
   return (
     <>
@@ -283,7 +293,7 @@ export function PanelInscriptos() {
               {a ? (
                 <span className="btn ghost sm pointer-events-none cut opacity-60"><Check size={14} /> Alta</span>
               ) : (
-                <button className="btn red sm cut" onClick={() => confirm(i.id, i.name)}>Confirmar pago y dar de alta</button>
+                <button className="btn red sm cut" onClick={() => confirm(i)}>Confirmar pago y dar de alta</button>
               )}
             </div>
           )
@@ -347,19 +357,27 @@ export function PanelBase() {
   const owe = useOwe()
   const [tab, setTab] = useState<(typeof TABS)[number]>("Activos")
   const [q, setQ] = useState("")
+  // Ex jugadores = historial + bajas cargadas desde la ficha.
+  const archivo = [
+    ...ARCHIVO,
+    ...Object.entries(S.fj).flatMap(([id, f]) => {
+      const p = f.baja && findPlayer(S.nuevos, id)
+      return p ? [{ id, name: p.name, cat: p.cat, tutor: p.tutor, phone: p.phone, estado: "Ex jugador", baja: `${f.baja!.fecha} (${f.baja!.razon})`, deuda: oweOf(S, p) }] : []
+    }),
+  ]
   const counts = {
     Activos: PLAYERS.length,
-    Inactivos: ARCHIVO.filter((a) => a.estado === "Inactivo").length,
-    "Ex jugadores": ARCHIVO.filter((a) => a.estado === "Ex jugador").length,
-    "Ex con deuda": ARCHIVO.filter((a) => a.estado === "Ex jugador" && a.deuda > 0).length,
+    Inactivos: archivo.filter((a) => a.estado === "Inactivo").length,
+    "Ex jugadores": archivo.filter((a) => a.estado === "Ex jugador").length,
+    "Ex con deuda": archivo.filter((a) => a.estado === "Ex jugador" && a.deuda > 0).length,
   }
   const match = (s: string) => !q || s.toLowerCase().includes(q.toLowerCase())
   const rows = useMemo(() => {
-    if (tab === "Activos") return PLAYERS.filter((p) => match(p.name + p.tutor)).map((p) => ({ id: p.id, name: p.name, cat: p.cat, tutor: p.tutor, phone: p.phone, extra: paseOf(p), deuda: oweOf(S, p), act: true }))
-    const list = ARCHIVO.filter((a) => (tab === "Inactivos" ? a.estado === "Inactivo" : a.estado === "Ex jugador" && (tab !== "Ex con deuda" || a.deuda > 0)) && match(a.name + a.tutor))
+    if (tab === "Activos") return PLAYERS.filter((p) => match(p.name + p.tutor)).map((p) => ({ id: p.id, name: p.name, cat: p.cat, tutor: p.tutor, phone: p.phone, extra: fichaDe(S.fj, p).pase ?? paseOf(p), deuda: oweOf(S, p), pesos: deudaOf(S, p), act: true }))
+    const list = archivo.filter((a) => (tab === "Inactivos" ? a.estado === "Inactivo" : a.estado === "Ex jugador" && (tab !== "Ex con deuda" || a.deuda > 0)) && match(a.name + a.tutor))
     return list.map((a) => ({ id: a.id, name: a.name, cat: a.cat, tutor: a.tutor, phone: a.phone, extra: a.estado === "Inactivo" ? "Inactivo desde " + a.baja : "Ex jugador · baja " + a.baja, deuda: a.deuda, act: false }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, q, S.pay])
+  }, [tab, q, S.pay, S.fj, S.nuevos, S.tarifas])
   const exportCsv = () => {
     download(`arkos-${tab.toLowerCase().replace(/ /g, "-")}.csv`, toCsv([["Nombre", "Categoría", "Tutor", "Teléfono", "Condición", "Meses de deuda"], ...rows.map((r) => [r.name, r.cat, r.tutor, r.phone, r.extra, r.deuda])]))
     toast("Listado exportado (" + rows.length + ")")
@@ -389,7 +407,7 @@ export function PanelBase() {
                 <td>{r.tutor}</td>
                 <td className="num">{r.phone}</td>
                 <td className="text-[13px] text-(--mut)">{r.extra}</td>
-                <td>{r.deuda ? <span className="chip bad cut cut-s">{r.deuda} {r.deuda > 1 ? "meses" : "mes"} · {money(r.deuda * CUOTA)}</span> : <span className="chip ok cut cut-s">Sin deuda</span>}</td>
+                <td>{r.deuda ? <span className="chip bad cut cut-s">{r.deuda} {r.deuda > 1 ? "meses" : "mes"}{"pesos" in r ? ` · ${money(r.pesos as number)}` : ""}</span> : <span className="chip ok cut cut-s">Sin deuda</span>}</td>
               </tr>
             )) : <tr><td colSpan={6} className="mut">No hay registros con ese filtro.</td></tr>}
           </tbody>
@@ -401,63 +419,153 @@ export function PanelBase() {
 
 /* ---------- Indumentaria ---------- */
 export function PanelIndumentaria() {
-  const { S, set, toast } = useArkos()
+  const { S, set, setModal, toast } = useArkos()
   const admin = S.role === "admin"
   const [size, setSize] = useState<Record<string, string>>({})
+  const [tab, setTab] = useState<"pedidos" | "stock">("pedidos")
+  const [cobro, setCobro] = useState<Record<string, { monto: string; medio: string }>>({})
+  const [venta, setVenta] = useState({ who: "", item: CATALOGO[0].id, size: CATALOGO[0].sizes[0] })
   const mine = S.orders.filter((o) => o.who === ME.name)
-  const order = (id: string) => {
+  const precio = (id: string) => S.precios[id] ?? CATALOGO.find((c) => c.id === id)!.price
+  const stockDe = (id: string) => S.stock[id] ?? 4 + (hash(id + "stock") % 18)
+  const nuevoPedido = (id: string, sz: string, who: string, cat: number) => {
     const it = CATALOGO.find((c) => c.id === id)!
-    const sz = size[id] ?? it.sizes[0]
-    const d = new Date()
-    set((s) => ({ ...s, orders: [{ id: "o" + Date.now(), item: it.name, size: sz, who: ME.name, cat: ME.cat, fecha: `${d.getDate()}/${d.getMonth() + 1}`, estado: "Pendiente" }, ...s.orders] }))
-    toast(`Pedido enviado: ${it.name} talle ${sz}`)
+    set((s) => ({ ...s, orders: [{ id: "o" + Date.now(), item: it.name, size: sz, who, cat, fecha: hoy(), estado: "Pendiente", price: precio(id), paid: 0 }, ...s.orders] }))
+    toast(`Pedido cargado: ${it.name} talle ${sz}`)
   }
   const next = { Pendiente: "Listo", Listo: "Entregado", Entregado: "Entregado" } as const
+  const avanzar = (o: Order) => {
+    const it = CATALOGO.find((c) => c.name === o.item)
+    const to = next[o.estado]
+    set((s) => ({
+      ...s,
+      orders: s.orders.map((x) => (x.id === o.id ? { ...x, estado: to } : x)),
+      stock: to === "Entregado" && it ? { ...s.stock, [it.id]: Math.max(0, stockDe(it.id) - 1) } : s.stock,
+    }))
+    toast(`${o.item}: ${to}`)
+  }
+  const cobrar = (o: Order) => {
+    const c = cobro[o.id] ?? { monto: String(o.price - o.paid), medio: "Efectivo" }
+    const v = Math.round(+c.monto)
+    if (!v || v <= 0 || v > o.price - o.paid) return toast("El importe tiene que ser entre 1 y " + money(o.price - o.paid))
+    const n = String(1199 + S.recibos.length).padStart(6, "0")
+    const concepto = v < o.price - o.paid ? `Seña · ${o.item}` : o.item
+    set((s) => ({
+      ...s,
+      orders: s.orders.map((x) => (x.id === o.id ? { ...x, paid: x.paid + v } : x)),
+      recibos: [...s.recibos, { n, fecha: hoy(), alumno: o.who, concepto, medio: c.medio, monto: v }],
+      movs: [...s.movs, { id: "m" + Date.now(), caja: cajaDeCobro(c.medio, "indum"), fecha: hoy(), tipo: "in" as const, concepto, monto: v, alumno: o.who, detalle: "Recibo " + n }],
+    }))
+    setCobro(({ [o.id]: _, ...rest }) => rest)
+    setModal({ kind: "recibo", id: n })
+  }
+  const vender = () => {
+    const p = PLAYERS.find((x) => `${x.name} · Cat. ${x.cat}` === venta.who)
+    if (!p) return toast("Elegí un jugador de la lista")
+    nuevoPedido(venta.item, venta.size, p.name, p.cat)
+    setVenta({ ...venta, who: "" })
+  }
+  const talles = CATALOGO.find((c) => c.id === venta.item)!.sizes
   return (
     <>
-      <Title t="Indumentaria" p={admin ? "Catálogo del club y pedidos de las familias." : "Elegí lo que necesitás y hacé el pedido desde acá."} />
-      <div className="cut cut-s bg-(--s1) px-4 py-3 text-sm text-(--mut)"><b className="text-(--fg)">Cómo se pide:</b> {CONFIG.PEDIDO_INFO}</div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
-        {CATALOGO.map((it, i) => {
-          const off = S.catOff[it.id]
-          return (
-            <div key={it.id} className={cx("shop cut fade-up", off && "off")} style={delay(0.06 + i * 0.04)}>
-              <span className="shirt"><Shirt size={46} strokeWidth={1.4} /></span>
-              <b className="d text-xl leading-none">{it.name}</b>
-              <span className="d text-2xl font-black">{money(it.price)}</span>
-              {admin ? (
-                <button className={cx("btn sm cut", off ? "ghost" : "")} onClick={() => set((s) => ({ ...s, catOff: { ...s.catOff, [it.id]: !off } }))}>
-                  {off ? "Agotado · habilitar" : "Disponible · marcar agotado"}
-                </button>
-              ) : off ? (
-                <span className="chip cut cut-s">Agotado</span>
-              ) : (
-                <div className="flex gap-2">
-                  <select className="inp cut cut-s w-24" aria-label={"Talle de " + it.name} value={size[it.id] ?? it.sizes[0]} onChange={(e) => setSize({ ...size, [it.id]: e.target.value })}>
-                    {it.sizes.map((x) => <option key={x}>{x}</option>)}
-                  </select>
-                  <button className="btn red sm cut flex-1 justify-center" onClick={() => order(it.id)}>Pedir</button>
-                </div>
-              )}
-            </div>
-          )
-        })}
-      </div>
-      <Card title={admin ? "Pedidos de las familias" : "Mis pedidos"} sub={admin ? `${S.orders.filter((o) => o.estado !== "Entregado").length} sin entregar` : undefined}>
-        <div className="grid gap-1.5">
-          {(admin ? S.orders : mine).length ? (admin ? S.orders : mine).map((o) => (
-            <div key={o.id} className="lrow cut cut-s grid-cols-[minmax(0,1fr)_auto_auto]!">
-              <span><b>{o.item} · talle {o.size}</b><small>{o.who} · Cat. {o.cat} · {o.fecha}</small></span>
-              <span className={cx("chip cut cut-s", o.estado === "Entregado" ? "ok" : o.estado === "Listo" ? "warn" : "")}>{o.estado}</span>
-              {admin && o.estado !== "Entregado" ? (
-                <button className="btn sm cut" onClick={() => { set((s) => ({ ...s, orders: s.orders.map((x) => (x.id === o.id ? { ...x, estado: next[x.estado] } : x)) })); toast(`${o.item}: ${next[o.estado]}`) }}>
-                  Marcar {next[o.estado].toLowerCase()}
-                </button>
-              ) : <span />}
-            </div>
-          )) : <p className="mut m-0 text-sm">Todavía no hiciste pedidos.</p>}
+      <Title t="Indumentaria" p={admin ? "Pedidos, cobros, entregas y stock de la indumentaria del club." : "Elegí lo que necesitás y hacé el pedido desde acá."} />
+      {admin ? (
+        <>
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <Kpi label="Sin entregar" hl><CountUp to={S.orders.filter((o) => o.estado !== "Entregado").length} /></Kpi>
+            <Kpi label="Por cobrar" d={0.06}><CountUp to={S.orders.reduce((t, o) => t + o.price - o.paid, 0)} format={money} /></Kpi>
+            <Kpi label="Caja indumentaria" sub="Efectivo" d={0.12}><CountUp to={S.movs.filter((m) => m.caja === "indum").reduce((t, m) => t + (m.tipo === "in" ? m.monto : -m.monto), 0)} format={money} /></Kpi>
+            <Kpi label="Unidades en stock" d={0.18}><CountUp to={CATALOGO.reduce((t, c) => t + stockDe(c.id), 0)} /></Kpi>
+          </div>
+          <div className="dates flex gap-1.5">
+            <button className={cx("cut cut-s", tab === "pedidos" && "on")} onClick={() => setTab("pedidos")}>Pedidos y cobros</button>
+            <button className={cx("cut cut-s", tab === "stock" && "on")} onClick={() => setTab("stock")}>Stock y precios</button>
+          </div>
+        </>
+      ) : (
+        <div className="cut cut-s bg-(--s1) px-4 py-3 text-sm text-(--mut)"><b className="text-(--fg)">Cómo se pide:</b> {CONFIG.PEDIDO_INFO}</div>
+      )}
+
+      {(!admin || tab === "stock") && (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
+          {CATALOGO.map((it, i) => {
+            const off = S.catOff[it.id]
+            return (
+              <div key={it.id} className={cx("shop cut fade-up", off && "off")} style={delay(0.06 + i * 0.04)}>
+                <span className="shirt"><Shirt size={46} strokeWidth={1.4} /></span>
+                <b className="d text-xl leading-none">{it.name}</b>
+                <span className="d text-2xl font-black">{money(precio(it.id))}</span>
+                {admin ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Field label="Stock"><input className="inp cut cut-s w-full" type="number" min={0} value={stockDe(it.id)} onChange={(e) => set((s) => ({ ...s, stock: { ...s.stock, [it.id]: Math.max(0, +e.target.value) } }))} /></Field>
+                      <Field label="Precio"><input className="inp cut cut-s w-full" type="number" min={0} step={1000} value={precio(it.id)} onChange={(e) => set((s) => ({ ...s, precios: { ...s.precios, [it.id]: Math.max(0, +e.target.value) } }))} /></Field>
+                    </div>
+                    <button className={cx("btn sm cut", off ? "ghost" : "")} onClick={() => set((s) => ({ ...s, catOff: { ...s.catOff, [it.id]: !off } }))}>
+                      {off ? "Oculto · habilitar" : "Visible · ocultar"}
+                    </button>
+                  </>
+                ) : off ? (
+                  <span className="chip cut cut-s">Agotado</span>
+                ) : (
+                  <div className="flex gap-2">
+                    <select className="inp cut cut-s w-24" aria-label={"Talle de " + it.name} value={size[it.id] ?? it.sizes[0]} onChange={(e) => setSize({ ...size, [it.id]: e.target.value })}>
+                      {it.sizes.map((x) => <option key={x}>{x}</option>)}
+                    </select>
+                    <button className="btn red sm cut flex-1 justify-center" onClick={() => nuevoPedido(it.id, size[it.id] ?? it.sizes[0], ME.name, ME.cat)}>Pedir</button>
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
-      </Card>
+      )}
+
+      {admin && tab === "pedidos" && (
+        <Card title="Cargar venta o pedido">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto]">
+            <input className="inp cut cut-s" list="ark-ventas" placeholder="Jugador" aria-label="Jugador" value={venta.who} onChange={(e) => setVenta({ ...venta, who: e.target.value })} />
+            <datalist id="ark-ventas">{PLAYERS.map((p) => <option key={p.id} value={`${p.name} · Cat. ${p.cat}`} />)}</datalist>
+            <select className="inp cut cut-s" aria-label="Artículo" value={venta.item} onChange={(e) => setVenta({ ...venta, item: e.target.value, size: CATALOGO.find((c) => c.id === e.target.value)!.sizes[0] })}>
+              {CATALOGO.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <select className="inp cut cut-s" aria-label="Talle" value={venta.size} onChange={(e) => setVenta({ ...venta, size: e.target.value })}>{talles.map((x) => <option key={x}>{x}</option>)}</select>
+            <button className="btn red cut" onClick={vender}>Cargar</button>
+          </div>
+        </Card>
+      )}
+
+      {(!admin || tab === "pedidos") && (
+        <Card title={admin ? "Pedidos" : "Mis pedidos"}>
+          <div className="grid gap-1.5">
+            {(admin ? S.orders : mine).length ? (admin ? S.orders : mine).map((o) => {
+              const saldo = o.price - o.paid
+              const c = cobro[o.id] ?? { monto: String(saldo), medio: "Efectivo" }
+              return (
+                <div key={o.id} className="cut cut-s grid gap-2 bg-(--s2) px-3 py-2.5 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:items-center">
+                  <span className="grid">
+                    <b className="text-sm">{o.item} · talle {o.size}</b>
+                    <small className="mut text-[12.5px]">{o.who} · Cat. {o.cat} · {o.fecha} · {money(o.price)} · {saldo ? `falta ${money(saldo)}` : "pagado"}</small>
+                  </span>
+                  <span className={cx("chip cut cut-s w-fit", o.estado === "Entregado" ? "ok" : o.estado === "Listo" ? "warn" : "")}>{o.estado}</span>
+                  {admin && (
+                    <span className="flex flex-wrap gap-2">
+                      {saldo > 0 && (
+                        <>
+                          <input className="inp cut cut-s w-28" type="number" aria-label="Importe a cobrar" value={c.monto} onChange={(e) => setCobro({ ...cobro, [o.id]: { ...c, monto: e.target.value } })} />
+                          <select className="inp cut cut-s" aria-label="Medio de pago" value={c.medio} onChange={(e) => setCobro({ ...cobro, [o.id]: { ...c, medio: e.target.value } })}><option>Efectivo</option><option>Transferencia</option></select>
+                          <button className="btn red sm cut" onClick={() => cobrar(o)}>Cobrar</button>
+                        </>
+                      )}
+                      {o.estado !== "Entregado" && <button className="btn sm cut" onClick={() => avanzar(o)}>Marcar {next[o.estado].toLowerCase()}</button>}
+                    </span>
+                  )}
+                </div>
+              )
+            }) : <p className="mut m-0 text-sm">Todavía no hiciste pedidos.</p>}
+          </div>
+        </Card>
+      )}
     </>
   )
 }
@@ -516,7 +624,7 @@ export function PanelAutorizaciones() {
           {list.length ? list.map(({ p, a }) => (
             <div key={p.id} className="lrow cut cut-s grid-cols-[auto_minmax(0,1fr)_auto]! md:grid-cols-[auto_minmax(0,1fr)_auto_auto]!">
               <span className="avatar cut cut-s">{p.num}</span>
-              <span><b>{p.name}</b><small>Cat. {p.cat} · debe {owe(p) || p.owe} {(owe(p) || p.owe) > 1 ? "meses" : "mes"} · {money((owe(p) || p.owe) * CUOTA)}</small></span>
+              <span><b>{p.name}</b><small>Cat. {p.cat} · debe {owe(p) || p.owe} {(owe(p) || p.owe) > 1 ? "meses" : "mes"} · {money(deudaOf(S, p))}</small></span>
               <span className={cx("chip cut cut-s", a === "ok" ? "ok" : a === "no" ? "bad" : "warn")}>{a === "ok" ? "Autorizado" : a === "no" ? "Rechazado" : "Pendiente"}</span>
               {a === "pend" ? (
                 <span className="flex gap-1.5">

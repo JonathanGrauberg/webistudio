@@ -11,7 +11,7 @@ export const CONFIG = {
   /** Carpeta pública donde están logo.webp y demás imágenes. */
   ASSETS: "/demo/arkos",
   /** Clave del localStorage. En producción desaparece: los datos viven en la base. */
-  STORAGE_KEY: "arkos-demo-v3",
+  STORAGE_KEY: "arkos-demo-v5",
   /** WhatsApp de contacto que se muestra en la web. */
   WHATSAPP: "343 455-1120",
   /** Cuotas 2026 según la ficha de inscripción del club. La matrícula anual equivale a 1 cuota. */

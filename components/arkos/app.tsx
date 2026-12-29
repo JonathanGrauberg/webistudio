@@ -7,6 +7,8 @@ import { CONFIG } from "@/lib/arkos/config"
 import { ArkosProvider, useArkos } from "./store"
 import { PCat, PCats, PEquipos, PHome, PInfo, PLogin, PNovedades } from "./public"
 import { PInscripcion } from "./inscripcion"
+import { PClub } from "./club-home"
+import { PanelAgenda, PanelCajas, PanelCanchas, PanelHoras, PanelRecibos, ReciboModal } from "./gestion"
 import { Modals, PanelAsistencia, PanelCoach, PanelCuotas, PanelDash, PanelJugadores, PanelPerfil, PanelTorneo, Shell } from "./panel"
 import {
   CitacionModal, PanelAutorizaciones, PanelBase, PanelConvenios, PanelCoord, PanelEncuesta, PanelEvalEntrenadores,
@@ -66,6 +68,11 @@ function Router() {
       noticias: () => <PanelNoticias />,
       inscriptos: () => <PanelInscriptos />,
       referidos: () => <PanelReferidos />,
+      cajas: () => <PanelCajas />,
+      recibos: () => <PanelRecibos />,
+      agenda: () => <PanelAgenda />,
+      canchas: () => <PanelCanchas />,
+      horas: () => <PanelHoras />,
       base: () => <PanelBase />,
       indumentaria: () => <PanelIndumentaria />,
       planificaciones: () => <PanelPlanes />,
@@ -90,10 +97,11 @@ function Router() {
   if (a === "novedades") return <PNovedades />
   if (a === "inscripcion") return <PInscripcion />
   if (a === "ingresar") return role ? null : <PLogin />
-  return <PHome />
+  if (a === "torneo") return <PHome />
+  return <PClub />
 }
 
-const COLORS = ["#e30b20", "#ffffff", "#9a0614", "#f3f3f1"]
+const COLORS = ["#d3aa75", "#ffffff", "#b08a58", "#e8cfaa"]
 
 export function ArkosApp() {
   const root = useRef<HTMLDivElement>(null)
@@ -131,6 +139,7 @@ export function ArkosApp() {
         {mounted && <Router />}
         <Modals />
         <CitacionModal />
+        <ReciboModal />
       </ArkosProvider>
       {toast && (
         <div className="toast" role="status" aria-live="polite" key={"t" + toast.k}>

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { TRAIN_DATES } from "@/lib/arkos/data"
 import { absStreaks, missingAtt, oweOf } from "@/lib/arkos/club"
+import { PLAYERS } from "@/lib/arkos/data"
 import { Bell } from "./icons"
 import { useArkos } from "./store"
 import { Bar, Reveal, cx, delay } from "./ui"
@@ -45,9 +46,24 @@ export function Alerts({ cats }: { cats: number[] }) {
     set((s) => ({ ...s, attCat: cat, attDate: date }))
     go("#/panel/asistencia")
   }
-  if (!miss.length && !streaks.length) return null
+  const altas = S.lesiones.flatMap((l) => {
+    const p = PLAYERS.find((x) => x.id === l.pid)
+    return l.alta && !l.visto && p && cats.includes(p.cat) ? [{ l, p }] : []
+  })
+  if (!miss.length && !streaks.length && !altas.length) return null
   return (
     <div className="grid gap-1.5">
+      {altas.map(({ l, p }) => (
+        <div key={l.id} className="alert ok cut cut-s">
+          <Bell size={16} />
+          <span>
+            <b>Alta médica: {p.name}</b> puede volver a entrenar (alta del {l.alta}) · Cat. {p.cat}
+          </span>
+          <button className="btn sm cut" onClick={() => set((s) => ({ ...s, lesiones: s.lesiones.map((x) => (x.id === l.id ? { ...x, visto: true } : x)) }))}>
+            Visto
+          </button>
+        </div>
+      ))}
       {miss.map((m) => (
         <div key={m.cat + m.date} className="alert warn cut cut-s">
           <Bell size={16} />
