@@ -8,7 +8,7 @@ import { syncPlayers } from "@/lib/arkos/gestion"
 
 const KEY = CONFIG.STORAGE_KEY
 
-type Modal = { kind: "ficha"; id: string } | { kind: "pay"; id: string } | { kind: "buenafe" } | { kind: "citacion"; id: string } | { kind: "recibo"; id: string } | null
+type Modal = { kind: "ficha"; id: string } | { kind: "nuevo-recibo"; pid?: string } | { kind: "editmov"; id: string } | { kind: "buenafe" } | { kind: "citacion"; id: string } | { kind: "recibo"; id: string } | null
 
 type Ctx = {
   S: DemoState

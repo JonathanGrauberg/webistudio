@@ -439,3 +439,4 @@
 .ark main > * { min-width: 0 }
 .ark main .lrow, .ark main .lrow > * { min-width: 0 }
 @media (max-width: 520px) { .ark main .lrow small { white-space: normal } }
+@media (max-width: 640px) { .ark main .lrow .acciones { grid-column: 1 / -1 } }

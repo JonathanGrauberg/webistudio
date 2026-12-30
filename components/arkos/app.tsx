@@ -10,10 +10,11 @@ import { PInscripcion } from "./inscripcion"
 import { PClub, PInstalaciones } from "./club-home"
 import { PanelAgenda, PanelCajas, PanelCanchas, PanelHoras, PanelRecibos, ReciboModal } from "./gestion"
 import { PanelPadron } from "./padron"
+import { EditMovModal, NuevoReciboModal, PanelBonificaciones } from "./cobros"
 import { Modals, PanelAsistencia, PanelCoach, PanelCuotas, PanelDash, PanelJugadores, PanelPerfil, PanelTorneo, Shell } from "./panel"
 import {
   CitacionModal, PanelAutorizaciones, PanelBase, PanelConvenios, PanelCoord, PanelEncuesta, PanelEvalEntrenadores,
-  PanelIndumentaria, PanelInscriptos, PanelNoticias, PanelPalabra, PanelPartidos, PanelPlanes, PanelPresi, PanelReferidos,
+  PanelIndumentaria, PanelInscriptos, PanelNoticias, PanelPalabra, PanelPartidos, PanelPlanes, PanelPresi,
 } from "./panel2"
 
 /** Activa las animaciones `.reveal` cuando entran en pantalla, incluso las que aparecen después. */
@@ -67,7 +68,7 @@ function Router() {
       convenios: () => <PanelConvenios />,
       noticias: () => <PanelNoticias />,
       inscriptos: () => <PanelInscriptos />,
-      referidos: () => <PanelReferidos />,
+      referidos: () => <PanelBonificaciones />,
       cajas: () => <PanelCajas />,
       padron: () => <PanelPadron />,
       recibos: () => <PanelRecibos />,
@@ -139,6 +140,8 @@ export function ArkosApp() {
         <Modals />
         <CitacionModal />
         <ReciboModal />
+        <NuevoReciboModal />
+        <EditMovModal />
       </ArkosProvider>
       {toast && (
         <div className="toast" role="status" aria-live="polite" key={"t" + toast.k}>

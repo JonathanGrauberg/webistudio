@@ -21,8 +21,6 @@ export const CONFIG = {
     { desde: 2016, hasta: 2021, monto: 42000 },
   ],
   CUOTA_FEM: 36000,
-  /** Sistema de referidos. VALOR y TOPE son SUPUESTOS a confirmar con el club (Excel: 2 referidos = $11.000, tope $15.000). */
-  REFERIDOS: { VALOR: 5500, TOPE: 15000, DIA_LIMITE: 10 },
   /** Pedido de indumentaria: cómo se hace (se muestra en el catálogo). */
   PEDIDO_INFO: "Elegí el artículo y el talle y tocá “Pedir”. La secretaría te avisa cuando está listo; se abona al retirar, en efectivo o por transferencia.",
 } as const

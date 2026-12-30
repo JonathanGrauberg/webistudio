@@ -2,14 +2,14 @@
 
 import { useState } from "react"
 import { CATS, PLAYERS } from "@/lib/arkos/data"
-import { paseOf } from "@/lib/arkos/club"
-import { TIPOS_CUOTA, fichaDe, findPlayer } from "@/lib/arkos/gestion"
+import { bonosDe, paseOf, pctFijo, refBenefit, vigente } from "@/lib/arkos/club"
+import { fichaDe, findPlayer } from "@/lib/arkos/gestion"
 import { Download, Search } from "./icons"
 import { useArkos } from "./store"
 import { download, toCsv } from "./panel2"
 import { Title, cx, delay } from "./ui"
 
-const COLS = ["N° alta", "Apellido", "Nombre", "Categoría", "Estado", "Seguro", "Ficha médica", "Fichado en liga", "Pase pertenece a", "Fecha pago matrícula", "Tipo cuota", "Dto.", "Contacto", "Fecha de alta", "Mes inicio", "Fecha de baja", "Razón de baja"]
+const COLS = ["N° alta", "Apellido", "Nombre", "Categoría", "Estado", "Seguro", "Ficha médica", "Fichado en liga", "Pase pertenece a", "Fecha pago matrícula", "Beneficio", "Dto.", "Contacto", "Fecha de alta", "Mes inicio", "Fecha de baja", "Razón de baja"]
 
 /** Padrón general: la planilla del club, con las mismas columnas y en el mismo orden. */
 export function PanelPadron() {
@@ -17,6 +17,14 @@ export function PanelPadron() {
   const [estado, setEstado] = useState("Todos")
   const [cat, setCat] = useState(0)
   const [q, setQ] = useState("")
+
+  const [benef, setBenef] = useState("")
+  const [pct, setPct] = useState(0)
+  const beneficios = (p: (typeof PLAYERS)[number]) => [
+    ...bonosDe(S, p).filter(vigente),
+    ...(refBenefit(S, p.id).sinUsar ? [{ tipo: "referido", motivo: "Referido (una vez)" }] : []),
+  ]
+  const porcentajes = [...new Set(PLAYERS.map((p) => pctFijo(S, p)).filter(Boolean))].sort((a, b) => a - b)
 
   const bajas = Object.entries(S.fj).flatMap(([id, f]) => (f.baja ? findPlayer(S.nuevos, id) ?? [] : []))
   const rows = [...PLAYERS, ...bajas]
@@ -28,11 +36,12 @@ export function PanelPadron() {
         f.seguro && !f.baja ? "Alta" : f.seguro ? "Baja" : "",
         f.medica ? "Presentada" : "", f.liga ? "Fichado" : "",
         f.club || (paseOf(p) === "Pertenece a otro club" ? "Otro club" : ""),
-        f.matricula || "Bonificada", f.tipo, f.tipo ? (TIPOS_CUOTA[f.tipo] ?? 0) + "%" : "",
+        f.matricula || "Bonificada", beneficios(p).map((b) => b.motivo).join(" + "), pctFijo(S, p) ? pctFijo(S, p) + "%" : "",
         p.phone, f.alta, f.mes, f.baja?.fecha ?? "", f.baja?.razon ?? "",
       ]
-      return { id: p.id, baja: !!f.baja, cat: p.cat, celdas }
+      return { id: p.id, baja: !!f.baja, cat: p.cat, celdas, tipos: beneficios(p).map((b) => b.tipo as string), pct: pctFijo(S, p) }
     })
+    .filter((r) => (!benef || r.tipos.includes(benef)) && (!pct || r.pct === pct))
     .filter((r) => (estado === "Todos" || (estado === "Bajas") === r.baja) && (!cat || r.cat === cat) && (!q || `${r.celdas[1]} ${r.celdas[2]} ${r.celdas[12]}`.toLowerCase().includes(q.toLowerCase())))
     .sort((a, b) => a.cat - b.cat || String(a.celdas[1]).localeCompare(String(b.celdas[1])))
 
@@ -52,6 +61,14 @@ export function PanelPadron() {
         <select className="inp cut cut-s" aria-label="Categoría" value={cat} onChange={(e) => setCat(+e.target.value)}>
           <option value={0}>Todas las categorías</option>
           {CATS.map((c) => <option key={c} value={c}>Categoría {c}</option>)}
+        </select>
+        <select className="inp cut cut-s" aria-label="Tipo de beneficio" value={benef} onChange={(e) => setBenef(e.target.value)}>
+          <option value="">Todos los beneficios</option>
+          <option value="familiar">Familiares</option><option value="beca">Becas</option><option value="especial">Especiales</option><option value="referido">Referidos</option>
+        </select>
+        <select className="inp cut cut-s" aria-label="Porcentaje" value={pct} onChange={(e) => setPct(+e.target.value)}>
+          <option value={0}>Cualquier %</option>
+          {porcentajes.map((x) => <option key={x} value={x}>{x}%</option>)}
         </select>
       </div>
       <label className="inp cut cut-s fade-up flex items-center gap-2" style={delay(0.14)}>

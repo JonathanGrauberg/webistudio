@@ -5,10 +5,11 @@ import { money } from "@/lib/arkos/data"
 import { COACHES } from "@/lib/arkos/club"
 import {
   CAJAS, DIAS_SEM, ESPACIOS, HORARIOS, HORAS_TURNO, cajaName, saldo, textoRecibo,
-  type CajaId, type Evento, type Mov, type Turno,
+  type CajaId, type Evento, type Turno,
 } from "@/lib/arkos/gestion"
 import { CATS } from "@/lib/arkos/data"
-import { Download, FileText, MessageCircle, Plus, Trash2, X } from "./icons"
+import { Download, FileText, MessageCircle, Pencil, Plus, Trash2, X } from "./icons"
+import { BotonPdf, MovForm } from "./cobros"
 import { useArkos } from "./store"
 import { Card, Grid2, Kpi } from "./parts"
 import { download, toCsv } from "./panel2"
@@ -22,28 +23,11 @@ const INP = "inp cut cut-s w-full"
 
 /* ---------- Cajas ---------- */
 export function PanelCajas() {
-  const { S, set, toast } = useArkos()
+  const { S, setModal } = useArkos()
   const carga = S.role === "admin"
   const [caja, setCaja] = useState<CajaId>("general")
-  const [f, setF] = useState({ tipo: "in" as "in" | "out" | "tr", concepto: "", monto: "", alumno: "", detalle: "", destino: "banco" as CajaId })
   const movs = S.movs.filter((m) => m.caja === caja).slice().reverse()
   const total = CAJAS.reduce((s, [c]) => s + saldo(S.movs, c), 0)
-  const save = () => {
-    const monto = Math.round(+f.monto)
-    if (!monto || monto <= 0) return toast("Poné un importe mayor a cero")
-    if (f.tipo === "tr" && f.destino === caja) return toast("Elegí otra caja de destino")
-    if (f.tipo !== "tr" && !f.concepto.trim()) return toast("Escribí el concepto")
-    const id = "m" + Date.now(), fecha = hoy()
-    const nuevos: Mov[] = f.tipo === "tr"
-      ? [
-          { id, caja, fecha, tipo: "out", concepto: "Traspaso a " + cajaName(f.destino), monto, detalle: f.detalle },
-          { id: id + "b", caja: f.destino, fecha, tipo: "in", concepto: "Traspaso desde " + cajaName(caja), monto, detalle: f.detalle },
-        ]
-      : [{ id, caja, fecha, tipo: f.tipo, concepto: f.concepto.trim(), monto, alumno: f.alumno.trim() || undefined, detalle: f.detalle.trim() || undefined }]
-    set((s) => ({ ...s, movs: [...s.movs, ...nuevos] }))
-    setF({ ...f, concepto: "", monto: "", alumno: "", detalle: "" })
-    toast(f.tipo === "tr" ? "Traspaso registrado" : "Movimiento registrado")
-  }
   const suma = (t: "in" | "out") => movs.reduce((n, m) => n + (m.tipo === t ? m.monto : 0), 0)
   const csv = () => download(`${cajaName(caja).replace(/ /g, "-")}.csv`, toCsv([
     ["Fecha", "Movimiento", "Concepto", "Ingreso", "Egreso", "Alumno", "Detalle"],
@@ -65,17 +49,18 @@ export function PanelCajas() {
         <Card title={cajaName(caja)} sub={`${movs.length} movimientos · Ingresos ${money(suma("in"))} · Egresos ${money(suma("out"))}`}>
           <div className="ptable sheet">
             <table>
-              <thead><tr>{["Fecha", "Movimiento", "Concepto", "Ingreso", "Egreso", "Alumno", "Detalle"].map((c) => <th key={c}>{c}</th>)}</tr></thead>
+              <thead><tr>{["Fecha", "Movimiento", "Concepto", "Ingreso", "Egreso", "Alumno", "Detalle", ...(carga ? ["Editar"] : [])].map((c) => <th key={c}>{c}</th>)}</tr></thead>
               <tbody>
                 {movs.map((m) => (
                   <tr key={m.id}>
                     <td>{m.fecha}</td>
                     <td><span className={cx("chip cut cut-s", m.tipo === "in" ? "ok" : "bad")}>{m.tipo === "in" ? "Ingreso" : "Egreso"}</span></td>
-                    <td>{m.concepto}</td>
+                    <td>{m.concepto}{m.hist && <span className="chip warn cut cut-s ml-1.5" title={m.hist.join("\n")}>Editado</span>}</td>
                     <td>{m.tipo === "in" ? money(m.monto) : ""}</td>
                     <td>{m.tipo === "out" ? money(m.monto) : ""}</td>
                     <td>{m.alumno}</td>
                     <td>{m.detalle}</td>
+                    {carga && <td><button className="btn ghost sm cut" aria-label={"Editar " + m.concepto} onClick={() => setModal({ kind: "editmov", id: m.id })}><Pencil size={14} /></button></td>}
                   </tr>
                 ))}
               </tbody>
@@ -83,30 +68,7 @@ export function PanelCajas() {
           </div>
         </Card>
         <Card title="Nuevo movimiento" sub={carga ? cajaName(caja) : "Solo Administración carga"} d={0.08}>
-          {carga ? (
-            <>
-              <div className="opt flex gap-1.5">
-                {([["in", "Ingreso"], ["out", "Egreso"], ["tr", "Traspaso"]] as const).map(([k, t]) => (
-                  <button key={k} className={cx("cut cut-s flex-1", f.tipo === k && "on")} onClick={() => setF({ ...f, tipo: k })}>{t}</button>
-                ))}
-              </div>
-              {f.tipo === "tr" ? (
-                <Field label="Hacia">
-                  <select className={INP} value={f.destino} onChange={(e) => setF({ ...f, destino: e.target.value as CajaId })}>
-                    {CAJAS.filter(([c]) => c !== caja).map(([c, t]) => <option key={c} value={c}>{t}</option>)}
-                  </select>
-                </Field>
-              ) : (
-                <>
-                  <Field label="Concepto"><input className={INP} value={f.concepto} onChange={(e) => setF({ ...f, concepto: e.target.value })} placeholder="Ej.: Conjunto de entrenamiento" /></Field>
-                  <Field label="Alumno (opcional)"><input className={INP} value={f.alumno} onChange={(e) => setF({ ...f, alumno: e.target.value })} /></Field>
-                </>
-              )}
-              <Field label="Importe"><input className={INP} type="number" min={0} value={f.monto} onChange={(e) => setF({ ...f, monto: e.target.value })} /></Field>
-              <Field label="Detalle (opcional)"><input className={INP} value={f.detalle} onChange={(e) => setF({ ...f, detalle: e.target.value })} /></Field>
-              <button className="btn red cut justify-center" onClick={save}>Registrar</button>
-            </>
-          ) : <p className="mut m-0 text-sm">Desde este rol las cajas se consultan y se exportan.</p>}
+          {carga ? <MovForm key={caja + (S.pre ?? "")} caja={caja} /> : <p className="mut m-0 text-sm">Desde este rol las cajas se consultan y se exportan.</p>}
         </Card>
       </Grid2>
     </>
@@ -120,7 +82,7 @@ export function PanelRecibos() {
   const list = S.recibos.filter((r) => (r.alumno + r.n + r.concepto).toLowerCase().includes(q.toLowerCase())).slice().reverse()
   return (
     <>
-      <Title t="Recibos" p="Cada cobro genera su recibo. Abrilo para mandarlo por WhatsApp o mail." />
+      <Title t="Recibos" p="Cada cobro genera su recibo. Abrilo para descargar el PDF o mandarlo por WhatsApp o mail." right={S.role === "admin" ? <button className="btn red cut" onClick={() => setModal({ kind: "nuevo-recibo" })}><Plus size={15} /> Recibo manual</button> : undefined} />
       <input className="inp cut cut-s fade-up max-w-[420px]" style={delay(0.1)} type="search" placeholder="Buscar por jugador, número o concepto" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="grid gap-1.5">
         {list.length ? list.map((r) => (
@@ -150,6 +112,7 @@ export function ReciboModal() {
         <h3>{r.alumno}</h3>
         <pre className="cut cut-s m-0 bg-(--s2) p-3.5 text-[13px] whitespace-pre-wrap" style={{ fontFamily: "var(--b)" }}>{text}</pre>
         <div className="flex flex-wrap justify-end gap-2">
+          <BotonPdf r={r} />
           <button className="btn ghost cut sm" onClick={() => { navigator.clipboard?.writeText(text); toast("Recibo copiado") }}>Copiar</button>
           <a className="btn ghost cut sm" href={`mailto:?subject=${encodeURIComponent("Recibo N° " + r.n)}&body=${encodeURIComponent(text)}`}>Enviar por mail</a>
           <a className="btn red cut sm" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(text)}`}><MessageCircle size={14} /> WhatsApp</a>

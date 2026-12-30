@@ -5,12 +5,12 @@ import {
   CATS, COACH_CATS, GROUPS, ME, MONTHS, PLAYERS, TEMPLATES, TRAIN_DATES,
   byCat, hash, money, moneyM, type Match,
 } from "@/lib/arkos/data"
-import { NAV, PARTIDOS_TEMPORADA, ROLE_NAME, attFor, cuotaJug, convByMonth, deudaOf, freshState, paseOf, refBenefit } from "@/lib/arkos/club"
+import { NAV, PARTIDOS_TEMPORADA, aPagarMes, bonosDe, pctFijo, refDesc, ROLE_NAME, attFor, cuotaJug, convByMonth, deudaOf, freshState, paseOf, refBenefit } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
 import { Bell, Globe, Lock, LogOut, Plus, RotateCcw, Search, X } from "./icons"
 import { useArkos } from "./store"
 import {
-  PASES_OPC, TIPOS_CUOTA, cajaDeCobro, fichaDe, findPlayer, lesionActiva, nuevoJugador, tarifaCat,
+  PASES_OPC, fichaDe, nextRecibo, findPlayer, lesionActiva, nuevoJugador, tarifaCat,
   type FichaJ, type Tarifas,
 } from "@/lib/arkos/gestion"
 import { hoy } from "./gestion"
@@ -315,14 +315,16 @@ export function PanelJugadores() {
 
 /* ---------- Cuotas ---------- */
 export function PanelCuotas() {
-  const { S, setModal } = useArkos()
+  const { S, set, go, setModal } = useArkos()
   const owe = useOwe()
   const [q, setQ] = useState("")
   const [solo, setSolo] = useState(false)
   const al = PLAYERS.filter((p) => owe(p) === 0).length
+  const delMes = (p: (typeof PLAYERS)[number]) => aPagarMes(S, p) - (S.pay[p.id]?.ref ?? 0)
+  const aCobrar = PLAYERS.reduce((s, p) => s + delMes(p), 0)
+  const falta = PLAYERS.reduce((s, p) => s + Math.min(deudaOf(S, p), delMes(p)), 0)
   const deuda = PLAYERS.reduce((s, p) => s + deudaOf(S, p), 0)
-  const cobrado = PLAYERS.filter((p) => owe(p) === 0).reduce((s, p) => s + cuotaJug(S, p), 0)
-  const pagosHoy = Object.keys(S.pay).length
+  const pagar = (id: string) => { set((s) => ({ ...s, pre: id })); go("#/panel/cajas") }
   const ps = PLAYERS.slice()
     .sort((a, b) => b.owe - a.owe || a.cat - b.cat)
     .filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()))
@@ -333,9 +335,9 @@ export function PanelCuotas() {
       {S.role === "admin" && <TarifasCard />}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi label="Al día" sub={`de ${PLAYERS.length} jugadores`}><CountUp to={al} /></Kpi>
-        <Kpi label="Deuda total" sub={`${PLAYERS.length - al} con cuotas pendientes`} d={0.06}><CountUp to={deuda} format={moneyM} /></Kpi>
-        <Kpi label="Cobrado diciembre" sub="Efectivo y transferencia" d={0.12}><CountUp to={cobrado} format={moneyM} /></Kpi>
-        <Kpi label="Pagos registrados hoy" sub="Desde este panel" hl d={0.18}><CountUp to={pagosHoy} /></Kpi>
+        <Kpi label="Total a cobrar" sub="Diciembre, con bonificaciones" d={0.06}><CountUp to={aCobrar} format={moneyM} /></Kpi>
+        <Kpi label="Total cobrado" sub="Efectivo y transferencia" d={0.12}><CountUp to={aCobrar - falta} format={moneyM} /></Kpi>
+        <Kpi label="Falta abonar" sub={`${moneyM(deuda)} con meses atrasados`} hl d={0.18}><CountUp to={falta} format={moneyM} /></Kpi>
       </div>
       <div className="fade-up flex flex-wrap gap-2.5" style={delay(0.2)}>
         <label className="inp cut cut-s flex flex-[1_1_240px] items-center gap-2">
@@ -357,15 +359,16 @@ export function PanelCuotas() {
               <span>
                 <b>{p.name}</b>
                 <small>
-                  Cat. {p.cat} · Cuota {money(cuotaJug(S, p))}{fichaDe(S.fj, p).tipo ? ` (${fichaDe(S.fj, p).tipo})` : ""} · {o ? `Adeuda ${money(deudaOf(S, p))}` : paid ? `Pagó hoy por ${paid.medio.toLowerCase()} · Comprobante N° ${paid.n}` : "Pagó diciembre"}
+                  Cat. {p.cat} · Cuota {money(cuotaJug(S, p))}{pctFijo(S, p) ? ` (${pctFijo(S, p)}% bonificado)` : ""}{refDesc(S, p) ? ` · referido -${money(refDesc(S, p))}` : ""} · {o ? `Adeuda ${money(deudaOf(S, p))}` : paid ? `Pagó hoy por ${paid.medio.toLowerCase()} · Comprobante N° ${paid.n}` : "Pagó diciembre"}
                 </small>
               </span>
               <OweChip o={o} />
-              {o ? (
-                S.role === "admin" ? <button className="btn red sm cut" onClick={() => setModal({ kind: "pay", id: p.id })}>Registrar pago</button> : <span />
-              ) : (
-                <span className="btn ghost sm cut pointer-events-none opacity-60">Al día</span>
-              )}
+              {S.role === "admin" ? (
+                <span className="acciones flex flex-wrap justify-end gap-1.5">
+                  {o > 0 && <button className="btn red sm cut" onClick={() => pagar(p.id)}>Registrar pago</button>}
+                  <button className="btn ghost sm cut" onClick={() => setModal({ kind: "nuevo-recibo", pid: p.id })}>Recibo</button>
+                </span>
+              ) : <span />}
             </div>
           )
         })}
@@ -684,14 +687,13 @@ export function PanelPerfil() {
         </Card>
       </Grid2>
       <Card title="Mis referidos" sub="Descuento por recomendar a Arkos" d={0.04}>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-3 gap-3">
           <div><b className="d text-[28px]">{rb.validados}</b><small className="mut block text-xs">Referidos validados</small></div>
           <div><b className="d text-[28px]">{rb.pendientes.length}</b><small className="mut block text-xs">Esperando pago</small></div>
-          <div><b className="d text-[28px]">{money(rb.calculado)}</b><small className="mut block text-xs">Beneficio calculado</small></div>
-          <div><b className="d text-[28px] text-(--ok)">{money(rb.descuento)}</b><small className="mut block text-xs">Descuento este mes</small></div>
+          <div><b className="d text-[28px] text-(--ok)">{money(refDesc(S, p))}</b><small className="mut block text-xs">Descuento disponible</small></div>
         </div>
         <p className="mut m-0 text-sm">
-          Cada amigo que se inscribe con tu nombre y paga su matrícula suma {money(CONFIG.REFERIDOS.VALOR)} de descuento en tu cuota, hasta {money(CONFIG.REFERIDOS.TOPE)} por mes. Pagá tu cuota del 1 al {CONFIG.REFERIDOS.DIA_LIMITE} para aplicarlo. Tu amigo se inscribe en <a className="underline" href="#/inscripcion">la web del club</a>.
+          Cada amigo que se inscribe con tu nombre y paga su matrícula te da un descuento en la cuota, por única vez. Tu amigo se inscribe en <a className="underline" href="#/inscripcion">la web del club</a>.
         </p>
       </Card>
       <Card title="Ranking de la categoría" sub={<span className="chip cut cut-s"><Lock size={11} /> Próximamente</span>} d={0.08}>
@@ -719,10 +721,8 @@ export function Evals({ ev }: { ev: Record<string, number> }) {
 export function Modals() {
   const { S, set, T, modal, setModal, toast } = useArkos()
   const owe = useOwe()
-  const [medio, setMedio] = useState("Efectivo")
-  const [monto, setMonto] = useState<string | null>(null)
-  if (!modal || modal.kind === "citacion" || modal.kind === "recibo") return null
-  const close = () => { setMonto(null); setModal(null) }
+  if (!modal || (modal.kind !== "ficha" && modal.kind !== "buenafe")) return null
+  const close = () => setModal(null)
   const stop = (e: React.MouseEvent) => e.stopPropagation()
 
   if (modal.kind === "ficha") {
@@ -766,58 +766,14 @@ export function Modals() {
               </div>
             )}
           </div>
+          {S.role === "admin" && <button className="btn ghost cut justify-center" onClick={() => setModal({ kind: "nuevo-recibo", pid: p.id })}>Crear recibo</button>}
           <Lesiones pid={p.id} name={p.name} />
           <Administrativa p={p} />
           {S.role === "admin" && o > 0 && (
-            <button className="btn red cut justify-center" onClick={() => { setMedio("Efectivo"); setModal({ kind: "pay", id: p.id }) }}>
+            <button className="btn red cut justify-center" onClick={() => { set((s) => ({ ...s, pre: p.id })); setModal(null); location.hash = "#/panel/cajas" }}>
               Registrar pago
             </button>
           )}
-        </div>
-      </div>
-    )
-  }
-
-  if (modal.kind === "pay") {
-    const p = PLAYERS.find((x) => x.id === modal.id)!
-    const o = owe(p)
-    const debe = deudaOf(S, p)
-    const valor = monto ?? String(debe)
-    const ok = () => {
-      const v = Math.round(+valor)
-      if (!v || v <= 0) return toast("Poné un importe mayor a cero")
-      const n = String(1199 + S.recibos.length).padStart(6, "0")
-      const concepto = v < debe ? "Cuota (pago parcial)" : "Cuota diciembre"
-      set((s) => ({
-        ...s,
-        pay: { ...s.pay, [p.id]: { medio, n, monto: (s.pay[p.id]?.monto ?? 0) + v } },
-        recibos: [...s.recibos, { n, fecha: hoy(), alumno: p.name, concepto, medio, monto: v, tutor: p.tutor }],
-        movs: [...s.movs, { id: "m" + Date.now(), caja: cajaDeCobro(medio, "general"), fecha: hoy(), tipo: "in" as const, concepto, monto: v, alumno: p.name, detalle: "Recibo " + n }],
-      }))
-      setMonto(null)
-      setModal({ kind: "recibo", id: n }) // se abre el recibo para enviarlo
-      setMedio("Efectivo")
-      toast("Pago registrado · recibo N° " + n)
-    }
-    return (
-      <div className="ov center" onClick={close}>
-        <div className="dialog cut cut-l" onClick={stop} role="dialog" aria-modal aria-label="Registrar pago">
-          <span className="eyebrow">Registrar pago</span>
-          <h3>{p.name}</h3>
-          <p className="mut m-0">Cat. {p.cat} · {o} {o > 1 ? "meses adeudados" : "mes adeudado"}</p>
-          <label className="mut grid gap-1.5 text-[13px]">
-            Monto a abonar (debe {money(debe)})
-            <input className="inp cut cut-s d text-2xl font-black" type="number" min={0} value={valor} onChange={(e) => setMonto(e.target.value)} />
-          </label>
-          <div className="opt flex gap-2">
-            {["Efectivo", "Transferencia"].map((m) => (
-              <button key={m} className={cx("cut cut-s flex-1 py-3!", m === medio && "on")} onClick={() => setMedio(m)}>{m}</button>
-            ))}
-          </div>
-          <div className="flex justify-end gap-2">
-            <button className="btn ghost cut" onClick={close}>Cancelar</button>
-            <button className="btn red cut" onClick={ok}>Confirmar pago</button>
-          </div>
         </div>
       </div>
     )
@@ -973,15 +929,14 @@ function Administrativa({ p }: { p: (typeof PLAYERS)[number] }) {
       ))}
       {ve && (
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="mut grid gap-1.5 text-[13px]">
-            Descuento
-            <select className="inp cut cut-s" disabled={!puede} value={f.tipo} onChange={(e) => up({ tipo: e.target.value, monto: undefined })}>
-              {Object.entries(TIPOS_CUOTA).map(([k, v]) => <option key={k} value={k}>{k ? `${k} · ${v}%` : "Sin descuento"}</option>)}
-            </select>
-          </label>
+          <div className="mut grid content-start gap-1.5 text-[13px]">
+            Bonificaciones
+            <span className="text-(--fg)">{bonosDe(S, p).map((b) => `${b.motivo} ${b.pct}%`).join(" + ") || "Sin descuento"}</span>
+            <a className="underline" href="#/panel/referidos">Editar en Bonificaciones</a>
+          </div>
           <label className="mut grid gap-1.5 text-[13px]">
             Cuota a mano (opcional)
-            <input className="inp cut cut-s" type="number" min={0} disabled={!puede} placeholder={String(Math.round(tarifaCat(S.tarifas, p.cat) * (1 - (TIPOS_CUOTA[f.tipo] ?? 0) / 100)))} value={f.monto ?? ""} onChange={(e) => up({ monto: e.target.value === "" ? undefined : Math.max(0, +e.target.value) })} />
+            <input className="inp cut cut-s" type="number" min={0} disabled={!puede} placeholder={String(Math.round(tarifaCat(S.tarifas, p.cat) * (1 - pctFijo(S, p) / 100)))} value={f.monto ?? ""} onChange={(e) => up({ monto: e.target.value === "" ? undefined : Math.max(0, +e.target.value) })} />
           </label>
         </div>
       )}

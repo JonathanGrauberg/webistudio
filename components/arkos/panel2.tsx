@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { CATS, COACH_CATS, MONTHS, PLAYERS, byCat, hash, money, moneyM } from "@/lib/arkos/data"
 import {
-  ARCHIVO, CATALOGO, COACHES, COMPETENCIAS, CONVENIOS, CONV_ESTADOS, NEWS_SEED,
+  ARCHIVO, CATALOGO, type Estado, COACHES, COMPETENCIAS, CONVENIOS, CONV_ESTADOS, NEWS_SEED,
   allInsc, cuotaDe, refBenefit, referentes, citacionIssues, coachStatus, cuotaJug, deudaOf, missingAtt, oweOf, paseOf, type Ficha, type Order,
 } from "@/lib/arkos/club"
 import { ME } from "@/lib/arkos/data"
@@ -13,7 +13,7 @@ import { useArkos } from "./store"
 import { Fotos } from "./fotos"
 import { Avatar, Alerts, Card, Grid2, Kpi, useOwe } from "./parts"
 import { drawCitacion } from "./citacion"
-import { cajaDeCobro, fichaDe, findPlayer, nuevoJugador } from "@/lib/arkos/gestion"
+import { nextRecibo, cajaDeCobro, fichaDe, findPlayer, nuevoJugador } from "@/lib/arkos/gestion"
 import { hoy } from "./gestion"
 import { Bar, BarChart, CountUp, Title, cx, delay } from "./ui"
 
@@ -254,7 +254,7 @@ export function PanelInscriptos() {
   const pend = all.length - done
   const recaudado = all.filter((i) => S.alta[i.id]).reduce((t, i) => t + cuotaDe(i.cat, i.fem), 0)
   const confirm = (i: (typeof all)[number]) => {
-    const n = String(1199 + S.recibos.length).padStart(6, "0")
+    const n = nextRecibo(S.recibos)
     const monto = cuotaDe(i.cat, i.fem)
     set((s) => ({
       ...s,
@@ -301,54 +301,6 @@ export function PanelInscriptos() {
           )
         })}
       </div>
-    </>
-  )
-}
-
-/* ---------- Administración: referidos (reemplaza el Excel de control mensual) ---------- */
-export function PanelReferidos() {
-  const { S, set } = useArkos()
-  const { VALOR, TOPE, DIA_LIMITE } = CONFIG.REFERIDOS
-  const mes = new Date().toLocaleDateString("es-AR", { month: "long", year: "numeric" })
-  const rows = referentes(S).map((p) => ({ p, b: refBenefit(S, p.id) }))
-  const total = rows.reduce((t, r) => t + r.b.descuento, 0)
-  const exportCsv = () => {
-    download("referidos-" + mes.replace(" ", "-") + ".csv", toCsv([
-      ["Mes", "Alumno referente", "Categoría", "Pagó entre 1 y " + DIA_LIMITE, "Referidos validados", "Beneficio calculado", "Tope mensual", "Descuento a aplicar"],
-      ...rows.map(({ p, b }) => [mes, p.name, p.cat, b.pagoEnFecha ? "Sí" : "No", b.validados, b.calculado, b.tope, b.descuento]),
-    ]))
-  }
-  return (
-    <>
-      <Title t="Referidos" p={`Control mensual de ${mes}. Se calcula solo: referidos validados × ${money(VALOR)}, con tope de ${money(TOPE)} por mes.`} right={<button className="btn ghost cut" onClick={exportCsv}><Download size={15} /> Exportar CSV</button>} />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi label="Alumnos con referidos" hl><CountUp to={rows.length} /></Kpi>
-        <Kpi label="Referidos validados" d={0.06}><CountUp to={rows.reduce((t, r) => t + r.b.validados, 0)} /></Kpi>
-        <Kpi label="Referidos pendientes" sub="Esperan confirmar el pago" d={0.12}><CountUp to={rows.reduce((t, r) => t + r.b.pendientes.length, 0)} /></Kpi>
-        <Kpi label="Descuento del mes" d={0.18}><CountUp to={total} format={money} /></Kpi>
-      </div>
-      <div className="grid gap-1.5">
-        {rows.map(({ p, b }) => (
-          <div key={p.id} className="lrow cut cut-s grid-cols-[auto_minmax(0,1fr)_auto]! lg:grid-cols-[auto_minmax(0,1fr)_auto_auto]!">
-            <span className="avatar cut cut-s">{String(p.cat).slice(2)}</span>
-            <span>
-              <b>{p.name}</b>
-              <small>
-                Cat. {p.cat} · {b.validados} validado{b.validados === 1 ? "" : "s"} → {money(b.calculado)}{b.calculado > b.tope ? ` (tope ${money(b.tope)})` : ""}
-                {b.pendientes.length > 0 ? ` · ${b.pendientes.length} pendiente${b.pendientes.length === 1 ? "" : "s"}: ${b.pendientes.map((i) => i.name).join(", ")}` : ""}
-              </small>
-            </span>
-            <label className="flex items-center gap-2 text-[13px] text-(--mut)">
-              <input type="checkbox" checked={b.pagoEnFecha} onChange={(e) => set((s) => ({ ...s, refOk: { ...s.refOk, [p.id]: e.target.checked } }))} />
-              Pagó del 1 al {DIA_LIMITE}
-            </label>
-            <span className={cx("chip cut cut-s", b.descuento > 0 ? "ok" : "warn")}>{b.descuento > 0 ? `Descuento ${money(b.descuento)}` : "Sin descuento"}</span>
-          </div>
-        ))}
-      </div>
-      <p className="mut m-0 text-sm">
-        Un referido se valida cuando Administración confirma su pago en <a className="underline" href="#/panel/inscriptos">Inscriptos</a>. El valor por referido y el tope se cambian en la configuración del sistema.
-      </p>
     </>
   )
 }
@@ -424,15 +376,30 @@ export function PanelIndumentaria() {
   const { S, set, setModal, toast } = useArkos()
   const admin = S.role === "admin"
   const [size, setSize] = useState<Record<string, string>>({})
-  const [tab, setTab] = useState<"pedidos" | "stock">("pedidos")
+  const [tab, setTab] = useState<"pedidos" | "stock" | "taller">("pedidos")
   const [cobro, setCobro] = useState<Record<string, { monto: string; medio: string }>>({})
   const [venta, setVenta] = useState({ who: "", item: CATALOGO[0].id, size: CATALOGO[0].sizes[0] })
   const mine = S.orders.filter((o) => o.who === ME.name)
   const precio = (id: string) => S.precios[id] ?? CATALOGO.find((c) => c.id === id)!.price
   const stockDe = (id: string) => S.stock[id] ?? 4 + (hash(id + "stock") % 18)
+  const partesDe = (id: string) => (CATALOGO.find((c) => c.id === id) as { partes?: string[] } | undefined)?.partes?.map((n) => ({ n, e: "Pendiente" as Estado }))
+  const prendas = (o: Order) => o.partes ?? partesDe(CATALOGO.find((c) => c.name === o.item)?.id ?? "")
+  /** Cada prenda avanza por separado; el pedido queda entregado cuando están todas. */
+  const avanzarParte = (o: Order, n: string) => {
+    const partes = prendas(o)!.map((x) => (x.n === n ? { ...x, e: next[x.e] } : x))
+    const estado: Estado = partes.every((x) => x.e === "Entregado") ? "Entregado" : partes.some((x) => x.e !== "Pendiente") ? "Listo" : "Pendiente"
+    const it = CATALOGO.find((c) => c.name === o.item)
+    set((s) => ({
+      ...s,
+      orders: s.orders.map((x) => (x.id === o.id ? { ...x, partes, estado } : x)),
+      stock: estado === "Entregado" && o.estado !== "Entregado" && it ? { ...s.stock, [it.id]: Math.max(0, stockDe(it.id) - 1) } : s.stock,
+    }))
+    toast(`${n}: ${partes.find((x) => x.n === n)!.e.toLowerCase()}`)
+  }
+  const sugerido = (o: Order) => (o.paid ? o.price - o.paid : Math.round(o.price / 2))
   const nuevoPedido = (id: string, sz: string, who: string, cat: number) => {
     const it = CATALOGO.find((c) => c.id === id)!
-    set((s) => ({ ...s, orders: [{ id: "o" + Date.now(), item: it.name, size: sz, who, cat, fecha: hoy(), estado: "Pendiente", price: precio(id), paid: 0 }, ...s.orders] }))
+    set((s) => ({ ...s, orders: [{ id: "o" + Date.now(), item: it.name, size: sz, who, cat, fecha: hoy(), estado: "Pendiente", price: precio(id), paid: 0, partes: partesDe(id) }, ...s.orders] }))
     toast(`Pedido cargado: ${it.name} talle ${sz}`)
   }
   const next = { Pendiente: "Listo", Listo: "Entregado", Entregado: "Entregado" } as const
@@ -447,11 +414,11 @@ export function PanelIndumentaria() {
     toast(`${o.item}: ${to}`)
   }
   const cobrar = (o: Order) => {
-    const c = cobro[o.id] ?? { monto: String(o.price - o.paid), medio: "Efectivo" }
+    const c = cobro[o.id] ?? { monto: String(sugerido(o)), medio: "Efectivo" }
     const v = Math.round(+c.monto)
     if (!v || v <= 0 || v > o.price - o.paid) return toast("El importe tiene que ser entre 1 y " + money(o.price - o.paid))
-    const n = String(1199 + S.recibos.length).padStart(6, "0")
-    const concepto = v < o.price - o.paid ? `Seña · ${o.item}` : o.item
+    const n = nextRecibo(S.recibos)
+    const concepto = v < o.price - o.paid ? `Seña · ${o.item}` : o.paid ? `Saldo · ${o.item}` : o.item
     set((s) => ({
       ...s,
       orders: s.orders.map((x) => (x.id === o.id ? { ...x, paid: x.paid + v } : x)),
@@ -482,6 +449,7 @@ export function PanelIndumentaria() {
           <div className="dates flex gap-1.5">
             <button className={cx("cut cut-s", tab === "pedidos" && "on")} onClick={() => setTab("pedidos")}>Pedidos y cobros</button>
             <button className={cx("cut cut-s", tab === "stock" && "on")} onClick={() => setTab("stock")}>Stock y precios</button>
+            <button className={cx("cut cut-s", tab === "taller" && "on")} onClick={() => setTab("taller")}>Solicitud taller</button>
           </div>
         </>
       ) : (
@@ -523,6 +491,12 @@ export function PanelIndumentaria() {
         </div>
       )}
 
+      {admin && tab === "taller" && (
+        <Card title="Solicitud taller" sub={<span className="chip cut cut-s">Próximamente</span>}>
+          <p className="mut m-0 text-sm">Desde acá se van a armar los pedidos al taller. El detalle se define con el club.</p>
+        </Card>
+      )}
+
       {admin && tab === "pedidos" && (
         <Card title="Cargar venta o pedido">
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto]">
@@ -542,7 +516,7 @@ export function PanelIndumentaria() {
           <div className="grid gap-1.5">
             {(admin ? S.orders : mine).length ? (admin ? S.orders : mine).map((o) => {
               const saldo = o.price - o.paid
-              const c = cobro[o.id] ?? { monto: String(saldo), medio: "Efectivo" }
+              const c = cobro[o.id] ?? { monto: String(sugerido(o)), medio: "Efectivo" }
               return (
                 <div key={o.id} className="cut cut-s grid gap-2 bg-(--s2) px-3 py-2.5 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:items-center">
                   <span className="grid">
@@ -550,6 +524,13 @@ export function PanelIndumentaria() {
                     <small className="mut text-[12.5px]">{o.who} · Cat. {o.cat} · {o.fecha} · {money(o.price)} · {saldo ? `falta ${money(saldo)}` : "pagado"}</small>
                   </span>
                   <span className={cx("chip cut cut-s w-fit", o.estado === "Entregado" ? "ok" : o.estado === "Listo" ? "warn" : "")}>{o.estado}</span>
+                  {prendas(o) && (
+                    <span className="order-last flex flex-wrap gap-1.5 xl:col-span-3">
+                      {prendas(o)!.map((x) => admin && x.e !== "Entregado"
+                        ? <button key={x.n} className="btn sm cut" onClick={() => avanzarParte(o, x.n)}>{x.n}: {x.e.toLowerCase()} → {next[x.e].toLowerCase()}</button>
+                        : <span key={x.n} className={cx("chip cut cut-s", x.e === "Entregado" ? "ok" : x.e === "Listo" ? "warn" : "")}>{x.n}: {x.e.toLowerCase()}</span>)}
+                    </span>
+                  )}
                   {admin && (
                     <span className="flex flex-wrap gap-2">
                       {saldo > 0 && (
@@ -559,7 +540,7 @@ export function PanelIndumentaria() {
                           <button className="btn red sm cut" onClick={() => cobrar(o)}>Cobrar</button>
                         </>
                       )}
-                      {o.estado !== "Entregado" && <button className="btn sm cut" onClick={() => avanzar(o)}>Marcar {next[o.estado].toLowerCase()}</button>}
+                      {o.estado !== "Entregado" && !prendas(o) && <button className="btn sm cut" onClick={() => avanzar(o)}>Marcar {next[o.estado].toLowerCase()}</button>}
                     </span>
                   )}
                 </div>

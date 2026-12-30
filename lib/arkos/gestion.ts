@@ -50,8 +50,19 @@ export const tarifaCat = (t: Tarifas, cat: number) => (cat <= 2010 ? t.c0910 : c
 export type CajaId = "general" | "torneos" | "indum" | "banco"
 export const CAJAS: [CajaId, string][] = [["general", "Caja general"], ["torneos", "Caja torneos"], ["indum", "Caja indumentaria"], ["banco", "Caja banco"]]
 export const cajaName = (c: CajaId) => CAJAS.find((x) => x[0] === c)![1]
-export type Mov = { id: string; caja: CajaId; fecha: string; tipo: "in" | "out"; concepto: string; monto: number; alumno?: string; detalle?: string }
-export type Recibo = { n: string; fecha: string; alumno: string; concepto: string; medio: string; monto: number; tutor?: string }
+export type Mov = {
+  id: string; caja: CajaId; fecha: string; tipo: "in" | "out"; concepto: string; monto: number; alumno?: string; detalle?: string
+  /** Si es el cobro de una cuota: a qué jugador se le acredita. */
+  pid?: string
+  /** Registro de cambios: quién editó y qué había antes. */
+  hist?: string[]
+}
+export type Recibo = { n: string; fecha: string; alumno: string; concepto: string; medio: string; monto: number; tutor?: string; razon?: string; doc?: string; desc?: string }
+/** Siguiente número: el mayor emitido más uno (no se repiten). */
+export const nextRecibo = (rs: Recibo[]) => String(rs.reduce((m, r) => Math.max(m, +r.n), 1198) + 1).padStart(6, "0")
+/** Conceptos que siempre corresponden a un alumno. */
+export const CONCEPTOS_ALUMNO = ["Cuota", "Matrícula", "Indumentaria"]
+export const CONCEPTOS = [...CONCEPTOS_ALUMNO, "Torneo", "Buffet", "Árbitros", "Alquiler del predio", "Pelotas y materiales"]
 export const saldo = (movs: Mov[], c: CajaId) => movs.filter((m) => m.caja === c).reduce((s, m) => s + (m.tipo === "in" ? m.monto : -m.monto), 0)
 /** Los cobros en efectivo van a la caja del rubro; las transferencias, a la caja banco. */
 export const cajaDeCobro = (medio: string, rubro: CajaId): CajaId => (medio === "Transferencia" ? "banco" : rubro)

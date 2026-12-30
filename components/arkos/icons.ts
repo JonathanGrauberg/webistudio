@@ -8,6 +8,7 @@ export {
   FileText,
   Handshake,
   Lock,
+  Pencil,
   Newspaper,
   Plus,
   Shirt,
