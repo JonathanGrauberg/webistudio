@@ -82,6 +82,17 @@ export function PClub() {
         </section>
 
         <section className="grid gap-6 pt-14">
+          <Sec eyebrow="Indumentaria" title="La camiseta" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {["frente", "espalda"].map((lado, i) => (
+              <Reveal key={lado} className="cut overflow-hidden" d={i * 0.08}>
+                <img className="block w-full" src={`/demo/arkos/camiseta-${lado}.webp`} alt={`Camiseta Arkos, ${lado}`} width={900} height={900} loading="lazy" />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section className="grid gap-6 pt-14">
           <Sec eyebrow="Complejo Leguan" title="Instalaciones" />
           <Reveal className="icard cut">
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

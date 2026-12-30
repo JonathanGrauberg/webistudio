@@ -10,6 +10,7 @@ import { ME } from "@/lib/arkos/data"
 import { CONFIG } from "@/lib/arkos/config"
 import { Check, Download, FileText, Lock, Plus, Search, Shirt, Star, Trash2, X } from "./icons"
 import { useArkos } from "./store"
+import { Fotos } from "./fotos"
 import { Alerts, Card, Grid2, Kpi, useOwe } from "./parts"
 import { drawCitacion } from "./citacion"
 import { cajaDeCobro, fichaDe, findPlayer, nuevoJugador } from "@/lib/arkos/gestion"
@@ -491,8 +492,8 @@ export function PanelIndumentaria() {
           {CATALOGO.map((it, i) => {
             const off = S.catOff[it.id]
             return (
-              <div key={it.id} className={cx("shop cut fade-up", off && "off")} style={delay(0.06 + i * 0.04)}>
-                <span className="shirt"><Shirt size={46} strokeWidth={1.4} /></span>
+              <div key={it.id} className={cx("shop cut fade-up", off && "off", it.fotos && !admin && "full")} style={delay(0.06 + i * 0.04)}>
+                {it.fotos ? <Fotos srcs={it.fotos} alt={it.name} /> : <span className="shirt"><Shirt size={46} strokeWidth={1.4} /></span>}
                 <b className="d text-xl leading-none">{it.name}</b>
                 <span className="d text-2xl font-black">{money(precio(it.id))}</span>
                 {admin ? (

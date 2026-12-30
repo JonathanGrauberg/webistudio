@@ -116,7 +116,7 @@ export const CONV_ESTADOS = ["Vigente", "En negociación", "Vencido"]
 export const CATALOGO = [
   { id: "i0", name: "Conjunto de entrenamiento", price: 50000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
   { id: "i8", name: "Remera de entrenamiento", price: 30000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
-  { id: "i1", name: "Camiseta titular", price: 38000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
+  { id: "i1", name: "Camiseta titular", fotos: ["/demo/arkos/camiseta-frente.webp", "/demo/arkos/camiseta-espalda.webp"], price: 38000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
   { id: "i2", name: "Camiseta alternativa", price: 38000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
   { id: "i3", name: "Short oficial", price: 18000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
   { id: "i4", name: "Medias", price: 12000, sizes: ["Único"] },
