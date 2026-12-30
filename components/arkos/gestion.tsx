@@ -271,7 +271,10 @@ export function PanelHoras() {
             {S.horas.filter((h) => coaches.some((c) => c.id === h.coach)).map((h) => (
               <div key={h.id} className="lrow cut cut-s grid-cols-[minmax(0,1fr)_auto]!">
                 <span><b>{COACHES.find((c) => c.id === h.coach)?.name}</b><small>{h.fecha} · {h.motivo}</small></span>
-                <span className="chip cut cut-s">{h.horas} h</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="chip cut cut-s">{h.horas} h</span>
+                  {carga && <button className="btn ghost sm cut" onClick={() => { set((s) => ({ ...s, horas: s.horas.filter((x) => x.id !== h.id) })); toast("Registro quitado") }}>Quitar</button>}
+                </span>
               </div>
             ))}
           </div>

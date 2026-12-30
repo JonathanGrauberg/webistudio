@@ -79,8 +79,8 @@ export function Alerts({ cats }: { cats: number[] }) {
           <span>
             <b>Falta cargar la asistencia</b> del {m.date} · Cat. {m.cat}
           </span>
-          <button className="btn sm cut" onClick={() => open(m.cat, m.date)}>
-            Completar
+          <button className="btn sm cut" onClick={() => (S.role === "coach" || S.role === "admin" ? open(m.cat, m.date) : toast("Recordatorio al entrenador de la Cat. " + m.cat + " listo (demo)"))}>
+            {S.role === "coach" || S.role === "admin" ? "Completar" : "Recordar"}
           </button>
         </div>
       ))}

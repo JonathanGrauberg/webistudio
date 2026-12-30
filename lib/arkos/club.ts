@@ -18,10 +18,10 @@ export type Role = "presidencia" | "admin" | "coord" | "coach" | "jugador"
 export type Mark = "P" | "A" | "T"
 
 export const NAV: Record<Role, [string, string][]> = {
-  presidencia: [["inicio", "Tablero"], ["cajas", "Cajas"], ["recibos", "Recibos"], ["padron", "Padrón"], ["cuotas", "Cuotas"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["convenios", "Convenios"], ["noticias", "Noticias"]],
+  presidencia: [["inicio", "Tablero"], ["categorias", "Categorías"], ["cajas", "Cajas"], ["recibos", "Recibos"], ["padron", "Padrón"], ["cuotas", "Cuotas"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["convenios", "Convenios"], ["noticias", "Noticias"]],
   admin: [["inicio", "Métricas"], ["avisos", "Notificaciones"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["padron", "Padrón"], ["cuotas", "Cuotas y deudores"], ["recibos", "Recibos"], ["cajas", "Cajas"], ["indumentaria", "Indumentaria"], ["referidos", "Bonificaciones"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["agenda", "Agenda"], ["palabra", "Palabra del jugador"], ["noticias", "Noticias"]],
-  coord: [["inicio", "Supervisión"], ["asistencia", "Asistencia"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["planificaciones", "Planificaciones"], ["torneo", "Resultados"], ["autorizaciones", "Autorizaciones"], ["evaluacion", "Evaluar entrenadores"]],
-  coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Mis horas"]],
+  coord: [["inicio", "Supervisión"], ["categorias", "Categorías"], ["jugadores", "Jugadores"], ["planificaciones", "Planificaciones"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["autorizaciones", "Autorizaciones"], ["evaluacion", "Evaluar entrenadores"]],
+  coach: [["inicio", "Mis categorías"], ["jugadores", "Jugadores"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Mis horas"]],
   jugador: [["inicio", "Mi perfil"], ["avisos", "Notificaciones"], ["indumentaria", "Indumentaria"], ["encuesta", "Palabra del jugador"]],
 }
 export const ROLE_NAME: Record<Role, [string, string]> = {
@@ -34,18 +34,20 @@ export const ROLE_NAME: Record<Role, [string, string]> = {
 
 /* ---------- Entidades ---------- */
 export type News = { id: string; title: string; body: string; tag: string; date: string; img?: string }
-export type Ficha = { id: string; cat: number; comp: string; rival: string; day: string; time: string; local: boolean; res: { gf: number; gc: number } | null; conv: string[] }
+export type Ficha = { id: string; cat: number; comp: string; rival: string; day: string; time: string; local: boolean; res: { gf: number; gc: number } | null; conv: string[]
+  /** Torneo competitivo: se guarda la posición final. Faltas: convocados que no fueron. */
+  pos?: string; faltas?: Record<string, "aviso" | "sin"> }
 export type Estado = "Pendiente" | "Listo" | "Entregado"
 export type Parte = { n: string; e: Estado }
 export type Order = { id: string; item: string; size: string; who: string; cat: number; fecha: string; estado: Estado; price: number; paid: number; partes?: Parte[] }
-export type PlanFile = { id: string; cat: number; week: string; name: string; by: string }
+export type PlanFile = { id: string; cat: number; week: string; name: string; by: string; devolucion?: string }
 export type Auth = "pend" | "ok" | "no"
 export type Bono = { id: string; tipo: "familiar" | "beca" | "especial"; pct: number; motivo: string; hasta?: string }
 export type Cfg = { recargo: number; refPct: number; becaPct: number; becaMeses: number; mail: string }
 export const CFG: Cfg = { recargo: 10, refPct: 10, becaPct: 100, becaMeses: 12, mail: "administracion@arkosfutbolclub.com.ar" }
 export type Survey = { club: number; entren: number; instal: number; coment: string }
 
-export const COMPETENCIAS = ["Torneo Grandeza", "Liga Paranaense", "Amistoso", "Copa Amistad"]
+export const COMPETENCIAS = ["Liga Paranaense", "Copa Promesas", "Torneo EFA", "Torneo competitivo"]
 export const COACHES = [
   { id: "c1", name: "Prof. Lucas Ferreyra", cats: [2011, 2012] },
   { id: "c2", name: "Prof. Diego Medina", cats: [2013, 2014] },
@@ -174,9 +176,10 @@ export function SEED_ORDERS(): Order[] {
 }
 export function SEED_FICHAS(): Ficha[] {
   return [
-    { id: "f1", cat: 2013, comp: "Torneo Grandeza", rival: "Colón de Santa Fe", day: "Dom 20/12", time: "10:30", local: false, res: null, conv: [] },
+    { id: "f4", cat: 2014, comp: "Copa Promesas", rival: "Sportivo Urquiza", day: "Sáb 9/1", time: "10:00", local: true, res: null, conv: [] },
+    { id: "f1", cat: 2013, comp: "Copa Promesas", rival: "Colón de Santa Fe", day: "Dom 20/12", time: "10:30", local: false, res: null, conv: [] },
     { id: "f2", cat: 2013, comp: "Liga Paranaense", rival: "Club El Pozo", day: "Sáb 5/12", time: "16:00", local: true, res: { gf: 3, gc: 1 }, conv: byCat(2013).slice(0, 14).map((p) => p.id) },
-    { id: "f3", cat: 2014, comp: "Amistoso", rival: "Agua FC", day: "Sáb 12/12", time: "11:00", local: true, res: { gf: 2, gc: 2 }, conv: byCat(2014).slice(0, 13).map((p) => p.id) },
+    { id: "f3", cat: 2014, comp: "Torneo EFA", rival: "Agua FC", day: "Sáb 12/12", time: "11:00", local: true, res: { gf: 2, gc: 2 }, conv: byCat(2014).slice(0, 13).map((p) => p.id) },
   ]
 }
 export function SEED_PLANS(): PlanFile[] {

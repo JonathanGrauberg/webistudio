@@ -144,7 +144,7 @@ export function SEED_TURNOS(): Turno[] {
 export type HoraExtra = { id: string; coach: string; fecha: string; horas: number; motivo: string }
 export function SEED_HORAS(): HoraExtra[] {
   return [
-    { id: "h1", coach: "c2", fecha: "6/12", horas: 4, motivo: "Partidos del Torneo Grandeza" },
+    { id: "h1", coach: "c2", fecha: "6/12", horas: 4, motivo: "Partidos del fin de semana" },
     { id: "h2", coach: "c5", fecha: "12/12", horas: 2, motivo: "Amistoso" },
   ]
 }

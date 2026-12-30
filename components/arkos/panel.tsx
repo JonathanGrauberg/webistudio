@@ -15,6 +15,7 @@ import {
   type FichaJ, type Tarifas,
 } from "@/lib/arkos/gestion"
 import { hoy } from "./gestion"
+import { RankingFamilia } from "./deporte"
 import { BloqueoFamilia, Campana, ConvocadosDeuda, Recordatorios } from "./avisos"
 import { shrink } from "./panel2"
 import { Alerts, Avatar, Card, Grid2, Kpi, useOwe } from "./parts"
@@ -206,53 +207,6 @@ export function PanelDash() {
 }
 
 /* ---------- Entrenador ---------- */
-export function PanelCoach() {
-  const { set, go, setModal } = useArkos()
-  const owe = useOwe()
-  return (
-    <>
-      <Title t="Mis categorías" p="Prof. Diego Medina · Lunes, miércoles y viernes de 18 a 19:30 hs" />
-      <Alerts cats={COACH_CATS} />
-      <Grid2>
-        {COACH_CATS.map((c, i) => {
-          const ps = byCat(c)
-          const att = Math.round(ps.reduce((s, p) => s + p.att, 0) / ps.length)
-          const deb = ps.filter((p) => owe(p) > 0).length
-          return (
-            <Card key={c} title={`Categoría ${c}`} d={i * 0.08}>
-              <div className="dl">
-                <div className="cut cut-s"><small>Jugadores</small><b><CountUp to={ps.length} /></b></div>
-                <div className="cut cut-s"><small>Asistencia</small><b><CountUp to={att} />%</b></div>
-                <div className="cut cut-s"><small>Con deuda</small><b><CountUp to={deb} /></b></div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button className="btn red cut sm" onClick={() => { set((s) => ({ ...s, attCat: c, attDate: TRAIN_DATES[0] })); go("#/panel/asistencia") }}>
-                  Tomar asistencia
-                </button>
-              </div>
-            </Card>
-          )
-        })}
-      </Grid2>
-      <Card title="Jugadores con baja asistencia" sub="Menos de 70% en el último mes">
-        <div className="grid gap-1">
-          {PLAYERS.filter((p) => COACH_CATS.includes(p.cat) && p.att < 70).map((p) => (
-            <div key={p.id} className="lrow click cut cut-s" onClick={() => setModal({ kind: "ficha", id: p.id })}>
-              <Avatar p={p} />
-              <span>
-                <b>{p.name}</b>
-                <small>Cat. {p.cat}</small>
-              </span>
-              <AttBar v={p.att} />
-              <span className="mut">→</span>
-            </div>
-          ))}
-        </div>
-      </Card>
-    </>
-  )
-}
-
 /* ---------- Jugadores ---------- */
 export function PanelJugadores() {
   const { S, setModal, toast } = useArkos()
@@ -656,6 +610,7 @@ export function PanelPerfil() {
         </div>
       </div>
       <PerfilProgreso />
+      <RankingFamilia me={ME} />
       {CONFIG.DEMO && <button className="mut justify-self-start text-xs underline" onClick={() => set((s) => ({ ...s, simMora: true }))}>Demo · ver la cuenta bloqueada por mora</button>}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
         <Kpi label="Cuota" hl={!o} sub={o ? `Adeuda ${money(deudaOf(S, p))}` : "Diciembre pagado"}>

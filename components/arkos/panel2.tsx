@@ -554,43 +554,6 @@ export function PanelIndumentaria() {
 }
 
 /* ---------- Coordinación ---------- */
-export function PanelCoord() {
-  const { S } = useArkos()
-  const miss = missingAtt(S, CATS).length
-  const planes = S.planFiles.length
-  const pend = Object.values(S.auth).filter((a) => a === "pend").length
-  return (
-    <>
-      <Title t="Supervisión de entrenadores" p="Asistencias, planificaciones y resultados de cada categoría, de un vistazo." />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi label="Entrenadores" hl><CountUp to={COACHES.length} /></Kpi>
-        <Kpi label="Asistencias sin cargar" sub="Entrenamientos pasados" d={0.06}><CountUp to={miss} /></Kpi>
-        <Kpi label="Planificaciones subidas" d={0.12}><CountUp to={planes} /></Kpi>
-        <Kpi label="Autorizaciones pendientes" d={0.18}><CountUp to={pend} /></Kpi>
-      </div>
-      <Alerts cats={CATS} />
-      <Card title="Cuerpo técnico" sub="Datos del último mes">
-        <div className="grid gap-1.5">
-          {COACHES.map((c) => {
-            const st = coachStatus(S, c)
-            const ev = S.coachEval[c.id]
-            return (
-              <div key={c.id} className="lrow cut cut-s grid-cols-[minmax(0,1fr)_auto]! md:grid-cols-[minmax(0,1.2fr)_repeat(4,auto)]!">
-                <span><b>{c.name}</b><small>Cat. {c.cats.join(" y ")}</small></span>
-                <span className="chip cut cut-s">Asistencia {st.att}%</span>
-                <span className={cx("chip cut cut-s", st.miss ? "warn" : "ok")}>{st.miss ? `${st.miss} sin cargar` : "Al día"}</span>
-                <span className="chip cut cut-s">{st.planes} planif.</span>
-                <span className="chip cut cut-s">{st.resultados}/{st.fichas} resultados</span>
-                {ev ? <Stars v={ev} label={"Evaluación de " + c.name} /> : null}
-              </div>
-            )
-          })}
-        </div>
-      </Card>
-    </>
-  )
-}
-
 export function PanelAutorizaciones() {
   const { S, set, toast } = useArkos()
   const owe = useOwe()
@@ -685,7 +648,10 @@ export function PanelPlanes() {
               <div key={f.id} className="lrow cut cut-s grid-cols-[auto_minmax(0,1fr)_auto]!">
                 <span className="avatar cut cut-s"><FileText size={15} /></span>
                 <span><b>{f.name}</b><small>Cat. {f.cat} · {f.week} · {COACHES.find((c) => c.id === f.by)?.name}</small></span>
-                <span className="chip ok cut cut-s">Recibida</span>
+                <span className={cx("chip cut cut-s", f.devolucion ? "warn" : "ok")}>{f.devolucion ? "Con devolución" : "Recibida"}</span>
+                {S.role === "coord" ? (
+                  <textarea className="inp cut cut-s col-span-full min-h-[64px] w-full resize-y text-[13px]" aria-label={"Devolución para " + f.name} placeholder="Escribí tu devolución; el entrenador la ve acá." value={f.devolucion ?? ""} onChange={(e) => set((s) => ({ ...s, planFiles: s.planFiles.map((x) => (x.id === f.id ? { ...x, devolucion: e.target.value } : x)) }))} />
+                ) : f.devolucion ? <p className="col-span-full m-0 bg-(--s1) p-2.5 text-[13px]"><b>Devolución de coordinación:</b> {f.devolucion}</p> : null}
               </div>
             ))}
           </div>
@@ -705,10 +671,20 @@ export function PanelPlanes() {
 }
 
 /* ---------- Partidos y citación (entrenador) ---------- */
+const fuePasado = (day: string) => {
+  const m = day.match(/(\d{1,2})\/(\d{1,2})/)
+  return !!m && new Date(m[2] === "12" ? 2026 : 2027, +m[2] - 1, +m[1] + 1) < new Date()
+}
+
 function FichaCard({ f }: { f: Ficha }) {
   const { set, setModal, toast, celebrate } = useArkos()
   const [gf, setGf] = useState(f.res ? String(f.res.gf) : "")
   const [gc, setGc] = useState(f.res ? String(f.res.gc) : "")
+  const [ver, setVer] = useState(false)
+  const comp = f.comp === "Torneo competitivo"
+  const patch = (x: Partial<Ficha>) => set((s) => ({ ...s, fichas: s.fichas.map((y) => (y.id === f.id ? { ...y, ...x } : y)) }))
+  const convocados = byCat(f.cat).filter((p) => f.conv.includes(p.id))
+  const faltaron = Object.keys(f.faltas ?? {}).length
   const save = () => {
     const a = parseInt(gf, 10), b = parseInt(gc, 10)
     if (isNaN(a) || isNaN(b) || a < 0 || b < 0 || a > 30 || b > 30) return toast("Completá los goles de los dos equipos")
@@ -720,18 +696,51 @@ function FichaCard({ f }: { f: Ficha }) {
     <div className="card cut">
       <div className="card-h">
         <h3>Cat. {f.cat} · vs {f.rival}</h3>
-        <span className={cx("chip cut cut-s", f.res ? (f.res.gf > f.res.gc ? "ok" : f.res.gf < f.res.gc ? "bad" : "warn") : "red")}>{f.res ? `${f.res.gf} - ${f.res.gc}` : "Por jugar"}</span>
+        <span className={cx("chip cut cut-s", f.res ? (f.res.gf > f.res.gc ? "ok" : f.res.gf < f.res.gc ? "bad" : "warn") : f.pos ? "ok" : "red")}>{f.res ? `${f.res.gf} - ${f.res.gc}` : f.pos ?? (fuePasado(f.day) ? "Sin cargar" : "Por jugar")}</span>
       </div>
       <p className="mut m-0 text-sm">{f.comp} · {f.day} · {f.time} hs · {f.local ? "Local" : "Visitante"}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="res-in flex items-center gap-1.5">
-          <input value={gf} inputMode="numeric" aria-label="Goles de Arkos" onChange={(e) => setGf(e.target.value)} />
-          <em className="d text-lg font-bold text-(--dim) not-italic">-</em>
-          <input value={gc} inputMode="numeric" aria-label={"Goles de " + f.rival} onChange={(e) => setGc(e.target.value)} />
-        </span>
-        <button className="btn sm cut" onClick={save}>{f.res ? "Actualizar resultado" : "Cargar resultado"}</button>
+        {comp ? (
+          <select className="inp cut cut-s w-auto!" aria-label="Posición final" value={f.pos ?? ""} onChange={(e) => { patch({ pos: e.target.value || undefined }); toast("Posición guardada") }}>
+            <option value="">Posición final…</option>
+            {["Campeón", "Subcampeón", "3° puesto", "4° puesto", "Cuartos de final", "Fase de grupos"].map((x) => <option key={x}>{x}</option>)}
+          </select>
+        ) : (
+          <>
+            <span className="res-in flex items-center gap-1.5">
+              <input value={gf} inputMode="numeric" aria-label="Goles de Arkos" onChange={(e) => setGf(e.target.value)} />
+              <em className="d text-lg font-bold text-(--dim) not-italic">-</em>
+              <input value={gc} inputMode="numeric" aria-label={"Goles de " + f.rival} onChange={(e) => setGc(e.target.value)} />
+            </span>
+            <button className="btn sm cut" onClick={save}>{f.res ? "Actualizar resultado" : "Cargar resultado"}</button>
+          </>
+        )}
         <button className="btn red sm cut" onClick={() => setModal({ kind: "citacion", id: f.id })}>Citación{f.conv.length ? ` · ${f.conv.length}` : ""}</button>
       </div>
+      {convocados.length > 0 && (
+        <>
+          <button className="btn ghost sm cut justify-self-start" aria-expanded={ver} onClick={() => setVer(!ver)}>¿Faltó algún convocado?{faltaron ? ` · ${faltaron}` : ""}</button>
+          {ver && (
+            <div className="grid max-h-[260px] gap-1 overflow-auto">
+              {convocados.map((p) => (
+                <label key={p.id} className="lrow cut cut-s grid-cols-[minmax(0,1fr)_auto]!">
+                  <span><b>{p.name}</b></span>
+                  <select className="inp cut cut-s w-auto! text-[13px]" value={f.faltas?.[p.id] ?? ""} onChange={(e) => {
+                    const faltas = { ...f.faltas }
+                    if (e.target.value) faltas[p.id] = e.target.value as "aviso" | "sin"
+                    else delete faltas[p.id]
+                    patch({ faltas })
+                  }}>
+                    <option value="">Asistió</option>
+                    <option value="aviso">Faltó · avisó</option>
+                    <option value="sin">Faltó sin avisar</option>
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+        </>
+      )}
     </div>
   )
 }
@@ -751,7 +760,7 @@ export function PanelPartidos() {
       <Title t="Partidos y citación" p="Creá la ficha, citá a los convocados (el sistema arma la imagen) y cargá el resultado." />
       <Grid2 wide>
         <div className="grid content-start gap-3">
-          {mine.map((x) => <FichaCard key={x.id + (x.res ? "r" : "")} f={x} />)}
+          {mine.map((x) => <FichaCard key={x.id} f={x} />)}
         </div>
         <Card title="Nueva ficha de partido" d={0.08}>
           <Field label="Categoría"><select className="inp cut cut-s" value={f.cat} onChange={(e) => setF({ ...f, cat: +e.target.value })}>{COACH_CATS.map((c) => <option key={c}>{c}</option>)}</select></Field>
