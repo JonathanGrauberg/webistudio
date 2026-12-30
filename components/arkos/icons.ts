@@ -17,6 +17,7 @@ export {
   UserPlus,
   BarChart3,
   Bell,
+  Calendar,
   CalendarCheck,
   ClipboardList as Whistle,
   Globe,

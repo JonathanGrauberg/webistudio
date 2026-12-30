@@ -10,6 +10,7 @@ import {
 import { CATS } from "@/lib/arkos/data"
 import { Download, FileText, MessageCircle, Pencil, Plus, Trash2, X } from "./icons"
 import { BotonPdf, MovForm } from "./cobros"
+import { ConRango, datosCaja } from "./rango"
 import { useArkos } from "./store"
 import { Card, Grid2, Kpi } from "./parts"
 import { download, toCsv } from "./panel2"
@@ -38,11 +39,13 @@ export function PanelCajas() {
       <Title t="Cajas" p={`Saldo total del club: ${money(total)}`} right={<button className="btn ghost cut" onClick={csv}><Download size={15} /> Exportar {cajaName(caja).toLowerCase()}</button>} />
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {CAJAS.map(([c, t], i) => (
-          <button key={c} className="grid text-left" onClick={() => setCaja(c)} aria-pressed={caja === c}>
+          <ConRango key={c} titulo={t} datos={() => datosCaja(S, c)}>
+          <button className="grid text-left" onClick={() => setCaja(c)} aria-pressed={caja === c}>
             <Kpi label={t} hl={caja === c} sub={c === "banco" ? "Transferencias" : "Efectivo"} d={i * 0.05}>
               <span className="text-[32px]"><CountUp to={saldo(S.movs, c)} format={money} /></span>
             </Kpi>
           </button>
+          </ConRango>
         ))}
       </div>
       <Grid2 wide>

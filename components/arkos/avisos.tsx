@@ -4,7 +4,7 @@
 
 import { useState } from "react"
 import { ME, PLAYERS, money, type Player } from "@/lib/arkos/data"
-import { COACHES, bloqueado, deudaOf, diaHoy, notificaciones, oweOf, cuotaJug, type DemoState } from "@/lib/arkos/club"
+import { COACHES, NAV, bloqueado, deudaOf, diaHoy, notificaciones, oweOf, cuotaJug, type DemoState } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
 import { Bell, Check, Lock, MessageCircle } from "./icons"
 import { useArkos } from "./store"
@@ -42,6 +42,48 @@ export function PanelAvisos() {
         {!orden.length && <p className="mut m-0">No hay notificaciones.</p>}
       </div>
     </>
+  )
+}
+
+/* ---------- Campanita con panel desplegable ---------- */
+export function Campana() {
+  const { S, set, go } = useArkos()
+  const [open, setOpen] = useState(false)
+  const list = notificaciones(S, S.role!)
+  if (!NAV[S.role!].some(([k]) => k === "avisos")) return null
+  const leida = (id: string) => S.leidas.includes(id)
+  const nuevas = list.filter((n) => !leida(n.id)).length
+  const marcar = (ids: string[]) => set((s) => ({ ...s, leidas: [...new Set([...s.leidas, ...ids])] }))
+  const abrir = (id: string, href: string) => { marcar([id]); setOpen(false); go(href) }
+  return (
+    <div onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <button type="button" className="campana" aria-label={`Notificaciones: ${nuevas} sin leer`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Bell size={20} />
+        {nuevas > 0 && <span className="globo">{nuevas}</span>}
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
+          <div className="pop" role="dialog" aria-label="Notificaciones">
+            <div className="flex items-center justify-between gap-3 border-b border-(--line) px-4 py-3">
+              <b className="d text-lg tracking-[.06em] uppercase">Notificaciones</b>
+              {nuevas > 0 && <button className="text-xs text-(--red) underline" onClick={() => marcar(list.map((n) => n.id))}>Marcar todas como leídas</button>}
+            </div>
+            <div className="overflow-auto">
+              {[...list].sort((a, b) => Number(leida(a.id)) - Number(leida(b.id))).map((n) => (
+                <button key={n.id} className={cx("pop-item", !leida(n.id) && "nuevo")} onClick={() => abrir(n.id, n.href)}>
+                  <span className="pop-ico"><Bell size={15} /></span>
+                  <span><b>{n.titulo}</b><small>{n.detalle}</small><em>{n.accion}</em></span>
+                  <i aria-hidden />
+                </button>
+              ))}
+              {!list.length && <p className="mut m-0 p-4 text-sm">No hay notificaciones.</p>}
+            </div>
+            <button className="border-t border-(--line) py-3 text-center text-sm font-semibold hover:bg-(--s2)" onClick={() => { setOpen(false); go("#/panel/avisos") }}>Ver todas</button>
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 

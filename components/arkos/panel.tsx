@@ -5,16 +5,17 @@ import {
   CATS, COACH_CATS, GROUPS, ME, MONTHS, PLAYERS, TEMPLATES, TRAIN_DATES,
   byCat, hash, money, moneyM, type Match,
 } from "@/lib/arkos/data"
-import { NAV, PARTIDOS_TEMPORADA, bloqueado, estadoCuota, notificaciones, aPagarMes, bonosDe, pctFijo, refDesc, ROLE_NAME, attFor, cuotaJug, convByMonth, deudaOf, freshState, paseOf, refBenefit } from "@/lib/arkos/club"
+import { NAV, PARTIDOS_TEMPORADA, bloqueado, estadoCuota, aPagarMes, bonosDe, pctFijo, refDesc, ROLE_NAME, attFor, cuotaJug, convByMonth, deudaOf, freshState, paseOf, refBenefit } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
 import { Bell, Globe, Lock, LogOut, Plus, RotateCcw, Search, X } from "./icons"
+import { ConRango, datosAsistencia, datosCobrado, datosJugadores } from "./rango"
 import { useArkos } from "./store"
 import {
   PASES_OPC, fichaDe, nextRecibo, findPlayer, lesionActiva, nuevoJugador, tarifaCat,
   type FichaJ, type Tarifas,
 } from "@/lib/arkos/gestion"
 import { hoy } from "./gestion"
-import { BloqueoFamilia, ConvocadosDeuda, Recordatorios } from "./avisos"
+import { BloqueoFamilia, Campana, ConvocadosDeuda, Recordatorios } from "./avisos"
 import { shrink } from "./panel2"
 import { Alerts, Avatar, Card, Grid2, Kpi, useOwe } from "./parts"
 import { AptoChip, AttBar, Badge, Bar, BarChart, CountUp, Donut, Logo, OweChip, Reveal, Title, cx, delay } from "./ui"
@@ -23,7 +24,6 @@ import { AptoChip, AttBar, Badge, Bar, BarChart, CountUp, Donut, Logo, OweChip, 
 export function Shell({ page, children }: { page: string; children: ReactNode }) {
   const { S, set, go, toast } = useArkos()
   const role = S.role!
-  const nuevas = notificaciones(S, role).filter((n) => !S.leidas.includes(n.id)).length
   const reset = () => {
     set((s) => ({ ...freshState(), role: s.role }))
     toast("Demo reiniciada")
@@ -35,6 +35,7 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
   return (
     <div className="grid min-h-[calc(100vh-var(--strip))] grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="side sticky top-0 z-20 flex min-w-0 flex-row flex-wrap items-center gap-2.5 border-b px-4 py-3 md:h-[calc(100vh-var(--strip))] md:flex-col md:flex-nowrap md:items-stretch md:gap-[22px] md:border-b-0 md:px-4 md:py-[22px]">
+        <div className="flex items-center justify-between gap-2">
         <a href="#/panel" className="group flex items-center gap-3">
           <span className="transition-transform duration-500 group-hover:-rotate-6">
             <Logo />
@@ -43,16 +44,16 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
             <b className="d block text-[19px] leading-none tracking-[.04em]">{CONFIG.CLUB}</b>
           </span>
         </a>
+          <Campana />
+        </div>
         <div className="cut cut-s hidden gap-0.5 bg-(--s2) px-3 py-2.5 md:grid">
           <small className="d text-[11px] font-bold tracking-[.16em] text-(--red)">{ROLE_NAME[role][0]}</small>
           <b className="text-sm font-semibold">{ROLE_NAME[role][1]}</b>
         </div>
         <nav className="snav order-3 grid w-full auto-cols-max grid-flow-col gap-0.5 overflow-x-auto [scrollbar-width:none] md:order-none md:grid-flow-row">
-          {NAV[role].map(([k, t]) => (
+          {NAV[role].filter(([k]) => k !== "avisos").map(([k, t]) => (
             <a key={k} href={`#/panel/${k}`} className={k === page ? "on" : ""}>
-              {k === "avisos" && <Bell size={15} />}
               {t}
-              {k === "avisos" && nuevas > 0 && <span className="globo">{nuevas}</span>}
             </a>
           ))}
         </nav>
@@ -102,18 +103,26 @@ export function PanelDash() {
     <>
       <Title t="Métricas del club" p="Diciembre 2026 · se actualiza con cada pago, asistencia y resultado cargado" right={<a className="btn ghost cut" href="#/panel/cuotas">Ir a cuotas</a>} />
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <ConRango titulo="Jugadores activos" datos={() => datosJugadores(S, PLAYERS)}>
         <Kpi label="Jugadores activos" hl sub="▲ 11 desde julio" subUp>
           <CountUp to={act} />
         </Kpi>
+        </ConRango>
+        <ConRango titulo="Cuotas cobradas" datos={() => datosCobrado(S, true)}>
         <Kpi label="Cuotas al día" sub={`${al} de ${act} jugadores`} meter={(al / act) * 100} d={0.06}>
           <CountUp to={Math.round((al / act) * 100)} />%
         </Kpi>
+        </ConRango>
+        <ConRango titulo="Cobrado" datos={() => datosCobrado(S)}>
         <Kpi label="Cobrado diciembre" sub={`de ${moneyM(esp)} esperado`} meter={(cob / esp) * 100} d={0.12}>
           <CountUp to={cob} format={moneyM} />
         </Kpi>
+        </ConRango>
+        <ConRango titulo="Asistencia" datos={() => datosAsistencia(S)}>
         <Kpi label="Asistencia promedio" sub="▲ 4 pts vs. noviembre" subUp d={0.18}>
           <CountUp to={att} />%
         </Kpi>
+        </ConRango>
       </div>
       <ConvocadosDeuda />
       <Grid2 wide>
