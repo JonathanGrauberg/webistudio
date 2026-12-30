@@ -14,7 +14,6 @@ import {
   CitacionModal, PanelAutorizaciones, PanelBase, PanelConvenios, PanelCoord, PanelEncuesta, PanelEvalEntrenadores,
   PanelIndumentaria, PanelInscriptos, PanelNoticias, PanelPartidos, PanelPlanes, PanelPresi, PanelReferidos,
 } from "./panel2"
-import { Logo } from "./ui"
 
 /** Activa las animaciones `.reveal` cuando entran en pantalla, incluso las que aparecen después. */
 function useReveal(root: React.RefObject<HTMLElement | null>) {
@@ -127,8 +126,10 @@ export function ArkosApp() {
 
   return (
     <div className={CONFIG.DEMO ? "ark" : "ark nodemo"} ref={root}>
-      <div className="splash" aria-hidden>
-        <Logo size={90} />
+      {/* Entrada: el escudo se parte al medio y cada mitad se va para su lado */}
+      <div className={mounted ? "porton abre" : "porton"} aria-hidden>
+        <div className="hoja izq"><span className="mitad" /></div>
+        <div className="hoja der"><span className="mitad" /></div>
       </div>
       {CONFIG.DEMO && (
         <div className="demo-strip">

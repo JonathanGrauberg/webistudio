@@ -316,11 +316,22 @@
 .ark .confetti { position: absolute; top: 50%; left: 50%; width: 10px; height: 14px; animation: ark-conf 1.6s var(--ease) both }
 @keyframes ark-conf { from { transform: translate(-50%, -50%) rotate(0) } to { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 0 } }
 
-/* Pantalla de carga */
-.ark .splash { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: var(--bg); animation: ark-splash 0.5s var(--ease) 0.6s forwards }
-.ark .splash img { animation: ark-shield 0.9s var(--ease) both }
-@keyframes ark-shield { from { transform: scale(0.6) rotate(-8deg); opacity: 0 } }
-@keyframes ark-splash { to { opacity: 0; visibility: hidden } }
+/* Entrada: escudo partido */
+.ark .porton { position: fixed; inset: 0; z-index: 80 }
+.ark .porton.abre { animation: ark-porton-fin 0s 1.7s forwards }
+.ark .hoja { position: absolute; top: 0; bottom: 0; width: calc(50% + 1px); background: var(--bg) }
+.ark .porton.abre .hoja.izq { animation: ark-abre-izq 1.4s cubic-bezier(0.45, 0, 0.55, 1) 0.25s forwards }
+.ark .hoja.izq { left: 0 }
+.ark .porton.abre .hoja.der { animation: ark-abre-der 1.4s cubic-bezier(0.45, 0, 0.55, 1) 0.25s forwards }
+.ark .hoja.der { right: 0; background: linear-gradient(90deg, transparent 2px, var(--bg) 2px) } /* deja ver la mitad izquierda en la unión */
+/* Cada mitad mide 266 x 750; juntas forman el escudo. */
+.ark .mitad { position: absolute; top: 50%; translate: 0 -50%; width: 85px; aspect-ratio: 266 / 750; background: #fff }
+.ark .izq .mitad { right: 0.5px; mask: url(/demo/arkos/escudo-izq.png) center / 100% 100% no-repeat }
+.ark .der .mitad { left: 0.5px; mask: url(/demo/arkos/escudo-der.png) center / 100% 100% no-repeat }
+@keyframes ark-abre-izq { 15% { box-shadow: 10px 0 28px rgba(0, 0, 0, 0.55) } to { transform: translateX(-101%); box-shadow: 10px 0 28px rgba(0, 0, 0, 0.55) } }
+@keyframes ark-abre-der { 15% { box-shadow: -10px 0 28px rgba(0, 0, 0, 0.55) } to { transform: translateX(101%); box-shadow: -10px 0 28px rgba(0, 0, 0, 0.55) } }
+@keyframes ark-porton-fin { to { visibility: hidden } }
+@media (prefers-reduced-motion: reduce) { .ark .porton { display: none } }
 
 /* ---------- Sistema del club: alertas, tienda, novedades ---------- */
 .ark .alert { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 14px; font-size: 14px; background: rgba(223, 181, 152, 0.12); color: #ecd5c4 }
