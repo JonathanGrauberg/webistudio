@@ -11,7 +11,7 @@ import { CONFIG } from "@/lib/arkos/config"
 import { Check, Download, FileText, Lock, Plus, Search, Shirt, Star, Trash2, X } from "./icons"
 import { useArkos } from "./store"
 import { Fotos } from "./fotos"
-import { Alerts, Card, Grid2, Kpi, useOwe } from "./parts"
+import { Avatar, Alerts, Card, Grid2, Kpi, useOwe } from "./parts"
 import { drawCitacion } from "./citacion"
 import { cajaDeCobro, fichaDe, findPlayer, nuevoJugador } from "@/lib/arkos/gestion"
 import { hoy } from "./gestion"
@@ -259,6 +259,7 @@ export function PanelInscriptos() {
     set((s) => ({
       ...s,
       alta: { ...s.alta, [i.id]: n },
+      fotos: i.foto ? { ...s.fotos, ["n" + i.id]: i.foto } : s.fotos,
       nuevos: [...s.nuevos, nuevoJugador("n" + i.id, i.name, i.cat, i.tutor, i.phone, 30 + s.nuevos.length)],
       recibos: [...s.recibos, { n, fecha: hoy(), alumno: i.name, concepto: "Matrícula", medio: i.medio, monto, tutor: i.tutor }],
       movs: [...s.movs, { id: "m" + Date.now(), caja: cajaDeCobro(i.medio, "general"), fecha: hoy(), tipo: "in" as const, concepto: "Matrícula", monto, alumno: i.name, detalle: "Recibo " + n }],
@@ -624,7 +625,7 @@ export function PanelAutorizaciones() {
         <div className="grid gap-1.5">
           {list.length ? list.map(({ p, a }) => (
             <div key={p.id} className="lrow cut cut-s grid-cols-[auto_minmax(0,1fr)_auto]! md:grid-cols-[auto_minmax(0,1fr)_auto_auto]!">
-              <span className="avatar cut cut-s">{p.num}</span>
+              <Avatar p={p} />
               <span><b>{p.name}</b><small>Cat. {p.cat} · debe {owe(p) || p.owe} {(owe(p) || p.owe) > 1 ? "meses" : "mes"} · {money(deudaOf(S, p))}</small></span>
               <span className={cx("chip cut cut-s", a === "ok" ? "ok" : a === "no" ? "bad" : "warn")}>{a === "ok" ? "Autorizado" : a === "no" ? "Rechazado" : "Pendiente"}</span>
               {a === "pend" ? (
@@ -838,7 +839,7 @@ export function CitacionModal() {
               return (
                 <div key={p.id} className={cx("lrow cut cut-s grid-cols-[auto_auto_minmax(0,1fr)_auto]!", on && "sel")}>
                   <input type="checkbox" checked={on} onChange={() => toggle(p.id)} aria-label={"Citar a " + p.name} className="size-4 accent-(--red)" />
-                  <span className="avatar cut cut-s">{p.num}</span>
+                  <Avatar p={p} />
                   <span><b>{p.name}</b><small>{o ? `Debe ${o} ${o > 1 ? "meses" : "mes"}` : "Al día"}{o && au === "ok" ? " · autorizado" : o && au === "pend" ? " · autorización pendiente" : ""}</small></span>
                   {o > 0 && on && au !== "ok" && au !== "pend" ? (
                     <button className="btn sm cut" onClick={() => ask(p.id, p.name)}>Pedir autorización</button>
@@ -868,44 +869,47 @@ export function CitacionModal() {
   )
 }
 
-/* ---------- Familias: encuesta y voto de fin de año ---------- */
+/* ---------- Palabra del jugador (las familias todavía no pueden responder) ---------- */
 export function PanelEncuesta() {
-  const { S, set, toast } = useArkos()
-  const [a, setA] = useState({ club: S.survey?.club ?? 0, entren: S.survey?.entren ?? 0, instal: S.survey?.instal ?? 0, coment: S.survey?.coment ?? "" })
-  const mates = byCat(ME.cat).filter((p) => p.id !== ME.id)
-  const send = () => {
-    if (!a.club || !a.entren || !a.instal) return toast("Puntuá las tres preguntas")
-    set((s) => ({ ...s, survey: a }))
-    toast("¡Gracias! Encuesta enviada")
-  }
+  const { S } = useArkos()
   return (
     <>
-      <Title t="Fin de año" p="Contanos cómo viste el año y votá al mejor compañero de la categoría." />
-      <Grid2>
-        <Card title="Encuesta de fin de año" sub={S.survey ? <span className="chip ok cut cut-s">Enviada</span> : <span className="chip red cut cut-s">Pendiente</span>}>
-          {([["club", "¿Cómo te sentiste en el club este año?"], ["entren", "¿Cómo evaluás a los entrenadores?"], ["instal", "¿Cómo ves las instalaciones y la organización?"]] as const).map(([k, q]) => (
-            <div key={k} className="grid gap-1.5">
+      <Title t="Palabra del jugador" p="Muy pronto vas a poder contarnos cómo viviste el año." />
+      <Card title="Preguntas" sub={<span className="chip cut cut-s">Próximamente</span>}>
+        <ol className="m-0 grid list-none gap-1 p-0">
+          {S.preguntas.map((q, i) => (
+            <li key={i} className="grid gap-2 bg-(--s2) px-3.5 py-3">
               <span className="text-sm">{q}</span>
-              <Stars v={a[k]} label={q} set={(n) => setA({ ...a, [k]: n })} />
-            </div>
+              <input className="inp cut cut-s opacity-50" disabled placeholder="Todavía no se puede responder" aria-label={q} />
+            </li>
           ))}
-          <textarea className="inp cut cut-s min-h-[80px] resize-y" value={a.coment} onChange={(e) => setA({ ...a, coment: e.target.value })} placeholder="Algo que quieras contarnos (opcional)" />
-          <button className="btn red cut justify-center" onClick={send}>{S.survey ? "Actualizar respuesta" : "Enviar encuesta"}</button>
-        </Card>
-        <Card title="Mejor compañero 2026" sub={S.vote ? <span className="chip ok cut cut-s">Votaste</span> : <span className="chip red cut cut-s">Pendiente</span>} d={0.08}>
-          <p className="mut m-0 text-sm">Un voto por familia. Los resultados los ve la comisión en la fiesta de cierre.</p>
-          <div className="grid max-h-[340px] gap-1 overflow-auto pr-1">
-            {mates.map((p) => (
-              <button key={p.id} className={cx("lrow cut cut-s grid-cols-[auto_minmax(0,1fr)_auto]! text-left", S.vote === p.id && "sel")} onClick={() => { set((s) => ({ ...s, vote: p.id })); toast("Tu voto: " + p.name) }}>
-                <span className="avatar cut cut-s">{p.num}</span>
-                <span><b>{p.name}</b></span>
-                {S.vote === p.id ? <Check size={16} className="text-(--ok)" /> : <span />}
-              </button>
-            ))}
-          </div>
-        </Card>
-      </Grid2>
+        </ol>
+      </Card>
     </>
   )
 }
 
+export function PanelPalabra() {
+  const { S, set, toast } = useArkos()
+  const [n, setN] = useState("")
+  const put = (preguntas: string[]) => set((s) => ({ ...s, preguntas }))
+  return (
+    <>
+      <Title t="Palabra del jugador" p="Las preguntas que ven las familias. Por ahora solo pueden leerlas." />
+      <Card title="Preguntas" sub={`${S.preguntas.length}`}>
+        <div className="grid gap-1.5">
+          {S.preguntas.map((q, i) => (
+            <div key={i} className="flex gap-2">
+              <input className="inp cut cut-s min-w-0 flex-1" value={q} aria-label={"Pregunta " + (i + 1)} onChange={(e) => put(S.preguntas.map((x, j) => (j === i ? e.target.value : x)))} />
+              <button className="btn ghost sm cut" aria-label={"Borrar pregunta " + (i + 1)} onClick={() => put(S.preguntas.filter((_, j) => j !== i))}><Trash2 size={14} /></button>
+            </div>
+          ))}
+        </div>
+        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (!n.trim()) return; put([...S.preguntas, n.trim()]); setN(""); toast("Pregunta agregada") }}>
+          <input className="inp cut cut-s min-w-0 flex-1" value={n} onChange={(e) => setN(e.target.value)} placeholder="Nueva pregunta" />
+          <button className="btn red sm cut">Agregar</button>
+        </form>
+      </Card>
+    </>
+  )
+}

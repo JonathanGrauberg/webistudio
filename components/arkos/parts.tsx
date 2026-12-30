@@ -14,6 +14,15 @@ export function useOwe() {
   return (p: Parameters<typeof oweOf>[1]) => oweOf(S, p)
 }
 
+/** Foto de perfil del jugador; si no cargó ninguna, sus iniciales. */
+export function Avatar({ p, className }: { p: { id: string; name: string }; className?: string }) {
+  const { S } = useArkos()
+  const src = S.fotos[p.id]
+  const ini = p.name.split(" ").map((x) => x[0]).slice(0, 2).join("")
+  // eslint-disable-next-line @next/next/no-img-element
+  return src ? <img src={src} alt="" className={cx("avatar cut cut-s object-cover", className)} /> : <span className={cx("avatar cut cut-s", className)}>{ini}</span>
+}
+
 export const Kpi = ({ label, children, sub, hl, meter, d = 0, subUp }: { label: string; children: ReactNode; sub?: ReactNode; hl?: boolean; meter?: number; d?: number; subUp?: boolean }) => (
   <div className={cx("kpi cut fade-up", hl && "hl")} style={delay(d)}>
     <small>{label}</small>

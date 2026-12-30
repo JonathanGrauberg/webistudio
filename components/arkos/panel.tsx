@@ -5,7 +5,7 @@ import {
   CATS, COACH_CATS, GROUPS, ME, MONTHS, PLAYERS, TEMPLATES, TRAIN_DATES,
   byCat, hash, money, moneyM, type Match,
 } from "@/lib/arkos/data"
-import { NAV, ROLE_NAME, attFor, cuotaJug, convByMonth, deudaOf, freshState, paseOf, refBenefit } from "@/lib/arkos/club"
+import { NAV, PARTIDOS_TEMPORADA, ROLE_NAME, attFor, cuotaJug, convByMonth, deudaOf, freshState, paseOf, refBenefit } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
 import { Bell, Globe, Lock, LogOut, Plus, RotateCcw, Search, X } from "./icons"
 import { useArkos } from "./store"
@@ -14,7 +14,8 @@ import {
   type FichaJ, type Tarifas,
 } from "@/lib/arkos/gestion"
 import { hoy } from "./gestion"
-import { Alerts, Card, Grid2, Kpi, useOwe } from "./parts"
+import { shrink } from "./panel2"
+import { Alerts, Avatar, Card, Grid2, Kpi, useOwe } from "./parts"
 import { AptoChip, AttBar, Badge, Bar, BarChart, CountUp, Donut, Logo, OweChip, Reveal, Title, cx, delay } from "./ui"
 
 /* ---------- Estructura ---------- */
@@ -150,7 +151,7 @@ export function PanelDash() {
             {deud.length ? (
               deud.map((p) => (
                 <div key={p.id} className="lrow c3 cut cut-s">
-                  <span className="avatar cut cut-s">{p.num}</span>
+                  <Avatar p={p} />
                   <span>
                     <b>{p.name}</b>
                     <small>
@@ -169,31 +170,11 @@ export function PanelDash() {
         </Card>
       </Grid2>
       <Grid2>
-        <Card title="Arkos en el Torneo Grandeza" sub={<a className="mut text-[13px] hover:text-(--fg)" href="#/panel/torneo">Cargar resultados →</a>}>
-          <div className="grid gap-1">
-            {CATS.map((c) => {
-              const r = T.arkosRun(c)
-              return (
-                <a key={c} className="lrow cut cut-s" href={`#/cat/${c}/${r.cup ? "final" : "grupos"}`}>
-                  <span className="avatar cut cut-s">{String(c).slice(2)}</span>
-                  <span>
-                    <b>Categoría {c}</b>
-                    <small>
-                      {r.pos}º en el grupo {r.grp}
-                    </small>
-                  </span>
-                  <span className={cx("chip cut cut-s", r.cup === "Oro" && "red")}>{r.stage}</span>
-                  <span className="mut">→</span>
-                </a>
-              )
-            })}
-          </div>
-        </Card>
         <Card title="Aptos médicos vencidos" sub={`${aptos.length} jugadores`} d={0.08}>
           <div className="grid gap-1">
             {aptos.map((p) => (
               <div key={p.id} className="lrow click cut cut-s" onClick={() => setModal({ kind: "ficha", id: p.id })}>
-                <span className="avatar cut cut-s">{p.num}</span>
+                <Avatar p={p} />
                 <span>
                   <b>{p.name}</b>
                   <small>Cat. {p.cat}</small>
@@ -211,7 +192,7 @@ export function PanelDash() {
 
 /* ---------- Entrenador ---------- */
 export function PanelCoach() {
-  const { T, set, go, setModal } = useArkos()
+  const { set, go, setModal } = useArkos()
   const owe = useOwe()
   return (
     <>
@@ -222,9 +203,8 @@ export function PanelCoach() {
           const ps = byCat(c)
           const att = Math.round(ps.reduce((s, p) => s + p.att, 0) / ps.length)
           const deb = ps.filter((p) => owe(p) > 0).length
-          const r = T.arkosRun(c)
           return (
-            <Card key={c} title={`Categoría ${c}`} sub={<span className={cx("chip cut cut-s", r.cup === "Oro" && "red")}>{r.stage}</span>} d={i * 0.08}>
+            <Card key={c} title={`Categoría ${c}`} d={i * 0.08}>
               <div className="dl">
                 <div className="cut cut-s"><small>Jugadores</small><b><CountUp to={ps.length} /></b></div>
                 <div className="cut cut-s"><small>Asistencia</small><b><CountUp to={att} />%</b></div>
@@ -234,10 +214,6 @@ export function PanelCoach() {
                 <button className="btn red cut sm" onClick={() => { set((s) => ({ ...s, attCat: c, attDate: TRAIN_DATES[0] })); go("#/panel/asistencia") }}>
                   Tomar asistencia
                 </button>
-                <button className="btn cut sm" onClick={() => { set((s) => ({ ...s, torCat: c })); go("#/panel/torneo") }}>
-                  Cargar resultado
-                </button>
-                <a className="btn ghost cut sm" href={`#/cat/${c}`}>Ver en la web</a>
               </div>
             </Card>
           )
@@ -247,7 +223,7 @@ export function PanelCoach() {
         <div className="grid gap-1">
           {PLAYERS.filter((p) => COACH_CATS.includes(p.cat) && p.att < 70).map((p) => (
             <div key={p.id} className="lrow click cut cut-s" onClick={() => setModal({ kind: "ficha", id: p.id })}>
-              <span className="avatar cut cut-s">{p.num}</span>
+              <Avatar p={p} />
               <span>
                 <b>{p.name}</b>
                 <small>Cat. {p.cat}</small>
@@ -264,7 +240,7 @@ export function PanelCoach() {
 
 /* ---------- Jugadores ---------- */
 export function PanelJugadores() {
-  const { S, T, setModal } = useArkos()
+  const { S, setModal } = useArkos()
   const owe = useOwe()
   const admin = S.role === "admin" || S.role === "presidencia"
   const puedeCargar = S.role === "admin"
@@ -306,7 +282,7 @@ export function PanelJugadores() {
         <table>
           <thead>
             <tr>
-              <th>Jugador</th><th>Cat.</th><th>Asistencia</th><th>Partidos</th><th>Goles torneo</th>{admin && <th>Cuota</th>}<th>Pase</th><th>Apto</th>
+              <th>Jugador</th><th>Cat.</th><th>Asistencia</th><th>Convocado</th>{admin && <th>Cuota</th>}<th>Pase</th><th>Apto</th>
             </tr>
           </thead>
           <tbody>
@@ -315,21 +291,20 @@ export function PanelJugadores() {
                 <tr key={p.id} onClick={() => setModal({ kind: "ficha", id: p.id })}>
                   <td>
                     <span className="flex items-center gap-2.5 font-semibold">
-                      <span className="avatar cut cut-s">{p.num}</span>
+                      <Avatar p={p} />
                       {p.name}
                     </span>
                   </td>
                   <td>{p.cat}</td>
                   <td><AttBar v={p.att} /></td>
-                  <td className="num">{p.jug}/{p.conv}</td>
-                  <td className="num">{T.arkosGoals(p)}</td>
+                  <td className="num">{p.conv}/{PARTIDOS_TEMPORADA}</td>
                   {admin && <td><OweChip o={owe(p)} /></td>}
                   <td className="whitespace-nowrap text-[13px] text-(--mut)">{fichaDe(S.fj, p).pase ?? paseOf(p)}</td>
                   <td><AptoChip apto={p.apto} /></td>
                 </tr>
               ))
             ) : (
-              <tr><td colSpan={8} className="mut">No hay jugadores con esos filtros.</td></tr>
+              <tr><td colSpan={7} className="mut">No hay jugadores con esos filtros.</td></tr>
             )}
           </tbody>
         </table>
@@ -378,7 +353,7 @@ export function PanelCuotas() {
           const paid = S.pay[p.id]
           return (
             <div key={p.id} className="lrow cut cut-s">
-              <span className="avatar cut cut-s">{p.num}</span>
+              <Avatar p={p} />
               <span>
                 <b>{p.name}</b>
                 <small>
@@ -435,7 +410,7 @@ export function PanelAsistencia() {
         <div className="grid content-start gap-1.5">
           {ps.map((p, i) => (
             <div key={p.id} className="att-row cut cut-s fade-up" style={delay(0.12 + Math.min(i, 10) * 0.03)}>
-              <span className="d text-center text-[22px] font-black text-(--dim)">{p.num}</span>
+              <Avatar p={p} />
               <span>
                 <b className="block font-semibold">{p.name}</b>
                 {lesionActiva(S.lesiones, p.id) && <small className="block text-xs text-(--warn)">Lesionado · {lesionActiva(S.lesiones, p.id)!.detalle} (falta justificada)</small>}
@@ -585,40 +560,97 @@ export function PanelTorneo() {
 }
 
 /* ---------- Jugador / familia ---------- */
+/** Barra para motivar a la familia a completar lo básico del perfil. */
+function PerfilProgreso() {
+  const { S, set, toast } = useArkos()
+  const p = ME
+  const d = S.perfil[p.id] ?? {}
+  const ficha = fichaDe(S.fj, p)
+  const [email, setEmail] = useState("")
+  const [dni, setDni] = useState("")
+  const [dir, setDir] = useState("")
+  const [abierto, setAbierto] = useState("")
+  const save = (x: Partial<typeof d>) => set((s) => ({ ...s, perfil: { ...s.perfil, [p.id]: { ...s.perfil[p.id], ...x } } }))
+  const foto = async (file?: File) => {
+    if (!file) return
+    try {
+      const src = await shrink(file, 420)
+      set((s) => ({ ...s, fotos: { ...s.fotos, [p.id]: src } }))
+      toast("Foto de perfil actualizada")
+    } catch { toast("No pude leer esa imagen") }
+  }
+  const pasos = [
+    { k: "foto", t: "Foto de perfil", ok: !!S.fotos[p.id] },
+    { k: "email", t: "Email verificado (jugador o tutor)", ok: !!d.email },
+    { k: "planilla", t: "Planilla de datos", ok: !!(d.dni && d.direccion) },
+    { k: "seguro", t: "Seguro", ok: ficha.seguro, nota: "Lo completa la secretaría" },
+    { k: "medica", t: "Ficha médica", ok: ficha.medica && p.apto === "Vigente", nota: "Entregala en la secretaría" },
+  ]
+  const pct = Math.round((pasos.filter((x) => x.ok).length / pasos.length) * 100)
+  return (
+    <Card title={pct === 100 ? "¡Perfil completo!" : "Completá tu perfil"} sub={<b className="d text-xl">{pct}%</b>}>
+      <Bar pct={pct} h={10} />
+      <div className="grid gap-1">
+        {pasos.map((x) => (
+          <div key={x.k} className="grid gap-2 bg-(--s2) px-3 py-2.5 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={x.ok ? "text-(--mut)" : "font-semibold"}>{x.t}</span>
+              {x.ok ? <span className="chip ok cut cut-s">Listo</span>
+                : x.k === "foto" ? <label className="btn red sm cut cursor-pointer">Subir foto<input type="file" accept="image/*" className="sr-only" onChange={(e) => foto(e.target.files?.[0])} /></label>
+                : x.nota ? <span className="mut text-xs">{x.nota}</span>
+                : <button className="btn sm cut" onClick={() => setAbierto(abierto === x.k ? "" : x.k)}>Completar</button>}
+            </div>
+            {!x.ok && abierto === x.k && x.k === "email" && (
+              <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); save({ email }); toast("Email verificado (demo)") }}>
+                <input className="inp cut cut-s min-w-0 flex-1" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="correo@ejemplo.com" />
+                <button className="btn red sm cut">Verificar</button>
+              </form>
+            )}
+            {!x.ok && abierto === x.k && x.k === "planilla" && (
+              <form className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]" onSubmit={(e) => { e.preventDefault(); save({ dni, direccion: dir }); toast("Planilla guardada") }}>
+                <input className="inp cut cut-s min-w-0" required inputMode="numeric" value={dni} onChange={(e) => setDni(e.target.value.replace(/\D/g, ""))} placeholder="DNI" />
+                <input className="inp cut cut-s min-w-0" required value={dir} onChange={(e) => setDir(e.target.value)} placeholder="Dirección" />
+                <button className="btn red sm cut">Guardar</button>
+              </form>
+            )}
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
 export function PanelPerfil() {
-  const { T, S } = useArkos()
+  const { S } = useArkos()
   const owe = useOwe()
   const p = ME
   const o = owe(p)
   const rb = refBenefit(S, p.id)
-  const r = T.arkosRun(p.cat)
-  const g = T.arkosGoals(p)
   return (
     <>
       <div className="profile-hero cut cut-l page">
         <div className="greca" />
-        <span className="big">{p.num}</span>
+        <Avatar p={p} className="foto-perfil" />
         <div>
           <span className="eyebrow text-white!">Categoría {p.cat} · en Arkos desde {p.since}</span>
           <h2>{p.name}</h2>
           <p className="mt-1.5 mb-0 text-[#efdfc8]">Tutor/a: {p.tutor}</p>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <PerfilProgreso />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
         <Kpi label="Cuota" hl={!o} sub={o ? `Adeuda ${money(deudaOf(S, p))}` : "Diciembre pagado"}>
           <span className="text-[32px]">{o ? "Pendiente" : "Al día"}</span>
         </Kpi>
         <Kpi label="Asistencia" meter={p.att} d={0.06}><CountUp to={p.att} />%</Kpi>
-        <Kpi label="Partidos" sub="Jugados / convocado" d={0.12}>
-          <CountUp to={p.jug} />
-          <span className="text-[22px] text-(--mut)"> / {p.conv}</span>
+        <Kpi label="Partidos convocado" sub="De los partidos de la categoría" d={0.12}>
+          <CountUp to={p.conv} />
+          <span className="text-[22px] text-(--mut)"> / {PARTIDOS_TEMPORADA}</span>
         </Kpi>
-        <Kpi label="Goles en el torneo" sub={r.stage} d={0.18}><CountUp to={g} /></Kpi>
       </div>
       <Grid2>
-        <Card title="Evaluación" sub="Compartida por el entrenador · Noviembre">
+        <Card title="Evaluación">
           <Evals ev={p.ev} />
-          <p className="mut m-0 text-sm">&quot;Muy buena predisposición. Seguir trabajando el perfil izquierdo y la comunicación en defensa.&quot;</p>
+          <p className="mut m-0 text-sm">Próximamente tu entrenador te evaluará.</p>
         </Card>
         <Card title="Cuotas" sub="Segundo semestre" d={0.08}>
           <div className="grid grid-cols-6 gap-1.5">
@@ -641,16 +673,6 @@ export function PanelPerfil() {
           </div>
           <div className="card-h mt-1.5"><h3>Próximo</h3></div>
           <div className="grid gap-1">
-            {r.final && (
-              <a className="lrow cut cut-s grid-cols-[auto_1fr_auto]!" href={`#/cat/${p.cat}/final`}>
-                <span className="avatar cut cut-s bg-(--red)! text-(--on)!">F</span>
-                <span>
-                  <b>{r.stage}</b>
-                  <small>{r.final.day} · {r.final.time} hs · Cancha {r.final.cancha}</small>
-                </span>
-                <span className="mut">→</span>
-              </a>
-            )}
             <div className="lrow cut cut-s grid-cols-[auto_1fr]!">
               <span className="avatar cut cut-s">E</span>
               <span>
@@ -672,14 +694,9 @@ export function PanelPerfil() {
           Cada amigo que se inscribe con tu nombre y paga su matrícula suma {money(CONFIG.REFERIDOS.VALOR)} de descuento en tu cuota, hasta {money(CONFIG.REFERIDOS.TOPE)} por mes. Pagá tu cuota del 1 al {CONFIG.REFERIDOS.DIA_LIMITE} para aplicarlo. Tu amigo se inscribe en <a className="underline" href="#/inscripcion">la web del club</a>.
         </p>
       </Card>
-      <Grid2>
-        <Card title="Evaluaciones del entrenador" sub={<span className="chip cut cut-s"><Lock size={11} /> Próximamente</span>}>
-          <p className="mut m-0 text-sm">Cuando el entrenador califique a los jugadores, acá vas a ver las notas de cada evaluación y cómo evolucionan.</p>
-        </Card>
-        <Card title="Ranking de la categoría" sub={<span className="chip cut cut-s"><Lock size={11} /> Próximamente</span>} d={0.08}>
-          <p className="mut m-0 text-sm">Ranking de desafíos de la categoría 2013: asistencia, goles y desafíos semanales.</p>
-        </Card>
-      </Grid2>
+      <Card title="Ranking de la categoría" sub={<span className="chip cut cut-s"><Lock size={11} /> Próximamente</span>} d={0.08}>
+        <p className="mut m-0 text-sm">Ranking de asistencia de la categoría {p.cat}.</p>
+      </Card>
     </>
   )
 }
@@ -719,7 +736,7 @@ export function Modals() {
             Cerrar <X size={15} />
           </button>
           <div className="flex items-center gap-3.5">
-            <span className="avatar cut cut-s size-14! bg-(--red)! text-(--on)! text-2xl!">{p.num}</span>
+            <Avatar p={p} className="size-14! text-xl!" />
             <div>
               <span className="eyebrow">Categoría {p.cat}</span>
               <h3>{p.name}</h3>
@@ -727,7 +744,7 @@ export function Modals() {
           </div>
           <div className="dl">
             <div className="cut cut-s"><small>Asistencia</small><b>{p.att}%</b></div>
-            <div className="cut cut-s"><small>Partidos</small><b>{p.jug}/{p.conv}</b></div>
+            <div className="cut cut-s"><small>Convocado</small><b>{p.conv}/{PARTIDOS_TEMPORADA}</b></div>
             <div className="cut cut-s"><small>Goles torneo</small><b>{T.arkosGoals(p)}</b></div>
           </div>
           <div className="card cut bg-(--s2)!">
@@ -818,7 +835,7 @@ export function Modals() {
         <div className="grid gap-1">
           {ps.map((p, i) => (
             <div key={p.id} className="lrow cut cut-s fade-up grid-cols-[auto_1fr_auto]!" style={delay(i * 0.03)}>
-              <span className="avatar cut cut-s">{p.num}</span>
+              <Avatar p={p} />
               <span>
                 <b>{p.name}</b>
                 <small>DNI {String(48000000 + (hash(p.id) % 2000000)).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</small>

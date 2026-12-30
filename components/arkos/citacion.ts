@@ -87,12 +87,9 @@ export async function drawCitacion(d: CitacionData): Promise<string> {
     g.fillRect(x, y, 450, rowH - 8)
     g.fillStyle = "#d3aa75"
     g.fillRect(x, y, 5, rowH - 8)
-    g.fillStyle = "#6b6b73"
-    g.font = `800 30px ${F}`
-    g.fillText(String(p.num).padStart(2, "0"), x + 18, y + rowH - 20)
     g.fillStyle = "#fff"
     g.font = `700 30px ${F}`
-    g.fillText(p.name.toUpperCase(), x + 78, y + rowH - 20)
+    g.fillText(p.name.toUpperCase(), x + 24, y + rowH - 20)
     if (d.showDebt && p.debe) {
       g.fillStyle = "#ff4f60"
       g.font = `800 22px ${F}`

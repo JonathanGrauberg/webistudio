@@ -28,6 +28,7 @@ export function PInscripcion() {
   })
   const [foto, setFoto] = useState<string | undefined>()
   const [sent, setSent] = useState<Inscripto | null>(null)
+  const [aviso, setAviso] = useState(false)
   const up = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }))
 
   const year = f.nac ? new Date(f.nac + "T12:00:00").getFullYear() : 0
@@ -54,11 +55,25 @@ export function PInscripcion() {
     }
     set((s) => ({ ...s, insc: [i, ...s.insc] }))
     setSent(i)
+    setAviso(true)
     window.scrollTo({ top: 0 })
   }
 
   return (
     <PubLayout on="insc">
+      {aviso && (
+        <div className="ov center" onClick={() => setAviso(false)}>
+          <div className="dialog cut" role="dialog" aria-modal aria-label="Avisá tu inscripción" onClick={(e) => e.stopPropagation()}>
+            <h3>¡Un paso más!</h3>
+            <p className="m-0">Comunicate con la administración para informar tu inscripción.</p>
+            <p className="mut m-0">WhatsApp {CONFIG.WHATSAPP}</p>
+            <div className="flex flex-wrap gap-2">
+              <a className="btn red cut" href={`https://wa.me/549${CONFIG.WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola, quiero informar la inscripción de ${sent?.name}.`)}`} target="_blank" rel="noreferrer">Avisar por WhatsApp</a>
+              <button className="btn ghost cut" onClick={() => setAviso(false)}>Cerrar</button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="mx-auto max-w-[760px] px-5">
         <section className="page grid gap-6 pt-14">
           {sent ? (
@@ -69,7 +84,6 @@ export function PInscripcion() {
                 Registramos la ficha de <b className="text-(--fg)">{sent.name}</b> (categoría {sent.cat}{sent.fem ? ", femenino" : ""}). Para completar la inscripción abonás la matrícula anual de{" "}
                 <b className="text-(--fg)">{money(cuotaDe(sent.cat, sent.fem))}</b> ({sent.medio.toLowerCase()}). Cuando la secretaría confirma el pago, el jugador queda dado de alta y el seguro se tramita dentro de la semana.
               </p>
-              {sent.referente && <p className="mut m-0">Registramos que te recomendó <b className="text-(--fg)">{PLAYERS.find((p) => p.id === sent.referente)?.name}</b>. Cuando confirmemos tu pago, su beneficio se activa.</p>}
               <p className="mut m-0">Dudas: WhatsApp {CONFIG.WHATSAPP}.</p>
               <div className="flex gap-2"><a className="btn red cut" href="#/">Volver al inicio</a><button className="btn ghost cut" onClick={() => { setSent(null); setFoto(undefined); setF({ ...f, apellido: "", nombres: "", dni: "", nac: "", referido: "" }) }}>Inscribir a otro hijo/a</button></div>
             </div>
@@ -116,7 +130,7 @@ export function PInscripcion() {
                   </Field>
                   {f.conocio === "Otro" && <Field label="¿Cuál?"><input className="inp cut cut-s" value={f.otro} onChange={(e) => up("otro", e.target.value)} /></Field>}
                 </div>
-                <Field label="¿Te recomendó un jugador del club? (opcional)" hint="Si lo elegís, él o ella recibe un descuento en su cuota cuando confirmemos tu pago.">
+                <Field label="¿Te recomendó un jugador del club? (opcional)">
                   <input className="inp cut cut-s" list="ark-refs" value={f.referido} onChange={(e) => up("referido", e.target.value)} placeholder="Escribí el nombre y elegí de la lista" />
                   <datalist id="ark-refs">{PLAYERS.map((p) => <option key={p.id} value={`${p.name} · Cat. ${p.cat}`} />)}</datalist>
                 </Field>

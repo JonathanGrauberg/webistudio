@@ -9,7 +9,7 @@ import { useArkos } from "./store"
 import { Badge, Bar, CountUp, Cup, Logo, Marca, Reveal, cx, delay, isArkos } from "./ui"
 
 /* ---------- Encabezado y pie ---------- */
-const LINKS: [string, string, string][] = [["#/", "El club", "home"], ["#/torneo", "Torneo Grandeza", "torneo"], ["#/novedades", "Novedades", "news"], ["#/inscripcion", "Inscribite", "insc"]]
+const LINKS: [string, string, string][] = [["#/", "El club", "home"], ["#/instalaciones", "Instalaciones", "inst"], ["#/novedades", "Novedades", "news"], ["#/inscripcion", "Inscribite", "insc"]]
 /** Secciones que viven dentro de la solapa del torneo. */
 const TORNEO: [string, string, string][] = [["#/torneo", "Posiciones", "torneo"], ["#/categorias", "Categorías", "cats"], ["#/equipos", "Equipos", "eq"], ["#/info", "Info", "info"]]
 
@@ -22,7 +22,7 @@ function PubHeader({ on }: { on: string }) {
     return () => window.removeEventListener("scroll", f)
   }, [])
   const links = LINKS.map(([h, t, k]) => (
-    <a key={k} href={h} className={on === k || (k === "torneo" && TORNEO.some((t) => t[2] === on)) ? "on" : ""}>
+    <a key={k} href={h} className={on === k ? "on" : ""}>
       {t}
     </a>
   ))
@@ -36,11 +36,12 @@ function PubHeader({ on }: { on: string }) {
           <Marca className="text-[19px]" />
         </a>
         <nav className="pnav ml-auto hidden gap-1 md:flex">{links}</nav>
-        <a className="btn red cut ml-auto md:ml-0" href="#/ingresar">
+        <a className={cx("tlink ml-auto hidden sm:block md:ml-0", on === "torneo" && "on")} href="#/torneo">Torneo Grandeza</a>
+        <a className="btn red cut ml-auto sm:ml-0" href="#/ingresar">
           Ingresar
         </a>
       </div>
-      <nav className="pnav flex gap-0.5 overflow-x-auto border-t border-(--line) px-3 [scrollbar-width:none] md:hidden">{links}</nav>
+      <nav className="pnav flex gap-0.5 overflow-x-auto border-t border-(--line) px-3 [scrollbar-width:none] md:hidden">{links}<a href="#/torneo" className={cx("sm:hidden!", on === "torneo" && "on")}>Torneo</a></nav>
     </header>
   )
 }
@@ -64,11 +65,6 @@ export function PubLayout({ on, children }: { on: string; children: React.ReactN
   return (
     <>
       <PubHeader on={on} />
-      {TORNEO.some((t) => t[2] === on) && (
-        <nav className="subnav mx-auto max-w-[1200px] px-5" aria-label="Torneo Grandeza">
-          {TORNEO.map(([h, t, k]) => <a key={k} href={h} className={on === k ? "cut cut-s on" : "cut cut-s"}>{t}</a>)}
-        </nav>
-      )}
       {children}
       <PubFoot />
     </>
@@ -196,6 +192,24 @@ function Ticker() {
       {row("a")}
       {row("b")}
     </div>
+  )
+}
+
+export function PTorneoPronto() {
+  return (
+    <PubLayout on="torneo">
+      <section className="hero">
+        <div className="greca" />
+        <Wrap>
+          <div className="relative grid max-w-[760px] gap-5 pt-[72px] pb-24">
+            <span className="eyebrow">Torneo Grandeza</span>
+            <h1 className="fade-up">Próximamente<br /><em>22 al 25 de mayo 2027</em></h1>
+            <p className="lead">Pronto publicamos las categorías, los clubes invitados y el fixture.</p>
+            <div><a className="btn ghost cut" href="#/">Volver al inicio</a></div>
+          </div>
+        </Wrap>
+      </section>
+    </PubLayout>
   )
 }
 

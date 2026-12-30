@@ -5,15 +5,15 @@ import { CATS } from "@/lib/arkos/data"
 import { NAV } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
 import { ArkosProvider, useArkos } from "./store"
-import { PCat, PCats, PEquipos, PHome, PInfo, PLogin, PNovedades } from "./public"
+import { PLogin, PNovedades, PTorneoPronto } from "./public"
 import { PInscripcion } from "./inscripcion"
-import { PClub } from "./club-home"
+import { PClub, PInstalaciones } from "./club-home"
 import { PanelAgenda, PanelCajas, PanelCanchas, PanelHoras, PanelRecibos, ReciboModal } from "./gestion"
 import { PanelPadron } from "./padron"
 import { Modals, PanelAsistencia, PanelCoach, PanelCuotas, PanelDash, PanelJugadores, PanelPerfil, PanelTorneo, Shell } from "./panel"
 import {
   CitacionModal, PanelAutorizaciones, PanelBase, PanelConvenios, PanelCoord, PanelEncuesta, PanelEvalEntrenadores,
-  PanelIndumentaria, PanelInscriptos, PanelNoticias, PanelPartidos, PanelPlanes, PanelPresi, PanelReferidos,
+  PanelIndumentaria, PanelInscriptos, PanelNoticias, PanelPalabra, PanelPartidos, PanelPlanes, PanelPresi, PanelReferidos,
 } from "./panel2"
 
 /** Activa las animaciones `.reveal` cuando entran en pantalla, incluso las que aparecen después. */
@@ -51,7 +51,7 @@ function useReveal(root: React.RefObject<HTMLElement | null>) {
 
 function Router() {
   const { S, route, go } = useArkos()
-  const [a, b, c, d] = route
+  const [a, b] = route
   const role = S.role
 
   useEffect(() => {
@@ -81,6 +81,7 @@ function Router() {
       autorizaciones: () => <PanelAutorizaciones />,
       evaluacion: () => <PanelEvalEntrenadores />,
       encuesta: () => <PanelEncuesta />,
+      palabra: () => <PanelPalabra />,
       jugadores: () => <PanelJugadores />,
       cuotas: () => <PanelCuotas />,
       asistencia: () => <PanelAsistencia />,
@@ -88,17 +89,12 @@ function Router() {
     }
     return <Shell page={pg}>{pages[pg]()}</Shell>
   }
-  if (a === "cat" && CATS.includes(+b)) {
-    const tab = ["grupos", "partidos", "final", "goleadores"].includes(c) ? c : "grupos"
-    return <PCat cat={+b} tab={tab} sub={d} />
-  }
-  if (a === "categorias") return <PCats />
-  if (a === "equipos") return <PEquipos />
-  if (a === "info") return <PInfo />
+  // El torneo todavía no empezó: todas sus secciones muestran el anuncio.
+  if (["torneo", "cat", "categorias", "equipos", "info"].includes(a)) return <PTorneoPronto />
+  if (a === "instalaciones") return <PInstalaciones />
   if (a === "novedades") return <PNovedades />
   if (a === "inscripcion") return <PInscripcion />
   if (a === "ingresar") return role ? null : <PLogin />
-  if (a === "torneo") return <PHome />
   return <PClub />
 }
 

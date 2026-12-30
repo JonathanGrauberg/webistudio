@@ -19,10 +19,10 @@ export type Mark = "P" | "A" | "T"
 
 export const NAV: Record<Role, [string, string][]> = {
   presidencia: [["inicio", "Tablero"], ["cajas", "Cajas"], ["recibos", "Recibos"], ["padron", "Padrón"], ["cuotas", "Cuotas"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["convenios", "Convenios"], ["noticias", "Noticias"]],
-  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["padron", "Padrón"], ["cuotas", "Cuotas y deudores"], ["recibos", "Recibos"], ["cajas", "Cajas"], ["indumentaria", "Indumentaria"], ["referidos", "Referidos"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["agenda", "Agenda"], ["noticias", "Noticias"]],
+  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["padron", "Padrón"], ["cuotas", "Cuotas y deudores"], ["recibos", "Recibos"], ["cajas", "Cajas"], ["indumentaria", "Indumentaria"], ["referidos", "Referidos"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["agenda", "Agenda"], ["palabra", "Palabra del jugador"], ["noticias", "Noticias"]],
   coord: [["inicio", "Supervisión"], ["asistencia", "Asistencia"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["planificaciones", "Planificaciones"], ["torneo", "Resultados"], ["autorizaciones", "Autorizaciones"], ["evaluacion", "Evaluar entrenadores"]],
-  coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Mis horas"], ["torneo", "Resultados"]],
-  jugador: [["inicio", "Mi perfil"], ["indumentaria", "Indumentaria"], ["encuesta", "Fin de año"]],
+  coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Mis horas"]],
+  jugador: [["inicio", "Mi perfil"], ["indumentaria", "Indumentaria"], ["encuesta", "Palabra del jugador"]],
 }
 export const ROLE_NAME: Record<Role, [string, string]> = {
   presidencia: ["Presidencia", "Comisión directiva"],
@@ -71,6 +71,12 @@ export type DemoState = {
   conv: Record<string, string>
   catOff: Record<string, boolean>
   survey: Survey | null
+  /** Fotos de perfil por id de jugador. */
+  fotos: Record<string, string>
+  /** Pasos de "completá tu perfil" que hizo la familia. */
+  perfil: Record<string, { email?: string; dni?: string; direccion?: string }>
+  /** Preguntas de "Palabra del jugador", editables por Administración. */
+  preguntas: string[]
   vote: string | null
   /** Inscripciones nuevas desde el formulario de la web. */
   insc: Inscripto[]
@@ -88,10 +94,19 @@ export type DemoState = {
   stock: Record<string, number>
   precios: Record<string, number>
 }
+export const PREGUNTAS = [
+  "¿Cómo te sentiste en el club este año?",
+  "¿Cómo evaluás a los entrenadores?",
+  "¿Cómo ves las instalaciones y la organización?",
+  "¿Quién fue el mejor compañero de tu categoría?",
+  "Algo que quieras contarnos",
+]
+/** Partidos de la temporada de cada categoría (para "convocado 8 de 14"). */
+export const PARTIDOS_TEMPORADA = 14
 export const freshState = (): DemoState => ({
   ov: {}, pay: {}, att: {}, role: null, attCat: 2013, attDate: TRAIN_DATES[0], torCat: 2013, plan: {},
   news: [], alta: {}, orders: SEED_ORDERS(), fichas: SEED_FICHAS(), auth: SEED_AUTH(), coachEval: {}, planFiles: SEED_PLANS(),
-  conv: {}, catOff: {}, survey: null, vote: null, insc: [], refOk: {},
+  conv: {}, catOff: {}, survey: null, vote: null, fotos: {}, perfil: {}, preguntas: PREGUNTAS, insc: [], refOk: {},
   nuevos: [], fj: {}, tarifas: TARIFAS_2026, movs: SEED_MOVS(), recibos: SEED_RECIBOS(), lesiones: SEED_LESIONES(),
   agenda: SEED_AGENDA(), turnos: SEED_TURNOS(), horas: SEED_HORAS(), stock: {}, precios: {},
 })
@@ -99,7 +114,7 @@ export const freshState = (): DemoState => ({
 /* ---------- Datos de ejemplo ---------- */
 export const NEWS_SEED: News[] = [
   { id: "n1", title: "Abren las inscripciones 2027", body: "Del 1 de febrero al 15 de marzo recibimos a los nuevos jugadores de las categorías 2011 a 2019. Hay prueba de ubicación el primer sábado de febrero en el predio.", tag: "Inscripciones", date: "12 dic 2026" },
-  { id: "n2", title: "Arkos llegó a las finales del Torneo Grandeza", body: "Seis de nuestras nueve categorías están en instancias decisivas. El domingo 20/12 se juegan las finales de Copa de Oro; los esperamos en el predio.", tag: "Torneo", date: "9 dic 2026" },
+  { id: "n2", title: "Se viene el Torneo Grandeza 2027", body: "Del 22 al 25 de mayo de 2027 recibimos a los clubes invitados en nuestro complejo. Pronto publicamos categorías y fixture.", tag: "Torneo", date: "9 dic 2026" },
   { id: "n3", title: "Nueva indumentaria oficial", body: "Ya está el catálogo de camisetas, buzos y camperas. Podés hacer el pedido desde el sistema y retirarlo en la secretaría.", tag: "Club", date: "2 dic 2026" },
 ]
 
@@ -119,7 +134,7 @@ export const CATALOGO = [
   { id: "i1", name: "Camiseta titular", fotos: ["/demo/arkos/camiseta-frente.webp", "/demo/arkos/camiseta-espalda.webp"], price: 38000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
   { id: "i2", name: "Camiseta alternativa", price: 38000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
   { id: "i3", name: "Short oficial", price: 18000, sizes: ["6", "8", "10", "12", "14", "16", "S"] },
-  { id: "i4", name: "Medias", price: 12000, sizes: ["Único"] },
+  { id: "i4", name: "Medias", fotos: ["/demo/arkos/medias.jpg"], price: 12000, sizes: ["Único"] },
   { id: "i5", name: "Buzo de entrenamiento", price: 52000, sizes: ["8", "10", "12", "14", "16", "S"] },
   { id: "i6", name: "Campera del club", price: 78000, sizes: ["8", "10", "12", "14", "16", "S"] },
   { id: "i7", name: "Mochila", price: 32000, sizes: ["Único"] },

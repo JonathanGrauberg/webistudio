@@ -427,3 +427,15 @@
 .ark .shop.full .puntos { top: 10px; bottom: auto }
 .ark .shop.full > b, .ark .shop.full > span, .ark .shop.full > div:last-child { position: relative }
 .ark .shop.full .btn { background: #fff; color: #000 }
+
+/* Foto de perfil, enlace chico del torneo, fotos pendientes y scroll de tablas */
+.ark .profile-hero .avatar.foto-perfil { width: 112px; height: 112px; font-size: 40px; position: relative }
+.ark .tlink { font: 700 12px/1 var(--d); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); white-space: nowrap; padding: 8px 4px }
+.ark .tlink:hover, .ark .tlink.on { color: var(--red) }
+.ark .foto-pend { aspect-ratio: 16 / 10; display: grid; place-items: center; background: linear-gradient(rgba(10, 10, 12, 0.88), rgba(10, 10, 12, 0.88)), url(/demo/arkos/greca.svg) center / 140px; color: var(--mut); font-size: 13px }
+.ark .foto-pend span { background: var(--bg); padding: 6px 10px }
+/* La barra horizontal queda siempre a la vista, sin tener que bajar hasta el final */
+.ark .ptable { max-height: 70vh; overflow: auto; min-width: 0; scrollbar-width: thin; scrollbar-color: var(--red) var(--s2) }
+.ark main > * { min-width: 0 }
+.ark main .lrow, .ark main .lrow > * { min-width: 0 }
+@media (max-width: 520px) { .ark main .lrow small { white-space: normal } }

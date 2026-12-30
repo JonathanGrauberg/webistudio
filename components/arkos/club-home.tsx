@@ -49,7 +49,7 @@ export function PClub() {
             </p>
             <div className="fade-up flex flex-wrap gap-2.5" style={delay(0.45)}>
               <a className="btn red cut" href="#/inscripcion">Inscribite <ArrowRight size={16} className="arr" /></a>
-              <a className="btn ghost cut" href="#/torneo">Torneo Grandeza</a>
+              <a className="btn ghost cut" href="#/instalaciones">Instalaciones</a>
             </div>
           </div>
         </div>
@@ -98,16 +98,46 @@ export function PClub() {
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {INSTALACIONES.map((t) => <div key={t} className="cut cut-s bg-(--s2) px-3.5 py-3 font-semibold">{t}</div>)}
             </div>
+            <a className="btn ghost cut w-fit" href="#/instalaciones">Ver instalaciones <ArrowRight size={16} className="arr" /></a>
             <p className="mut m-0 flex items-center gap-2"><MapPin size={15} /> Ruta 12 y Patat, Colonia Avellaneda, Paraná · WhatsApp {CONFIG.WHATSAPP}</p>
           </Reveal>
         </section>
 
         <NewsSection />
 
+        <Reveal className="icard cut mt-14 justify-items-start">
+          <span className="eyebrow">Torneo Grandeza</span>
+          <h3>Próximamente · 22 al 25 de mayo 2027</h3>
+          <a className="btn ghost cut" href="#/torneo">Más información <ArrowRight size={16} className="arr" /></a>
+        </Reveal>
+
         <Reveal className="mt-14 grid justify-items-center gap-3 text-center">
           <Logo size={60} />
           <p className="d m-0 text-2xl font-extrabold">Porque el futuro no se espera, se construye.</p>
           <p className="mut m-0">Bienvenidos a Arkos.</p>
+        </Reveal>
+      </div>
+    </PubLayout>
+  )
+}
+
+export function PInstalaciones() {
+  return (
+    <PubLayout on="inst">
+      <div className="mx-auto grid max-w-[1200px] gap-8 px-5 pt-14">
+        <Sec eyebrow="Complejo Leguan" title="Instalaciones" />
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {INSTALACIONES.map((t, i) => (
+            <Reveal key={t} className="cut grid overflow-hidden bg-(--s1)" d={(i % 3) * 0.08}>
+              <div className="foto-pend"><span>Fotos próximamente</span></div>
+              <h3 className="d m-0 p-4 text-xl font-extrabold uppercase">{t}</h3>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal className="icard cut justify-items-start">
+          <p className="m-0 flex items-center gap-2"><MapPin size={16} /> Ruta 12 y Patat, Colonia Avellaneda, Paraná</p>
+          <p className="mut m-0">WhatsApp {CONFIG.WHATSAPP}</p>
+          <a className="btn ghost cut" href="https://www.google.com/maps/search/?api=1&query=Ruta+12+y+Patat+Colonia+Avellaneda" target="_blank" rel="noreferrer">Cómo llegar</a>
         </Reveal>
       </div>
     </PubLayout>
