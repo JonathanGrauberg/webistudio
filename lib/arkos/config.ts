@@ -22,5 +22,5 @@ export const CONFIG = {
   ],
   CUOTA_FEM: 36000,
   /** Pedido de indumentaria: cómo se hace (se muestra en el catálogo). */
-  PEDIDO_INFO: "Elegí el artículo y el talle y tocá “Pedir”. La secretaría te avisa cuando está listo; se abona al retirar, en efectivo o por transferencia.",
+  PEDIDO_INFO: "Elegí el artículo y el talle y tocá “Pedir”. Se paga una seña (por lo general el 50%) al hacer el pedido y el resto al retirar, en efectivo o por transferencia. La secretaría te avisa cuando está listo.",
 } as const
