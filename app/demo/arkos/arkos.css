@@ -404,3 +404,9 @@
   .ark .reveal { opacity: 1; transform: none }
   .ark .hero-ball { display: none }
 }
+
+/* Tablas tipo planilla (padrón y cajas) */
+.ark .ptable.sheet { max-height: 70vh; overflow: auto; min-width: 0 }
+.ark .ptable.sheet td { white-space: nowrap; padding: 9px 12px }
+.ark .ptable.sheet th { position: sticky; top: 0; z-index: 1; background: var(--s2); padding: 11px 12px }
+.ark .ptable.sheet tr.de-baja td { background: rgba(227, 80, 70, 0.14) }

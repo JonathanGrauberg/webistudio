@@ -941,6 +941,14 @@ function Administrativa({ p }: { p: (typeof PLAYERS)[number] }) {
         El pase pertenece a
         <input className="inp cut cut-s" disabled={!puede} placeholder="Arkos FC u otro club" value={f.club} onChange={(e) => up({ club: e.target.value })} />
       </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {([["altas", "N° de alta"], ["matricula", "Fecha pago matrícula (vacía = bonificada)"], ["alta", "Fecha de alta"], ["mes", "Mes de inicio"]] as const).map(([k, t]) => (
+          <label key={k} className="mut grid gap-1.5 text-[13px]">
+            {t}
+            <input className="inp cut cut-s" disabled={!puede} type={k === "altas" ? "number" : "text"} min={1} value={f[k]} onChange={(e) => up({ [k]: k === "altas" ? +e.target.value : e.target.value })} />
+          </label>
+        ))}
+      </div>
       {checks.map(([k, t]) => (
         <label key={k} className="flex items-center gap-2 text-sm">
           <input type="checkbox" disabled={!puede} checked={!!f[k]} onChange={(e) => up({ [k]: e.target.checked })} /> {t}

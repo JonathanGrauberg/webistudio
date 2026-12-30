@@ -44,6 +44,7 @@ export function PanelCajas() {
     setF({ ...f, concepto: "", monto: "", alumno: "", detalle: "" })
     toast(f.tipo === "tr" ? "Traspaso registrado" : "Movimiento registrado")
   }
+  const suma = (t: "in" | "out") => movs.reduce((n, m) => n + (m.tipo === t ? m.monto : 0), 0)
   const csv = () => download(`${cajaName(caja).replace(/ /g, "-")}.csv`, toCsv([
     ["Fecha", "Movimiento", "Concepto", "Ingreso", "Egreso", "Alumno", "Detalle"],
     ...S.movs.filter((m) => m.caja === caja).map((m) => [m.fecha, m.tipo === "in" ? "Ingreso" : "Egreso", m.concepto, m.tipo === "in" ? m.monto : "", m.tipo === "out" ? m.monto : "", m.alumno ?? "", m.detalle ?? ""]),
@@ -61,15 +62,24 @@ export function PanelCajas() {
         ))}
       </div>
       <Grid2 wide>
-        <Card title={cajaName(caja)} sub={`${movs.length} movimientos`}>
-          <div className="grid gap-1.5">
-            {movs.map((m) => (
-              <div key={m.id} className="lrow cut cut-s grid-cols-[auto_minmax(0,1fr)_auto]!">
-                <span className="d w-11 text-[13px] text-(--mut)">{m.fecha}</span>
-                <span><b>{m.concepto}</b><small>{[m.alumno, m.detalle].filter(Boolean).join(" · ") || (m.tipo === "in" ? "Ingreso" : "Egreso")}</small></span>
-                <span className={cx("d text-lg font-bold", m.tipo === "in" ? "text-(--ok)" : "text-(--bad)")}>{m.tipo === "in" ? "+" : "−"} {money(m.monto)}</span>
-              </div>
-            ))}
+        <Card title={cajaName(caja)} sub={`${movs.length} movimientos · Ingresos ${money(suma("in"))} · Egresos ${money(suma("out"))}`}>
+          <div className="ptable sheet">
+            <table>
+              <thead><tr>{["Fecha", "Movimiento", "Concepto", "Ingreso", "Egreso", "Alumno", "Detalle"].map((c) => <th key={c}>{c}</th>)}</tr></thead>
+              <tbody>
+                {movs.map((m) => (
+                  <tr key={m.id}>
+                    <td>{m.fecha}</td>
+                    <td><span className={cx("chip cut cut-s", m.tipo === "in" ? "ok" : "bad")}>{m.tipo === "in" ? "Ingreso" : "Egreso"}</span></td>
+                    <td>{m.concepto}</td>
+                    <td>{m.tipo === "in" ? money(m.monto) : ""}</td>
+                    <td>{m.tipo === "out" ? money(m.monto) : ""}</td>
+                    <td>{m.alumno}</td>
+                    <td>{m.detalle}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </Card>
         <Card title="Nuevo movimiento" sub={carga ? cajaName(caja) : "Solo Administración carga"} d={0.08}>

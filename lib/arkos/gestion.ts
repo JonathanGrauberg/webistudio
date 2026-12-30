@@ -12,13 +12,16 @@ export type FichaJ = {
   /** Monto de cuota fijado a mano para este jugador (pisa la tarifa). */
   monto?: number
   baja?: { fecha: string; razon: string }
+  /** Columnas del padrón. Matrícula vacía = bonificada. */
+  altas?: number; matricula?: string; alta?: string; mes?: string
 }
 export function fichaDe(fj: Record<string, FichaJ>, p: Player) {
   const h = hash(p.id + "ficha")
   return {
     seguro: h % 11 !== 0, medica: h % 4 !== 0, liga: h % 5 !== 0,
     tipo: h % 23 === 0 ? "Becado" : h % 9 === 0 ? "Hermanos x2" : h % 13 === 0 ? "Distancia" : "",
-    club: "", ...fj[p.id],
+    club: "", altas: 1, matricula: h % 7 === 0 ? `${(h % 27) + 1}/02/2026` : "",
+    alta: "05/01/2026", mes: h % 6 === 0 ? "Febrero" : "Enero", ...fj[p.id],
   }
 }
 

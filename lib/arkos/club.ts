@@ -18,8 +18,8 @@ export type Role = "presidencia" | "admin" | "coord" | "coach" | "jugador"
 export type Mark = "P" | "A" | "T"
 
 export const NAV: Record<Role, [string, string][]> = {
-  presidencia: [["inicio", "Tablero"], ["cajas", "Cajas"], ["recibos", "Recibos"], ["cuotas", "Cuotas"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["convenios", "Convenios"], ["noticias", "Noticias"]],
-  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["cuotas", "Cuotas y deudores"], ["recibos", "Recibos"], ["cajas", "Cajas"], ["indumentaria", "Indumentaria"], ["referidos", "Referidos"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["agenda", "Agenda"], ["noticias", "Noticias"]],
+  presidencia: [["inicio", "Tablero"], ["cajas", "Cajas"], ["recibos", "Recibos"], ["padron", "Padrón"], ["cuotas", "Cuotas"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["convenios", "Convenios"], ["noticias", "Noticias"]],
+  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["padron", "Padrón"], ["cuotas", "Cuotas y deudores"], ["recibos", "Recibos"], ["cajas", "Cajas"], ["indumentaria", "Indumentaria"], ["referidos", "Referidos"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["agenda", "Agenda"], ["noticias", "Noticias"]],
   coord: [["inicio", "Supervisión"], ["asistencia", "Asistencia"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["planificaciones", "Planificaciones"], ["torneo", "Resultados"], ["autorizaciones", "Autorizaciones"], ["evaluacion", "Evaluar entrenadores"]],
   coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Mis horas"], ["torneo", "Resultados"]],
   jugador: [["inicio", "Mi perfil"], ["indumentaria", "Indumentaria"], ["encuesta", "Fin de año"]],

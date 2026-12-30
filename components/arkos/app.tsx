@@ -9,6 +9,7 @@ import { PCat, PCats, PEquipos, PHome, PInfo, PLogin, PNovedades } from "./publi
 import { PInscripcion } from "./inscripcion"
 import { PClub } from "./club-home"
 import { PanelAgenda, PanelCajas, PanelCanchas, PanelHoras, PanelRecibos, ReciboModal } from "./gestion"
+import { PanelPadron } from "./padron"
 import { Modals, PanelAsistencia, PanelCoach, PanelCuotas, PanelDash, PanelJugadores, PanelPerfil, PanelTorneo, Shell } from "./panel"
 import {
   CitacionModal, PanelAutorizaciones, PanelBase, PanelConvenios, PanelCoord, PanelEncuesta, PanelEvalEntrenadores,
@@ -68,6 +69,7 @@ function Router() {
       inscriptos: () => <PanelInscriptos />,
       referidos: () => <PanelReferidos />,
       cajas: () => <PanelCajas />,
+      padron: () => <PanelPadron />,
       recibos: () => <PanelRecibos />,
       agenda: () => <PanelAgenda />,
       canchas: () => <PanelCanchas />,
