@@ -440,3 +440,10 @@
 .ark main .lrow, .ark main .lrow > * { min-width: 0 }
 @media (max-width: 520px) { .ark main .lrow small { white-space: normal } }
 @media (max-width: 640px) { .ark main .lrow .acciones { grid-column: 1 / -1 } }
+.ark .aviso-nuevo { box-shadow: inset 4px 0 0 var(--bad) }
+.ark .aviso-leido { opacity: 0.5 }
+.ark .snav a .globo { margin-left: auto; min-width: 20px; padding: 2px 6px; border-radius: 10px; background: var(--bad); color: #fff; font-size: 12px; text-align: center }
+.ark .lrow.bloq { opacity: 0.55; cursor: not-allowed }
+.ark .tip { grid-column: 1 / -1; background: var(--bad); color: #fff; font-size: 12.5px; padding: 6px 10px }
+@media (min-width: 768px) { .ark .side .snav { min-height: 0; flex: 1; align-content: start; overflow-y: auto; scrollbar-width: thin } }
+@media (min-width: 768px) { .ark .side .snav { overflow-x: hidden; grid-auto-columns: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) } .ark .side .snav a { line-height: 1.15 } }

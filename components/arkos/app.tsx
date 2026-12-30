@@ -10,6 +10,7 @@ import { PInscripcion } from "./inscripcion"
 import { PClub, PInstalaciones } from "./club-home"
 import { PanelAgenda, PanelCajas, PanelCanchas, PanelHoras, PanelRecibos, ReciboModal } from "./gestion"
 import { PanelPadron } from "./padron"
+import { PanelAvisos } from "./avisos"
 import { EditMovModal, NuevoReciboModal, PanelBonificaciones } from "./cobros"
 import { Modals, PanelAsistencia, PanelCoach, PanelCuotas, PanelDash, PanelJugadores, PanelPerfil, PanelTorneo, Shell } from "./panel"
 import {
@@ -71,6 +72,7 @@ function Router() {
       referidos: () => <PanelBonificaciones />,
       cajas: () => <PanelCajas />,
       padron: () => <PanelPadron />,
+      avisos: () => <PanelAvisos />,
       recibos: () => <PanelRecibos />,
       agenda: () => <PanelAgenda />,
       canchas: () => <PanelCanchas />,

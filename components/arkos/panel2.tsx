@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react"
 import { CATS, COACH_CATS, MONTHS, PLAYERS, byCat, hash, money, moneyM } from "@/lib/arkos/data"
-import {
+import { bloqueado,
   ARCHIVO, CATALOGO, type Estado, COACHES, COMPETENCIAS, CONVENIOS, CONV_ESTADOS, NEWS_SEED,
   allInsc, cuotaDe, refBenefit, referentes, citacionIssues, coachStatus, cuotaJug, deudaOf, missingAtt, oweOf, paseOf, type Ficha, type Order,
 } from "@/lib/arkos/club"
@@ -594,14 +594,14 @@ export function PanelCoord() {
 export function PanelAutorizaciones() {
   const { S, set, toast } = useArkos()
   const owe = useOwe()
-  const list = Object.entries(S.auth).map(([id, a]) => ({ p: PLAYERS.find((x) => x.id === id)!, a })).filter((x) => x.p)
+  const list = Object.entries(S.auth).map(([id, a]) => ({ p: PLAYERS.find((x) => x.id === id)!, a })).filter((x) => x.p && !bloqueado(S, x.p))
   const decide = (id: string, a: "ok" | "no", nm: string) => {
     set((s) => ({ ...s, auth: { ...s.auth, [id]: a } }))
     toast(a === "ok" ? `Autorizaste citar a ${nm}` : `Rechazaste citar a ${nm}`)
   }
   return (
     <>
-      <Title t="Autorizaciones" p="Cuando un entrenador quiere citar a un jugador que no está al día, el pedido llega acá." />
+      <Title t="Autorizaciones" p="Cuando un entrenador quiere citar a un jugador que debe un mes, el pedido llega acá. Con 2 meses o más queda bloqueado." />
       <Card title="Pedidos" sub={`${list.filter((x) => x.a === "pend").length} pendientes`}>
         <div className="grid gap-1.5">
           {list.length ? list.map(({ p, a }) => (
@@ -779,9 +779,10 @@ export function CitacionModal() {
   const [showDebt, setShowDebt] = useState(false)
   const [img, setImg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [tip, setTip] = useState<string | null>(null)
   if (!ficha) return null
   const ps = byCat(ficha.cat)
-  const ids = sel ?? ficha.conv
+  const ids = (sel ?? ficha.conv).filter((id) => { const p = ps.find((x) => x.id === id); return !p || !bloqueado(S, p) })
   const { debtors, sinAutorizar } = citacionIssues(S, ids)
   const close = () => { setModal(null); setSel(null); setImg(null) }
   const toggle = (id: string) => { setImg(null); setSel(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]) }
@@ -817,6 +818,15 @@ export function CitacionModal() {
               const o = oweOf(S, p)
               const on = ids.includes(p.id)
               const au = S.auth[p.id]
+              if (bloqueado(S, p)) return (
+                <button type="button" key={p.id} className="lrow bloq cut cut-s grid-cols-[auto_auto_minmax(0,1fr)_auto]! text-left" title="Debe 2 meses o más" onClick={() => setTip(tip === p.id ? null : p.id)}>
+                  <Lock size={16} />
+                  <Avatar p={p} />
+                  <span><b>{p.name}</b><small>Debe {o} meses</small></span>
+                  <span className="chip bad cut cut-s">Bloqueado</span>
+                  {tip === p.id && <span className="tip" role="tooltip">No se puede convocar: debe 2 meses o más. Lo resuelve Administración.</span>}
+                </button>
+              )
               return (
                 <div key={p.id} className={cx("lrow cut cut-s grid-cols-[auto_auto_minmax(0,1fr)_auto]!", on && "sel")}>
                   <input type="checkbox" checked={on} onChange={() => toggle(p.id)} aria-label={"Citar a " + p.name} className="size-4 accent-(--red)" />

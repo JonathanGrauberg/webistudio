@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from "react"
 import { PLAYERS, money, type Player } from "@/lib/arkos/data"
 import {
-  aPagarMes, bonosDe, cuotaDe, cuotaJug, deudaOf, refBenefit, refDesc, referentes, vigente,
+  aPagarMes, bonosDe, cuotaDe, cuotaJug, deudaOf, diaHoy, refBenefit, refDesc, referentes, vigente,
   type Bono, type Cfg, type DemoState,
 } from "@/lib/arkos/club"
 import {
@@ -76,7 +76,7 @@ export function registrarCobro(S: DemoState, c: Cobro): { S: DemoState; n: strin
 export function MovForm({ caja }: { caja: CajaId }) {
   const { S, set, setModal, toast } = useArkos()
   const pre = S.pre ? PLAYERS.find((p) => p.id === S.pre) : undefined
-  const recargoHoy = new Date().getDate() > 10 ? S.cfg.recargo : 0
+  const recargoHoy = diaHoy(S) > 10 ? S.cfg.recargo : 0
   const vacio = {
     tipo: "in" as "in" | "out" | "tr", concepto: pre ? "Cuota" : "", otro: "", alumno: pre ? etiqueta(pre) : "", fecha: "", importe: "",
     medio: caja === "banco" ? "Transferencia" : "Efectivo", efectivo: "", recargo: String(recargoHoy), descuento: "", detalle: "",

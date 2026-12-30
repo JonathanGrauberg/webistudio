@@ -19,10 +19,10 @@ export type Mark = "P" | "A" | "T"
 
 export const NAV: Record<Role, [string, string][]> = {
   presidencia: [["inicio", "Tablero"], ["cajas", "Cajas"], ["recibos", "Recibos"], ["padron", "Padrón"], ["cuotas", "Cuotas"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["convenios", "Convenios"], ["noticias", "Noticias"]],
-  admin: [["inicio", "Métricas"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["padron", "Padrón"], ["cuotas", "Cuotas y deudores"], ["recibos", "Recibos"], ["cajas", "Cajas"], ["indumentaria", "Indumentaria"], ["referidos", "Bonificaciones"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["agenda", "Agenda"], ["palabra", "Palabra del jugador"], ["noticias", "Noticias"]],
+  admin: [["inicio", "Métricas"], ["avisos", "Notificaciones"], ["inscriptos", "Inscriptos"], ["jugadores", "Jugadores"], ["padron", "Padrón"], ["cuotas", "Cuotas y deudores"], ["recibos", "Recibos"], ["cajas", "Cajas"], ["indumentaria", "Indumentaria"], ["referidos", "Bonificaciones"], ["base", "Base de datos"], ["asistencia", "Asistencia"], ["agenda", "Agenda"], ["palabra", "Palabra del jugador"], ["noticias", "Noticias"]],
   coord: [["inicio", "Supervisión"], ["asistencia", "Asistencia"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Horas profes"], ["planificaciones", "Planificaciones"], ["torneo", "Resultados"], ["autorizaciones", "Autorizaciones"], ["evaluacion", "Evaluar entrenadores"]],
   coach: [["inicio", "Mis categorías"], ["asistencia", "Asistencia"], ["planificaciones", "Planificaciones"], ["partidos", "Partidos y citación"], ["jugadores", "Jugadores"], ["agenda", "Agenda"], ["canchas", "Canchas"], ["horas", "Mis horas"]],
-  jugador: [["inicio", "Mi perfil"], ["indumentaria", "Indumentaria"], ["encuesta", "Palabra del jugador"]],
+  jugador: [["inicio", "Mi perfil"], ["avisos", "Notificaciones"], ["indumentaria", "Indumentaria"], ["encuesta", "Palabra del jugador"]],
 }
 export const ROLE_NAME: Record<Role, [string, string]> = {
   presidencia: ["Presidencia", "Comisión directiva"],
@@ -84,6 +84,12 @@ export type DemoState = {
   conceptos: string[]
   /** Jugador con el que se abre el formulario de cobro. */
   pre: string | null
+  /** Notificaciones leídas. */
+  leidas: string[]
+  /** Demo: día del mes simulado para ver los estados de la cuota. */
+  dia: number | null
+  /** Demo: ver la cuenta de la familia bloqueada por mora. */
+  simMora: boolean
   /** Fotos de perfil por id de jugador. */
   fotos: Record<string, string>
   /** Pasos de "completá tu perfil" que hizo la familia. */
@@ -119,7 +125,7 @@ export const PARTIDOS_TEMPORADA = 14
 export const freshState = (): DemoState => ({
   ov: {}, pay: {}, att: {}, role: null, attCat: 2013, attDate: TRAIN_DATES[0], torCat: 2013, plan: {},
   news: [], alta: {}, orders: SEED_ORDERS(), fichas: SEED_FICHAS(), auth: SEED_AUTH(), coachEval: {}, planFiles: SEED_PLANS(),
-  conv: {}, catOff: {}, survey: null, vote: null, fotos: {}, perfil: {}, preguntas: PREGUNTAS, bonos: {}, refUsado: {}, cfg: CFG, conceptos: [], pre: null, insc: [], refOk: {},
+  conv: {}, catOff: {}, survey: null, vote: null, fotos: {}, perfil: {}, preguntas: PREGUNTAS, bonos: {}, refUsado: {}, cfg: CFG, conceptos: [], pre: null, leidas: [], dia: null, simMora: false, insc: [], refOk: {},
   nuevos: [], fj: {}, tarifas: TARIFAS_2026, movs: SEED_MOVS(), recibos: SEED_RECIBOS(), lesiones: SEED_LESIONES(),
   agenda: SEED_AGENDA(), turnos: SEED_TURNOS(), horas: SEED_HORAS(), stock: {}, precios: {},
 })
@@ -352,3 +358,45 @@ export function coachStatus(S: DemoState, c: (typeof COACHES)[number]) {
 }
 
 export { CUOTA, COACH_CATS }
+
+/* ---------- Morosidad y notificaciones ---------- */
+export const diaHoy = (S: DemoState) => S.dia ?? new Date().getDate()
+/** Del 1 al 10 en fecha, del 11 al 15 con recargo, desde el 16 pendiente; con 2 meses, bloqueado. */
+export function estadoCuota(S: DemoState, p: Player): { t: string; c: "ok" | "warn" | "bad" | "" } {
+  const o = oweOf(S, p), d = diaHoy(S)
+  if (!o) return { t: "Al día", c: "ok" }
+  if (o >= 2) return { t: "Bloqueado", c: "bad" }
+  if (d <= 10) return { t: "En fecha", c: "" }
+  return d <= 15 ? { t: "Con recargo", c: "warn" } : { t: "Pendiente de pago", c: "bad" }
+}
+/** Con 2 meses de deuda no se lo puede convocar y la familia no entra a su panel. */
+export const bloqueado = (S: DemoState, p: Player) => (S.simMora && p.id === ME.id) || oweOf(S, p) >= 2
+
+export type Aviso = { id: string; titulo: string; detalle: string; href: string; accion: string }
+/** El id incluye la cantidad: si aparece algo nuevo, vuelve a figurar sin leer. */
+export function notificaciones(S: DemoState, role: Role): Aviso[] {
+  const out: Aviso[] = []
+  const add = (n: number, id: string, titulo: string, detalle: string, href: string, accion: string) => { if (n) out.push({ id: `${id}-${n}`, titulo, detalle, href, accion }) }
+  if (role === "admin") {
+    const d = diaHoy(S)
+    const deben = PLAYERS.filter((p) => oweOf(S, p) > 0)
+    const insc = allInsc(S).filter((i) => !S.alta[i.id]).length
+    add(insc, "insc", `${insc} inscripciones esperan el pago`, "Confirmá el pago para darlos de alta.", "#/panel/inscriptos", "Ver")
+    const conv = deben.filter((p) => S.fichas.some((f) => f.conv.includes(p.id))).length
+    add(conv, "conv", `${conv} jugadores convocados con deuda`, "Revisá quiénes son, su entrenador y la antigüedad de la deuda.", "#/panel/inicio", "Ver lista")
+    const bloq = deben.filter((p) => oweOf(S, p) >= 2).length
+    add(bloq, "bloq", `${bloq} jugadores bloqueados por mora`, "Deben 2 meses o más.", "#/panel/cuotas", "Cobrar")
+    if (d >= 8) add(deben.length, "dia8", "Recordatorio del día 8", `${deben.length} familias con la cuota pendiente.`, "#/panel/cuotas", "Enviar")
+    if (d >= 10) add(deben.length, "dia10", "Recordatorio del día 10", "Último día sin recargo.", "#/panel/cuotas", "Enviar")
+    const ped = S.orders.filter((o) => o.estado !== "Entregado").length
+    add(ped, "ped", `${ped} pedidos de indumentaria sin entregar`, "Cobros y entregas pendientes.", "#/panel/indumentaria", "Ver")
+  }
+  if (role === "jugador") {
+    const o = oweOf(S, ME)
+    add(o, "cuota", "Tenés la cuota pendiente", `Mandanos el comprobante a ${S.cfg.mail}.`, "#/panel/inicio", "Ver")
+    const listos = S.orders.filter((x) => x.who === ME.name && x.estado === "Listo").length
+    add(listos, "listo", "Tu pedido está listo", "Podés retirarlo en la secretaría.", "#/panel/indumentaria", "Ver")
+    add(S.preguntas.length, "palabra", "Palabra del jugador", "Ya podés ver las preguntas de fin de año.", "#/panel/encuesta", "Ver")
+  }
+  return out
+}

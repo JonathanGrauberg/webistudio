@@ -5,7 +5,7 @@ import {
   CATS, COACH_CATS, GROUPS, ME, MONTHS, PLAYERS, TEMPLATES, TRAIN_DATES,
   byCat, hash, money, moneyM, type Match,
 } from "@/lib/arkos/data"
-import { NAV, PARTIDOS_TEMPORADA, aPagarMes, bonosDe, pctFijo, refDesc, ROLE_NAME, attFor, cuotaJug, convByMonth, deudaOf, freshState, paseOf, refBenefit } from "@/lib/arkos/club"
+import { NAV, PARTIDOS_TEMPORADA, bloqueado, estadoCuota, notificaciones, aPagarMes, bonosDe, pctFijo, refDesc, ROLE_NAME, attFor, cuotaJug, convByMonth, deudaOf, freshState, paseOf, refBenefit } from "@/lib/arkos/club"
 import { CONFIG } from "@/lib/arkos/config"
 import { Bell, Globe, Lock, LogOut, Plus, RotateCcw, Search, X } from "./icons"
 import { useArkos } from "./store"
@@ -14,6 +14,7 @@ import {
   type FichaJ, type Tarifas,
 } from "@/lib/arkos/gestion"
 import { hoy } from "./gestion"
+import { BloqueoFamilia, ConvocadosDeuda, Recordatorios } from "./avisos"
 import { shrink } from "./panel2"
 import { Alerts, Avatar, Card, Grid2, Kpi, useOwe } from "./parts"
 import { AptoChip, AttBar, Badge, Bar, BarChart, CountUp, Donut, Logo, OweChip, Reveal, Title, cx, delay } from "./ui"
@@ -22,6 +23,7 @@ import { AptoChip, AttBar, Badge, Bar, BarChart, CountUp, Donut, Logo, OweChip, 
 export function Shell({ page, children }: { page: string; children: ReactNode }) {
   const { S, set, go, toast } = useArkos()
   const role = S.role!
+  const nuevas = notificaciones(S, role).filter((n) => !S.leidas.includes(n.id)).length
   const reset = () => {
     set((s) => ({ ...freshState(), role: s.role }))
     toast("Demo reiniciada")
@@ -48,7 +50,9 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
         <nav className="snav order-3 grid w-full auto-cols-max grid-flow-col gap-0.5 overflow-x-auto [scrollbar-width:none] md:order-none md:grid-flow-row">
           {NAV[role].map(([k, t]) => (
             <a key={k} href={`#/panel/${k}`} className={k === page ? "on" : ""}>
+              {k === "avisos" && <Bell size={15} />}
               {t}
+              {k === "avisos" && nuevas > 0 && <span className="globo">{nuevas}</span>}
             </a>
           ))}
         </nav>
@@ -68,6 +72,7 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
       </aside>
       <main className="grid min-w-0 content-start gap-[22px] px-[clamp(16px,3vw,36px)] pt-5 pb-16 md:pt-7" key={page}>
         {children}
+        {role === "jugador" && <BloqueoFamilia salir={logout} />}
       </main>
     </div>
   )
@@ -75,7 +80,7 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
 
 /* ---------- Administración ---------- */
 export function PanelDash() {
-  const { T, setModal, toast } = useArkos()
+  const { setModal } = useArkos()
   const owe = useOwe()
   const act = PLAYERS.length
   const al = PLAYERS.filter((p) => owe(p) === 0).length
@@ -110,6 +115,7 @@ export function PanelDash() {
           <CountUp to={att} />%
         </Kpi>
       </div>
+      <ConvocadosDeuda />
       <Grid2 wide>
         <Card title="Cobranza mensual" sub={<div className="flex gap-4 text-[13px] text-(--mut)"><span className="flex items-center gap-1.5"><i className="size-2.5 bg-(--s3)" />Esperado</span><span className="flex items-center gap-1.5"><i className="size-2.5 bg-(--red)" />Cobrado</span></div>}>
           <BarChart data={hist} />
@@ -158,7 +164,7 @@ export function PanelDash() {
                       <span className="text-(--bad)">Debe {owe(p)} meses</span> · Cat. {p.cat} · {p.tutor}
                     </small>
                   </span>
-                  <button className="btn sm cut" onClick={() => toast("Recordatorio listo para " + p.tutor + " (demo)")}>
+                  <button className="btn sm cut" onClick={() => { location.hash = "#/panel/cuotas" }}>
                     <Bell size={13} /> Avisar
                   </button>
                 </div>
@@ -240,7 +246,7 @@ export function PanelCoach() {
 
 /* ---------- Jugadores ---------- */
 export function PanelJugadores() {
-  const { S, setModal } = useArkos()
+  const { S, setModal, toast } = useArkos()
   const owe = useOwe()
   const admin = S.role === "admin" || S.role === "presidencia"
   const puedeCargar = S.role === "admin"
@@ -288,7 +294,7 @@ export function PanelJugadores() {
           <tbody>
             {list.length ? (
               list.map((p) => (
-                <tr key={p.id} onClick={() => setModal({ kind: "ficha", id: p.id })}>
+                <tr key={p.id} title={S.role === "coach" && bloqueado(S, p) ? "Bloqueado por mora: lo resuelve Administración" : undefined} style={S.role === "coach" && bloqueado(S, p) ? { opacity: 0.5, cursor: "not-allowed" } : undefined} onClick={() => (S.role === "coach" && bloqueado(S, p) ? toast(`${p.name} no se puede convocar: debe 2 meses o más. Lo resuelve Administración.`) : setModal({ kind: "ficha", id: p.id }))}>
                   <td>
                     <span className="flex items-center gap-2.5 font-semibold">
                       <Avatar p={p} />
@@ -362,7 +368,7 @@ export function PanelCuotas() {
                   Cat. {p.cat} · Cuota {money(cuotaJug(S, p))}{pctFijo(S, p) ? ` (${pctFijo(S, p)}% bonificado)` : ""}{refDesc(S, p) ? ` · referido -${money(refDesc(S, p))}` : ""} · {o ? `Adeuda ${money(deudaOf(S, p))}` : paid ? `Pagó hoy por ${paid.medio.toLowerCase()} · Comprobante N° ${paid.n}` : "Pagó diciembre"}
                 </small>
               </span>
-              <OweChip o={o} />
+              <span className={cx("chip cut cut-s", estadoCuota(S, p).c)}>{estadoCuota(S, p).t}{o > 1 ? ` · ${o} meses` : ""}</span>
               {S.role === "admin" ? (
                 <span className="acciones flex flex-wrap justify-end gap-1.5">
                   {o > 0 && <button className="btn red sm cut" onClick={() => pagar(p.id)}>Registrar pago</button>}
@@ -373,6 +379,7 @@ export function PanelCuotas() {
           )
         })}
       </div>
+      {S.role === "admin" && <Recordatorios />}
     </>
   )
 }
@@ -417,7 +424,7 @@ export function PanelAsistencia() {
               <span>
                 <b className="block font-semibold">{p.name}</b>
                 {lesionActiva(S.lesiones, p.id) && <small className="block text-xs text-(--warn)">Lesionado · {lesionActiva(S.lesiones, p.id)!.detalle} (falta justificada)</small>}
-                {owe(p) > 0 && <small className="block text-xs text-(--bad)">Cuota pendiente</small>}
+                {owe(p) > 0 && <small className="block text-xs text-(--bad)">{owe(p) >= 2 ? "No se puede convocar (mora) · la asistencia se toma igual" : "Cuota pendiente"}</small>}
               </span>
               <span className="pat flex gap-1">
                 {(["P", "A", "T"] as const).map((v) => (
@@ -623,7 +630,7 @@ function PerfilProgreso() {
   )
 }
 export function PanelPerfil() {
-  const { S } = useArkos()
+  const { S, set } = useArkos()
   const owe = useOwe()
   const p = ME
   const o = owe(p)
@@ -640,6 +647,7 @@ export function PanelPerfil() {
         </div>
       </div>
       <PerfilProgreso />
+      {CONFIG.DEMO && <button className="mut justify-self-start text-xs underline" onClick={() => set((s) => ({ ...s, simMora: true }))}>Demo · ver la cuenta bloqueada por mora</button>}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
         <Kpi label="Cuota" hl={!o} sub={o ? `Adeuda ${money(deudaOf(S, p))}` : "Diciembre pagado"}>
           <span className="text-[32px]">{o ? "Pendiente" : "Al día"}</span>
